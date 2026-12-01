@@ -1,8 +1,8 @@
-# ULDE Implementation Part 5
+# ULDE Implementation Part 6 --TO BE UPDATED
 
-## § 1. Plan To Do
+## § 1. Plan To Do (To be updated)
 
-ULDE Implementation Part 5
+ULDE Implementation Part 6
 Runtime Experience, Navigation, Layout, and Viewer Intelligence
 Context
 

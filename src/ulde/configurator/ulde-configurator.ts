@@ -4,11 +4,13 @@
  * Ownership
  *
  * Document
-    1. Load page
-    2. initiallize ULDESessionState parameters
-    3. Generaie ULDERenderState object, and
-        input it to UldeViewer component
- * display Graph (Babylonjs, image, or matlib, etc) by links inside any page (Next Project)
+ *  1. Two functionalities
+ *  1-1. Markdoen viewer
+ *    1. page restoration
+ *    2. input PageId to ulde-viewer selector
+ *  1-2. Markdown editor
+ *    To be IMplemented
+
  */
 
 
@@ -43,14 +45,8 @@ export class UldeConfigurator implements
 
   component = 'UldeConfigurator';
 
-  // for future use
-  $contentId =
-    signal<{ pageId: string, graphId: string }>({
-      pageId: 'docs/index',
-      graphId: ''
-    }); // initial value
 
-  private $pageId = signal<string | null>(null);
+  $pageId = signal<string | null>(null);
 
   $reload = signal<number>(0);
   $page = computed(() => {
@@ -58,10 +54,6 @@ export class UldeConfigurator implements
   })
 
   private readonly defaultRendererState: ULDERendererState = {
-    modelId: 'ulde-demo-05',
-    variantId: 'default',
-    zoom: 1,
-    rotation: { x: 0, y: 0, z: 0 },
 
     executionContext: undefined,
     devtoolsSnapshot: undefined
@@ -105,77 +97,50 @@ export class UldeConfigurator implements
     );
 
     this.$pageId.set(currentPageId);
+    this.$reload.update(n => n + 1);
 
 
-    effect(() => {
+    // effect(() => {
 
-      /** debug */
-      this.debugCounter++;
+    //   /** debug */
+    //   this.debugCounter++;
 
-      console.log(
-        `[UldeConfigurator]`,
-        `\n\teffect()`,
-        `\n\tdebug count=`, this.debugCounter
-      );
+    //   console.log(
+    //     `[UldeConfigurator]`,
+    //     `\n\teffect()`,
+    //     `\n\tdebug count=`, this.debugCounter
+    //   );
 
-      if (this.debugCounter > 20) {
-        debugger;
-        throw new Error('Loop detected');
-      }
-      /** debug */
+    //   if (this.debugCounter > 20) {
+    //     debugger;
+    //     throw new Error('Loop detected');
+    //   }
+    //   /** debug */
 
-      if (!isBrowser()) return;
+    //   if (!isBrowser()) return;
 
-      const pageId = this.$page().id;
-      if (!pageId) return;
+    //   const pageId = this.$page().id;
+    //   if (!pageId) return;
 
-      this.UldeLoadAndRender(pageId);
+    //   this.UldeLoadAndRender(pageId);
 
-      console.log(
-        `[UldeConfigurator]`,
-        `\n\teffect()`,
-        `\n\t🔥1 Finished`
-      );
+    //   console.log(
+    //     `[UldeConfigurator]`,
+    //     `\n\teffect()`,
+    //     `\n\t🔥1 Finished`
+    //   );
 
-      // console.trace(`[UldeConfigurator] effect trace`);
+    //   // console.trace(`[UldeConfigurator] effect trace`);
 
-    });
-
-  }
-
-  async ngOnInit() {
-
-    // this.$reload.update(n => n + 1); // load current pageId
-    // this.handleKeydown = this.onKeyDown;
-  }
-
-  ngAfterViewInit() {
-
-    // console.log(
-    //   `[UldeConfigurator]`,
-    //   `\n\tngAfterViewInit() Begin`
-    // );
-
-    // if (
-    //   !isBrowser() ||
-    //   !this.configuratorRef
-    // )
-    //   return;
-
-    // console.log(
-    //   `[UldeConfigurator]`,
-    //   `\n\tngAfterViewInit() End`
-    // );
-
+    // });
 
   }
 
-  ngOnDestroy() {
+  async ngOnInit() { }
 
-    // this.handleKeydown = (e: Event): void => { };
-    // this.onKeyDown.bind(null);
+  ngAfterViewInit() { }
 
-  }
+  ngOnDestroy() { }
 
   private async buildPageContext(
     pageId: string

@@ -19,6 +19,7 @@ import { UldeViewerTocResizerDirective } from '@ulde/viewer/ulde-viewer-toc-resi
 import { UldeOverlayService } from '@ulde/viewer/services/ulde-overlay.service';
 import { UldeViewerThemeToggle } from './theme-toggle';
 import { UldeThemeService, ThemeName } from '@ulde/viewer/services';
+import { ULDELifecycleService } from '@ulde/core';
 
 
 @Component({
@@ -56,17 +57,14 @@ export class UldeViewer implements
   @ViewChild('markdownHost', { static: false })
   hostRef!: ElementRef<HTMLElement>;
 
+  $inputPageId = input<string | null>(null);
 
   // Full renderer state comes in as a signal input
-  $inputRendererState = input<ULDERendererState | null>(null);
+  // $inputRendererState = input<ULDERendererState | null>(null);
 
-  $currentRendererState = computed(() =>
-    this.$inputRendererState()
-  );
+  $currentRendererState = signal<ULDERendererState | null>(null);
 
-  $pageId = computed(() =>
-    this.$currentRendererState()?.executionContext?.page.pageId
-  );
+  $pageId = signal<string|null>(this.$inputPageId());
 
   $ready = output<void>();
   $error = output<Error>();
@@ -101,6 +99,15 @@ export class UldeViewer implements
 
   private debugCounter: number = 0;
 
+
+
+  // graph handling - future use
+  $contentId =
+    signal<{ pageId: string, graphId: string }>({
+      pageId: 'docs/index',
+      graphId: ''
+    }); // initial value
+
   constructor(
     public rendererService: ULDERendererService,
     private devtoolsService: ULDEDevtoolsService,
@@ -109,15 +116,16 @@ export class UldeViewer implements
     public pageRestore: UldePageRestorationService,
     private overlayService: UldeOverlayService,
     private themeService: UldeThemeService,
+    private lifeCycleService: ULDELifecycleService,
   ) {
 
     // this.handleKeydown = this.onKeyDown;
 
-    // 🔥1 React to change of $rendererState()
+    // 🔥1 React to change of pageId
     effect(() => {
 
-      const currentRendererState = this.$currentRendererState();
-      if (currentRendererState === null) return;
+      const pageId = this.$pageId();
+      if (!pageId) return;
 
       /** debug */
       this.debugCounter++;
@@ -136,7 +144,11 @@ export class UldeViewer implements
 
       if (!isBrowser()) return;
 
-
+      if (
+        !this.hostRef ||
+        !this.hostContainerRef ||
+        !this.viewerTocRef
+      ) return;
 
       console.log(
         `Log: [UldeViewer] effect()`,
@@ -144,9 +156,11 @@ export class UldeViewer implements
       );
 
 
+      // generate ULDERendererState Object
+      let rendererState: ULDERendererState | undefined;
+      this.lifeCycleService.executeLifecyclePipeline(pageId, this.hostRef.nativeElement).then(value => rendererState = value);
 
-      const executionContext
-        = currentRendererState?.executionContext;
+      const executionContext = rendererState?.executionContext;
 
       // console.log(
       //   `[UldeViewer]`,
@@ -155,39 +169,12 @@ export class UldeViewer implements
       // );
 
       if (
-        !currentRendererState ||
+        !rendererState ||
         !executionContext
       ) return;
 
-      if (
-        !this.hostRef ||
-        !this.hostContainerRef ||
-        !this.viewerTocRef
-      ) return;
 
-      // 1. overlay on
-      // this.overlayService.show(this.viewerTocRef);
-      // this.overlayService.show(this.markdownHostOverlayRef);
-
-      // 2. update spapshot
-      currentRendererState.devtoolsSnapshot = this.devtoolsService.$generateDevtoolsSnapshot(executionContext)();
-
-      // 3. set rendererState
-      this.rendererService.init(
-        currentRendererState,
-        this.hostRef,
-        {
-          width: this.hostRef.nativeElement.clientWidth,
-          height: this.hostRef.nativeElement.clientHeight,
-        },
-        {
-          onReady: () => this.$ready.emit(),
-          onError: (e) => this.$error.emit(e),
-          onStateChange: (s) => this.$rendererStateChange.emit(s),
-        },
-      );
-
-      this.rendererService.setState(currentRendererState);
+      this.$currentRendererState.set(rendererState);
 
       // // 4. recover previous pageId
       // this.$prevPageId.set(
@@ -287,20 +274,20 @@ export class UldeViewer implements
 
 
 
-    //test
-    const container: HTMLElement | null = document.querySelector('div.markdown-host');
-    const nodes = container?.querySelectorAll('a[href^="#pageId:"]');
+    // //test
+    // const container: HTMLElement | null = document.querySelector('div.markdown-host');
+    // const nodes = container?.querySelectorAll('a[href^="#pageId:"]');
 
-    // container?.childNodes.forEach(child => {
-    //   console.log(`debug`,child.nodeName);
-    // })
+    // // container?.childNodes.forEach(child => {
+    // //   console.log(`debug`,child.nodeName);
+    // // })
 
-    console.log(
-      `Log: [UldeViewer]`,
-      `\n\tcontainer=`, container,
-      nodes,
+    // console.log(
+    //   `Log: [UldeViewer]`,
+    //   `\n\tcontainer=`, container,
+    //   nodes,
 
-    );
+    // );
 
     //test
 
@@ -396,10 +383,11 @@ export class UldeViewer implements
     // console.log(`[UldeViewer] onBackToPrevPage 1`);
 
     const newPageId = this.$prevPageId();// prevPageId becomes newPageId
-    // if (!newPageId) return;
+    if (!newPageId) return;
 
+    this.pageRestore.swapPage(newPageId);
 
-    this.loadPage(newPageId);
+    this.$pageId.set(newPageId);
 
     // const currentRendererState =
     //   this.$currentRendererState();

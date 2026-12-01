@@ -8,6 +8,7 @@ import { ULDEDevtoolsService } from '../devtools';
 
 import { ContentEngineService, ULDERenderContextBuilderService } from '@ulde/engine';
 import { ULDERendererState } from '@ulde/types';
+import { ULDERendererService } from '@ulde/viewer';
 
 @Injectable({ providedIn: 'root' })
 export class ULDELifecycleService {
@@ -18,7 +19,30 @@ export class ULDELifecycleService {
     private runtime: ULDERuntimeService,
     private renderContextBuilder: ULDERenderContextBuilderService,
     private contentEngine: ContentEngineService,
+    private rendererService: ULDERendererService,
   ) { }
+
+
+  private async buildPageContext(
+    pageId: string
+  ): Promise<ULDEPageContext | undefined> {
+
+    // load markdown file
+    const markdown =
+      // await this.contenEngine.load(pageId);
+      await this.contentEngine.loadPage(pageId);
+
+    if (!markdown) return;
+
+    return {
+      pageId: pageId,
+      source: {
+        raw: markdown,
+        tokens: [],
+      },
+      meta: {},
+    };
+  }
 
 
   /**
@@ -54,9 +78,6 @@ export class ULDELifecycleService {
   */
   async executeLifecycle(pageContext: ULDEPageContext): Promise<ULDEExecutionContext | undefined> {
     // async executeLifecycle(pageContext: ULDEPageContext): Promise<ULDERenderContext | undefined> {
-
-    // Build ULDEPageContext Object
-    
 
     // build ULDEExecuinContext object
     const executionContext: ULDEExecutionContext = {
@@ -116,21 +137,6 @@ export class ULDELifecycleService {
     // console.log(`Log: [ULDELifecycleService] rendercontex after .buildFinalContext : \n`, executionContext.render);
 
 
-    // Buld ULDERndererState Object
-    const rendererState: ULDERendererState = {
-      modelId: 'ulde-demo-05',
-      variantId: 'default',
-      zoom: 1,
-      rotation: { x: 0, y: 0, z: 0 },
-
-      executionContext: executionContext,
-      devtoolsSnapshot: undefined
-    };
-
-    // }
-
-
-
     // HYDRATE (interactive plugins)
     executionContext.lifecyclePhase = 'hydrate';
     await this.runPluginByLifecyclePhase('hydrate', executionContext);
@@ -152,6 +158,105 @@ export class ULDELifecycleService {
     return executionContext;
     // return executionContext.render;
     // return renderContext;
+  }
+
+
+  async executeLifecyclePipeline(pageId: string, host: HTMLElement): Promise<ULDERendererState | undefined> {
+    // async executeLifecycle(pageContext: ULDEPageContext): Promise<ULDERenderContext | undefined> {
+
+    // Build ULDEPageContext Object
+    const pageContext = await this.buildPageContext(pageId);
+    if (pageContext === undefined) return;
+
+    // build ULDEExecuinContext initial object
+    const executionContext: ULDEExecutionContext = {
+      lifecyclePhase: 'init',
+      page: pageContext,
+      artifacts: {
+        internalLinks: [],
+        externalLinks: [],
+        toc: [],
+        anchors: [],
+        sections: [],
+        codeBlocks: [],
+        diagnostics: [],
+        navigation: {
+          pageId: pageContext.pageId,
+          scrollPosition: 0
+        },
+        pluginData: {}
+      },
+    }
+
+    // INIT-Phase Plugin
+    executionContext.lifecyclePhase = 'init';
+    await this.runPluginByLifecyclePhase('init', executionContext);
+
+    // LOAD(content + navigation plugins)-Phase Plugin
+    executionContext.lifecyclePhase = 'load';
+    await this.runPluginByLifecyclePhase('load', executionContext);
+
+    // GENERATE markdown-it tokens for the next step
+    executionContext.page.source.tokens = await this.contentEngine.transform(executionContext.page.source.raw);
+
+    // console.log(
+    //   `Log: [ULDELifecycleService] executeLifecycle() generated markdown-it tokens=\n`,
+    //   executionContext.page.source.tokens);
+
+    // RENDER-Phase Plugin
+    // 1. Build initial AST
+    const initialAst = this.renderContextBuilder.buildInitialAst(executionContext);
+
+    executionContext.render = {
+      pageId: pageContext.pageId,
+      ast: initialAst,
+      html: '',
+      layout: undefined
+    };
+
+    // console.log(`Log: [ULDELifecycleService] initialAst : \n`, initialAst);
+
+    // 2. Run render phase plugins on AST
+    executionContext.lifecyclePhase = 'render';
+    await this.runPluginByLifecyclePhase('render', executionContext);
+    // console.log(`Log: [ULDELifecycleService] rendercontex after run render phase plugins on AST : \n`, executionContext.render);
+
+    // 3. Build final context (sections + diagnostics + HTML)
+    this.renderContextBuilder.buildFinalContext(executionContext);
+    // console.log(`Log: [ULDELifecycleService] rendercontex after .buildFinalContext : \n`, executionContext.render);
+
+    // generate host DOM here for later lifecycle phase
+    const html = executionContext.render.html;
+    host.innerHTML = html ?? `<p>HTML undefined</p>`;
+
+    // HYDRATE (interactive plugins)
+    executionContext.lifecyclePhase = 'hydrate';
+    await this.runPluginByLifecyclePhase('hydrate', executionContext);
+
+    // AFTER RENDER (ULDE system plugins)
+    executionContext.lifecyclePhase = 'afterRender';
+    await this.runPluginByLifecyclePhase('afterRender', executionContext);
+
+    // Cleanup
+    await this.pluginRegistry.destroyAll();
+    this.runtime.finalizeFrameAndAnalyze();
+
+    // finally add disgnostics caught by UldeDevtoolsService.addDiagnostics
+    const diagnostics = this.devtoolsService.$diagnostics();
+    executionContext.artifacts.diagnostics.push(...diagnostics);
+
+    // console.log(`Log: [ULDELifecycleService] final rendercontext: \n`, executionContext.render);
+
+    // generate spapshot
+    const devtoolsSnapshot = this.devtoolsService.$generateDevtoolsSnapshot(executionContext)();
+
+    // Buld ULDERndererState Object
+    const rendererState: ULDERendererState = {
+      executionContext: executionContext,
+      devtoolsSnapshot: devtoolsSnapshot
+    };
+
+    return rendererState;
   }
 }
 

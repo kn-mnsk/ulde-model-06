@@ -11,10 +11,10 @@ export interface ULDERendererConfig {
 }
 
 export interface ULDERendererState {
-  modelId?: string;
-  variantId?: string;
-  zoom?: number;
-  rotation?: { x: number; y: number; z: number };
+  // modelId?: string;
+  // variantId?: string;
+  // zoom?: number;
+  // rotation?: { x: number; y: number; z: number };
 
   // ULDE docs rendering
   executionContext?: ULDEExecutionContext;

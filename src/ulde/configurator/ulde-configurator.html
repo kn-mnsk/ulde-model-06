@@ -2,16 +2,18 @@
 
 <diV class="ulde-configurator-container" #configuratorContainer>
 
-  <!-- <div class="ulde-markdownn-viewer-container"> -->
-    <ulde-viewer [$inputRendererState]="$rendererState()" ($rendererStateChange)="onRendererStateChange($event)"
-      ($error)="onErrorMarkdownViewer($event)">
-    </ulde-viewer>
-  <!-- </div> -->
+  <!-- menu to select either viewer or editor -->
+  <div class="ulde-menu" [class.visible]="false"></div>
 
-  <!-- hidden for the time being: To be changed as Directive -->
-  <div class="ulde-graph-viewer-container" draggable="true" [class.visible]="false">
-    <div #graphDirective> </div>
-  </div>
+  <ulde-viewer [$inputPageId]="$page().id"  [class.visible]="true">
+  </ulde-viewer>
+
+
+  <!-- comment out for the time being: To be implemented-->
+  <!--
+  <ulde-editor [class.visible]="false">
+  </ulde-editor>
+  -->
 
 
 </diV>
