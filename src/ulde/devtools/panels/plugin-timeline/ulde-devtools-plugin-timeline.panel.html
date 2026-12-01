@@ -1,0 +1,36 @@
+<!-- src/ulde/devtools/panels/plugin-timeline/ulde-devtools-plugin-timeline.panel.html -->
+
+<!-- <p>ulde-plugin-timeline-panel works!</p> -->
+
+<div class="ulde-plugin-timeline-panel-root">
+
+  <div class="header">
+    <span><strong>Plugin Execution Timeline Panel</strong></span>
+    <span>{{ $pluginTimings()?.length }} plugins</span>
+    <span>total duration: {{total.toFixed(3)}} ms</span>
+  </div>
+
+  <div class="rows">
+    @if($pluginTimings()){
+    <!-- @if($pluginTimings().length > 0){ -->
+
+    @for (p of $plugins(); track p.label) {
+    <div class="row">
+      <div class="color" [style.background]="p.color"></div>
+      <div class="kind">{{p.kind}} </div>
+      <div class="label">{{ p.label }}</div>
+      <div class="phase">{{p.phase}}</div>
+      <div class="duration" [style.color]="p.color">
+        {{ p.duration.toFixed(3) }} ms
+      </div>
+      <div class="bar-container">
+        <div class="bar" [style.width.%]="p.ratio * 100" [style.background]="p.color">
+        </div>
+      </div>
+
+    </div>
+    }
+    }
+  </div>
+
+</div>

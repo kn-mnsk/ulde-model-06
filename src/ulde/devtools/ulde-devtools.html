@@ -1,0 +1,161 @@
+<!-- src/ulde/devtools/ulde-devtools.html -->
+
+<!-- <p>UldeDevtools Works!</p> -->
+
+<div class="ulde-devtools-root" [class.hidden]="!$visible()">
+  <!-- <div class="ulde-devtools-root" [class.hidden]="!$visible()" [style.opacity]="$opacity()"> -->
+
+  <!-- Header -->
+  <header class="header" [class.hidden]="!$visible()">
+    <!-- <header class="header"> -->
+    <h3>ULDE DevTools Panel</h3>
+    <div class="controls" [class.hidden]="!$visible()">
+      <button (click)="toggleDevTools()">Toggle</button>
+      <button (click)="pinDevTools()">
+        {{ $pinned() ? 'Unpin' : 'Pin' }}
+      </button>
+      <input [class.hidden]="!$visible()" type="range" min="0.2" max="1" step="0.1" [value]="$opacity()"
+        (input)="setDevToolsOpacity($any($event.target).value)" />
+    </div>
+  </header>
+
+  <div class="body" [class.hidden]="!$visible()" [style.opacity]="$opacity()">
+    <!-- <div class="body"> -->
+
+    <div class="tabs">
+      <button class="tab" [class.active]="$activeTab() === 'diagnostics'"
+        (click)="selectTab('diagnostics')">Diagnostics</button>
+      <button class="tab" [class.active]="$activeTab() === 'timeline'" (click)="selectTab('timeline')">Timeline</button>
+      <button class="tab" [class.active]="$activeTab() === 'profiler'" (click)="selectTab('profiler')">Profiler</button>
+      <button class="tab" [class.active]="$activeTab() === 'heatmap'" (click)="selectTab('heatmap')">Heatmap</button>
+      <button class="tab" [class.active]="$activeTab() === 'inspector'"
+        (click)="selectTab('inspector')">Inspector</button>
+      <button class="tab" [class.active]="$activeTab() === 'frames'" (click)="selectTab('frames')">Frames</button>
+      <button class="tab" [class.active]="$activeTab() === 'plugins'" (click)="selectTab('plugins')">Plugins</button>
+      <button class="tab" [class.active]="$activeTab() === 'sparkline'"
+        (click)="selectTab('sparkline')">Sparkline</button>
+    </div>
+
+    <!-- @if($rendererState() !== undefined){ -->
+
+
+    @if($activeTab() === 'diagnostics'){
+    <!-- Disgnostics -->
+    <div class="diagnostics-tab">
+      <ulde-devtools-diagnostics-panel
+        [$diagnostics]="$snapshot()?.executionContext?.artifacts?.diagnostics"></ulde-devtools-diagnostics-panel>
+    </div>
+
+    }
+
+    @if($activeTab() === 'timeline'){
+    <!-- Timeline -->
+    <div class="timeline-tab">
+      <ulde-devtools-frame-timeline-panel [$timelines]="$snapshot()?.analytics?.timeline"
+        [$thresholds]="thresholds"></ulde-devtools-frame-timeline-panel>
+    </div>
+    }
+
+    @if($activeTab() === 'profiler'){
+    <div class="profiler-tab">
+    </div>
+
+    }
+
+    @if($activeTab() === 'heatmap'){
+
+    <div class="heatmap-tab">
+      <div class="header">
+        <span>Plugin Heatmap</span>
+      </div>
+
+      <div class="rows">
+        @for (t of $snapshot()?.analytics?.heatMap; track ($index)) {
+        <div class="row">
+          <div class="phase">
+            <span>{{ t.lifecyclePhase }} </span>
+          </div>
+          <div class="kind">
+            <span>{{ t.pluginKind }} </span>
+          </div>
+          <div class="plugin hook">
+            <span>{{ t.pluginName }} ({{ t.hookName }}) </span>
+          </div>
+          <div class="intensity-container">
+            <div class="intensity" [style.width.%]="t.intensity * 100" [style.background]="'#d53c3c'"
+              [title]="t.lifecyclePhase + '-' + t.pluginKind + '-' + t.pluginName + '-' + t.hookName ">
+            </div>
+          </div>
+          <div class="ratio">
+            <span>{{t.intensity.toFixed(3)}}</span>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+
+    }
+
+    @if($activeTab() === 'inspector'){
+    <!-- Inspector -->
+    <div class="inspector-tab">
+      <ulde-devtools-runtime-inspector-panel [$devtoolsSnapshot]="$snapshot()"></ulde-devtools-runtime-inspector-panel>
+    </div>
+    }
+
+    @if($activeTab() === 'frames'){
+    <!-- Frames -->
+    <div class="frame-history-tab">
+      <section class="frame-history">
+        <h4>Frame History</h4>
+        <div class="frame-history-container">
+
+          @for (f of $snapshot()?.frameHistory; track f.id) {
+          <div class="frame-row" (click)="selectFrame(f)">
+            <span class="frame-id">Frame Id: {{ f.id }}</span>
+            <span class="timestamp">Timestamp: {{ f.timestamp | date:'full' }}</span>
+            <span class="total">Total Duration:
+              {{
+              f.lifecyclePhaseTimings.reduce((a, p) => a + p.duration, 0)
+              | number:'1.0-1'
+              }}ms
+            </span>
+            <span class="json-view">
+              @for(t of f.lifecyclePhaseTimings; track t.lifecyclePhase; let no = $index){
+              <span>#{{no}}: </span>
+              <span>{{t| json }}</span><br>
+              }
+            </span>
+          </div>
+          }
+        </div>
+      </section>
+    </div>
+
+    }
+
+    @if($activeTab() === 'plugins'){
+    <!-- Plugin Timings -->
+    <div class="plugins-tab">
+      <ulde-devtools-plugin-timeline-panel
+        [$pluginTimings]=" $snapshot()?.executionContext?.artifacts?.frame?.pluginTimings"></ulde-devtools-plugin-timeline-panel>
+    </div>
+
+    }
+
+    @if($activeTab() === 'sparkline'){
+    <!-- Sparkline -->
+    <div class="sparkline-tab">
+      <section class="sparkline">
+        <h4>Sparline</h4>
+        <svg width="100%" height="100%">
+          <polyline class="sparkline-line" [attr.points]="$sparklinePoints()"></polyline>
+        </svg>
+      </section>
+
+    </div>
+    }
+
+  </div>
+  <!-- } -->
+</div>

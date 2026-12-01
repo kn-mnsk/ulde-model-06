@@ -1,0 +1,75 @@
+<!-- src/ulde/devtools/panels/runtime-inspector/ulde-devtools-runtime-inspector.panel.html -->
+
+<p>ulde-runtime-inspector-panel works!</p>
+
+<div class="devtools-runtime-inspector-panel-root">
+
+  <div class="header">
+    <span><strong>Runtime Inspector Panel</strong></span>
+    <!-- <span class="meta">model: {{ $rendererState()?.modelId }}</span>
+    <span class="meta">variant: {{ $rendererState()?.variantId }}</span> -->
+  </div>
+
+  @if($devtoolsSnapshot()){
+
+  <div class="tabs">
+    <button class="tab" [class.active]="$activeTab() === 'ast'" (click)="setTab('ast')">AST</button>
+    <button class="tab" [class.active]="$activeTab() === 'layout'" (click)="setTab('layout')">Layout</button>
+    <button class="tab" [class.active]="$activeTab() === 'sections'" (click)="setTab('sections')">Sections</button>
+    <button class="tab" [class.active]="$activeTab() === 'toc'" (click)="setTab('toc')">TOC</button>
+    <button class="tab" [class.active]="$activeTab() === 'anchors'" (click)="setTab('anchors')">Anchors</button>
+    <!-- <button class="tab" [class.active]="$activeTab() === 'frame'" (click)="setTab('frame')">Frame</button> -->
+  </div>
+
+  <div class="body">
+
+    @if ($activeTab() === 'ast') {
+    <pre class="json-view">{{ $astNodes() | json }}</pre>
+    }
+
+    @if ($activeTab() === 'layout') {
+    <pre class="json-view">{{ $layout() | json }}</pre>
+    }
+
+    @if ($activeTab() === 'sections') {
+    <ul class="list-view">
+      @for (s of $sections(); track track($index)) {
+      <li>
+        <code>{{ s.id }}</code>
+        <!-- <span class="title">{{ s.title }}</span> -->
+        <span class="depth">depth: {{ s.depth }}</span>
+      </li>
+      }
+    </ul>
+    }
+
+    @if ($activeTab() === 'toc') {
+    <ul class="list-view">
+      @for (t of $toc(); track track($index)) {
+      <li>
+        <code>{{ t.href }}</code>
+        <span class="title">{{ t.label }}</span>
+      </li>
+      }
+    </ul>
+    }
+
+    @if ($activeTab() === 'anchors') {
+    <ul class="list-view">
+      @for (a of $anchors(); track track($index)) {
+      <li>
+        <code>{{ a.id }}</code>
+        <span class="depth">{{ a.depth }}</span>
+        <span class="title">{{ a.text }}</span>
+      </li>
+      }
+    </ul>
+    }
+
+    <!-- @if ($activeTab() === 'frame') {
+    <pre class="json-view">{{ $frame() | json }}</pre>
+    } -->
+
+  </div>
+  }
+</div>

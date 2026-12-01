@@ -1,0 +1,12 @@
+// Resolve ULDE aliases
+/* Example use
+*  ts-node --project tsconfig.ts-node.json src/tools/my-script.ts
+*/
+{
+  "extends": "./tsconfig",
+  "ts-node": {
+    "require": [
+      "tsconfig-paths/register"
+    ]
+  }
+}

@@ -1,0 +1,107 @@
+<!-- src/ulde/viewer/ulde-viewer.html -->
+<div #uldeViewerContainer class="ulde-viewer-container" >
+
+  <div class="ulde-viewer-marrkdown-container">
+
+    <header class="ulde-viewer-header">
+      <ulde-viewer-theme-toggle ($toggleTheme)="onToggleTheme($event)">
+      </ulde-viewer-theme-toggle>
+      <div class="header-title">
+        <p>Markdown Documentation System - ULDE Model 05</p>
+      </div>
+      <div class="header-button-container">
+        <button (click)="loadPage($prevPageId())" [title]=`${$prevPageId()}`>
+          <strong>←</strong> Previous Page
+        </button>
+        <button (click)="loadPage('docs/index')" title="docs/index">
+          Index Page<strong>→</strong>
+        </button>
+      </div>
+    </header>
+
+
+    <div class="ulde-viewer-body">
+
+      <aside class="ulde-viewer-toc" #viewerToc>
+
+        <!-- Resizer (layout-level, not inside scroll container) -->
+        <div uldeViewerTocResizerDirective [viewerTocResizer]="$tocResizeRef()?.nativeElement"
+          class="viewer-toc-resizer">
+        </div>
+
+        <!-- Title -->
+        <div class="toc-title">
+          <p><strong>Page: {{ `${$pageId()}` }}</strong></p>
+          <p [style.padding-left.px]="7">Table of Contents</p>
+        </div>
+
+        <!-- OVERLAY (layout-level, above scroll container) -->
+        <div #viewerTocOverlay class="ulde-viewer-toc-overlay hidden"></div>
+
+        <!-- SCROLL CONTAINER -->
+        <div class="toc-host-container">
+          <!-- RENDER CONTAINER -->
+          <ul class="toc-host">
+            @for (node of $tocTree(); track node.entry.id) {
+            <ng-container *ngTemplateOutlet="tocNode; context: { $implicit: node }">
+            </ng-container>
+            }
+          </ul>
+        </div>
+
+      </aside>
+
+      <!-- Markdwon Content -->
+      <main class="ulde-viewer-main">
+
+        <!-- final use -->
+        <div class="markdown-progress-bar">
+          <div class="progress-bar_fill" [style.width.%]="pageRestore.scrollPercent"></div>
+        </div>
+
+        <div #markdownHostContainer class="markdown-host-container">
+          <!-- <div #markdownHostOverlay class="ulde-markdown-host-overlay hidden"></div> -->
+          <div #markdownHost class="markdown-host"></div>
+        </div>
+      </main>
+
+    </div>
+
+  </div>
+
+  <div class="ulde-viewer-devtools-container" [class.hidden]="$visibilityDevtools()==='hidden' ? true : false">
+    <ulde-devtools [$devtoolsSnapshot]="$devtoolsSnapshot()"></ulde-devtools>
+  </div>
+
+</div>
+
+
+<ng-template #tocNode let-node>
+  <li class="toc-item" [style.padding-left.px]="(node.entry.depth - 1) * 2"
+    [class.active]="$activeHeading() === node.entry.id" [class.parent-active]="isParentActive(node)">
+
+    <div class="toc-line">
+
+      @if (node.children.length > 0) {
+      <button class="toc-collapse-btn" (click)="node.collapsed = !node.collapsed">
+        {{ node.collapsed ? '▶' : '▼' }}
+      </button>
+      } @else {
+      &nbsp;&nbsp;&nbsp;
+      <!-- &nbsp; -->
+      }
+
+      <a (click)="scrollTo(hostRef.nativeElement, node.entry.id)" [title]="'intraPageLink: '+ node.entry.id">
+        {{ node.entry.text }}
+      </a>
+    </div>
+
+    @if (!node.collapsed && node.children.length > 0) {
+    <ul class="toc-children">
+      @for (child of node.children; track child.entry.id) {
+      <ng-container *ngTemplateOutlet="tocNode; context: { $implicit: child }"></ng-container>
+      }
+    </ul>
+    }
+  </li>
+</ng-template>

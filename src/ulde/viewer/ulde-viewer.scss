@@ -1,0 +1,432 @@
+// src/ulde/viewer/ulde-viewer.scss
+
+/* Import ulde-viwer styles */
+// @use './styles/ulde-viewer-base.scss';
+// @use './styles/ulde-viewer-components.scss';
+// @use './styles/ulde-viewer-diagnostics.scss';
+// @use './styles/ulde-viewer-theme-light.scss';
+// @use './styles/ulde-viewer-theme-dark.scss';
+// window {
+//   overflow: hidden;
+// }
+
+// :host {
+//   display: flex;
+//   flex: 1;
+//   min-height: 0;
+//   flex-direction: column;
+//   height: 100vh;
+//   // overflow: hidden;
+// }
+
+:root {
+  position: fixed;
+  // overflow: hidden;
+  height: 100vh;
+}
+
+.ulde-viewer-container {
+  position: relative;
+  flex: 1;
+
+  background: var(--bg-color);
+  color: var(--text-color);
+
+  transition:
+    background-color 0.4s ease,
+    color 0.8s ease,
+    border-color 0.4s ease;
+
+}
+
+.ulde-viewer-markdown-container {
+  display: flex;
+  flex: 1;
+
+  // width: auto;
+}
+
+
+.ulde-viewer-header {
+  // position: relative;
+  display: flex;
+  // flex: 1;
+  flex-direction: row;
+  align-items: center;
+  height: 10vh;
+  // padding: 5px 5px;
+
+  .header-title {
+    display: inline-table;
+    flex-direction: column;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    width: 60%;
+  }
+
+  .header-button-container {
+    // position: relative;
+    display: flex;
+    flex-direction: column;
+    align-content: center;
+    width: fit-content;
+
+    button {
+      text-align: center;
+      border-radius: 10px;
+      margin-top: 3px;
+      ;
+      margin-bottom: 3px;
+      ;
+      transition:
+        all 0.8s ease-in-out;
+
+      &:hover {
+        // color:burlywood;
+        background-color: burlywood;
+        scale: 1.1;
+      }
+    }
+  }
+
+}
+
+.ulde-viewer-body {
+  position: relative;
+  display: flex;
+  // flex: 1;
+  // padding: 10px 10px;
+  height: 85vh; //calc(100vh - 120px);
+  overflow: hidden;
+  background: var(--bg-color);
+  transition: background-color 0.4s ease;
+
+}
+
+// Viewer TOC
+.ulde-viewer-toc {
+  /* anchor for resizer + overlay */
+  position: relative;
+  z-index: var(--z-base);
+  width: 250px;
+  min-width: 200px;
+  max-width: 350px;
+  padding-left: 5px;
+  padding-right: 5px;
+  // height: 90%;
+  height: auto;
+  overflow: hidden;
+
+
+  /* wrapper scrolls now */
+  font-size: 13px;
+  border-right: 3px solid var(--ap-border);
+  background: var(--bg-color);
+  color: var(--text-color);
+  cursor: default;
+  margin: 0px 5px;
+
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease,
+    border-color 0.4s ease;
+
+  a {
+    display: inline-table;
+    color: var(--link-color);
+    transition: color 0.25s ease;
+
+    &:hover {
+      color: var(--link-hover-color);
+      text-decoration: underline;
+    }
+  }
+}
+
+/* ---------------------------------------------------------
+   Resizer (must stay above everything)
+--------------------------------------------------------- */
+.viewer-toc-resizer {
+  position: absolute;
+  z-index: var(--z-control);
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: ew-resize;
+  background: transparent;
+  transition: background-color 0.2s ease;
+  /* ABOVE overlay + wrapper */
+
+  &:hover {
+    background: #0078d4;
+  }
+}
+
+.ulde-viewer-toc-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-color);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease-out;
+  z-index: var(--z-overlay);
+  /* ABOVE wrapper */
+
+  &.visible {
+    opacity: 1;
+  }
+
+  &.hidden {
+    opacity: 0;
+  }
+
+}
+
+
+/*toc scroll container*/
+.toc-host-container {
+  position: relative;
+  z-index: var(--z-scroll-content);
+  /* anchor for overlay */
+  overflow-y: auto;
+  height: 90%; //calc(90vh - 200px);//calc(85vh - 160px);
+  padding-right: 6px;
+
+  z-index: 1;
+}
+
+
+/* ---------------------------------------------------------
+   TOC Items
+--------------------------------------------------------- */
+
+.toc-host {
+  list-style: none;
+  padding-left: 5px;
+  margin: 0;
+
+}
+
+.toc-item {
+  list-style: none;
+  margin: 3px 0px;
+
+  a {
+    text-decoration: none;
+    color: var(--text-color);
+
+  }
+
+}
+
+/* Active heading */
+.toc-item.active {
+  position: relative;
+  font-weight: bold;
+  color: #0078d4;
+  animation: tocActiveFade 0.25s ease-out;
+
+  a {
+    color: #0078d4;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: -6px;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: #0078d4;
+    border-radius: 2px;
+  }
+}
+
+@keyframes tocActiveFade {
+  from {
+    background: rgba(0, 120, 212, 0.15);
+  }
+
+  to {
+    background: transparent;
+  }
+}
+
+/* Parent of active heading */
+.toc-item.parent-active {
+  background: rgba(0, 120, 212, 0.08);
+  border-radius: 4px;
+  transition: background 0.25s ease;
+}
+
+.toc-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+}
+
+.toc-collapse-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-color);
+  cursor: pointer;
+  font-size: 10px;
+  padding: 0;
+  margin: 0;
+  opacity: 0.6;
+  transition: opacity 0.6s ease;
+
+  &:hover {
+    opacity: 1;
+    scale: 1.05;
+  }
+}
+
+.toc-children {
+  margin: 0;
+  padding-left: 10px;
+  list-style: none;
+  transition: all 0.25s ease;
+}
+
+// Viewer Main
+.ulde-viewer-main {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  z-index: var(--z-base);
+  overflow: hidden;
+  // padding: 2rem;
+  border: 1px solid var(--ap-border);
+  background: var(--bg-color);
+  color: var(--text-color);
+
+  min-width: 0; // new
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease;
+
+
+  /* progress bar*/
+  .markdown-progress-bar {
+    // display: flex;
+    // flex-direction: column;
+
+    // flex: 1;
+    position: relative;
+    width: 100%;
+    height: 1.0vh;
+    background: #bab1b1;
+
+    .progress-bar_fill {
+      height: 100%;
+      // margin: 0;
+      background: #3f51b5;
+      transition: width 0.1s ease-out;
+    }
+
+  }
+}
+
+
+
+/* markdown host container*/
+.markdown-host-container {
+  position: relative; // ensure overlay absolute works
+  z-index: var(--z-scroll-content);
+  display: flex;
+  height: 100%;
+
+  overflow: auto; // only scroll container
+}
+
+/*markdwon host overlay*/
+.markdown-host-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-color);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease-out;
+  z-index: var(--z-overlay);
+  /* ABOVE wrapper */
+
+  &.visible {
+    opacity: 1;
+  }
+
+  &.hidden {
+    opacity: 0;
+  }
+}
+
+/*markdown host*/
+.markdown-host {
+  position: relative;
+  z-index: var(--z-scroll-content);
+  flex: 1;
+  padding: 10px 10px;
+  width: 100%;
+
+  // // // a[title]:hover {
+  // ul a:hover::after {
+  //   content: attr(data-title);
+  //   position: absolute;
+  //   top: -100%;
+  //   left: 0;
+  //   scale: 1.1;
+  //   background-color: aquamarine;
+  //   z-index: 100;
+  //   width: 250px;
+  // }
+
+}
+
+
+/* Ensure headings don't hide under the fixed header */
+.markdown-host h1,
+.markdown-host h2,
+.markdown-host h3,
+.markdown-host h4,
+.markdown-host h5,
+.markdown-host h6 {
+  scroll-margin-top: 50px; // 80 original adjust if needed
+
+
+}
+
+
+.ulde-viewer-devtools-container {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 650px;
+  height: 90vh;
+  background: var(--bg-color);
+  color: var(--text-color);
+
+  font-family: system-ui, sans-serif;
+  border-radius: 8px 8px 8px 8px;
+  padding: 12px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(6px);
+  opacity: 1.0;
+  visibility: visible;
+
+  transition:
+    all 0.4s 0.7s ease-in-out;
+
+  &.hidden {
+    // padding: 0;
+    display: flex;
+    flex-direction: column;
+    width: 0%;
+    height: 0%;
+    opacity: 0;
+    visibility: hidden;
+  }
+}
