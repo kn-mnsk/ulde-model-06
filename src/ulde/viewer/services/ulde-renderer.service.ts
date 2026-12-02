@@ -40,13 +40,13 @@ export class ULDERendererService {
 
   init(
     rendererState: ULDERendererState,
-    host: ElementRef<HTMLElement>,
+    host: HTMLElement,
     size: { width: number; height: number },
     events?: ULDERendererEvents
   ): void {
 
     const config: ULDERendererConfig = {
-      container: host.nativeElement,
+      container: host,
       width: size.width,
       height: size.height,
       backgroundColor: '#ffffff'

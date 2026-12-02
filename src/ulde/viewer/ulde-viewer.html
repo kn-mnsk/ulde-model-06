@@ -1,5 +1,5 @@
 <!-- src/ulde/viewer/ulde-viewer.html -->
-<div #uldeViewerContainer class="ulde-viewer-container" >
+<div #uldeViewerContainer class="ulde-viewer-container">
 
   <div class="ulde-viewer-marrkdown-container">
 
@@ -7,10 +7,10 @@
       <ulde-viewer-theme-toggle ($toggleTheme)="onToggleTheme($event)">
       </ulde-viewer-theme-toggle>
       <div class="header-title">
-        <p>Markdown Documentation System - ULDE Model 05</p>
+        <p>Markdown Documentation System - ULDE Model 06</p>
       </div>
       <div class="header-button-container">
-        <button (click)="loadPage($prevPageId())" [title]=`${$prevPageId()}`>
+        <button (click)="backToPrevPage()" [title]=`${$prevPageId()}`>
           <strong>←</strong> Previous Page
         </button>
         <button (click)="loadPage('docs/index')" title="docs/index">
@@ -105,3 +105,9 @@
     }
   </li>
 </ng-template>
+
+
+<!-- hidden for the time being: To be changed as Directive -->
+<div class="ulde-graph-viewer-container" draggable="true" [class.visible]="false">
+  <div #graphDirective> </div>
+</div>
