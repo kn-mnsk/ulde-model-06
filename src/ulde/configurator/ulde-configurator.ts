@@ -28,6 +28,8 @@ import { isBrowser } from '../../app/global.utils/global.utils';
 import { UldeThemeService } from '@ulde/configurator';
 import { ULDEDevtoolsSnapshot } from '@ulde/types';
 
+import { ULDE_DEFAULT_PAGE_ID } from '@ulde/configurator';
+
 @Component({
   selector: 'ulde-configurator',
   standalone: true,
@@ -85,19 +87,19 @@ export class UldeConfigurator implements
     // this.onKeyDown = this.onKeyDown.bind(this);
     // this.handleKeydown = this.onKeyDown;
 
-    const currentPageId =
-      this.pageRestore.getCurrentPageId();
+    // const currentPageId =
+    //   this.pageRestore.getCurrentPageId();
 
-    if (!currentPageId) return;
+    // if (!currentPageId) return;
 
-    console.log(
-      `[UldeConfigurator]`,
-      `\n\tconstructor()`,
-      `\n\trecovered pageId =`, currentPageId
-    );
+    // console.log(
+    //   `[UldeConfigurator]`,
+    //   `\n\tconstructor()`,
+    //   `\n\trecovered pageId =`, currentPageId
+    // );
 
-    this.$pageId.set(currentPageId);
-    this.$reload.update(n => n + 1);
+    // this.$pageId.set(currentPageId);
+    // this.$reload.update(n => n + 1);
 
 
     // effect(() => {
@@ -136,153 +138,204 @@ export class UldeConfigurator implements
 
   }
 
+
+
   async ngOnInit() { }
 
-  ngAfterViewInit() { }
+  ngAfterViewInit() {
+
+    if (!isBrowser()) return;
+
+    const currentPageId =
+      this.pageRestore.getCurrentPageId();
+
+    if (!currentPageId) return;
+
+    console.log(
+      `[UldeConfigurator]`,
+      `\n\tconstructor()`,
+      `\n\trecovered pageId =`, currentPageId
+    );
+
+    this.$pageId.set(currentPageId);
+
+  }
 
   ngOnDestroy() { }
 
-  private async buildPageContext(
-    pageId: string
-  ): Promise<ULDEPageContext | void> {
 
-    // load markdown file
-    const markdown =
-      // await this.contenEngine.load(pageId);
-      await this.contenEngine.loadPage(pageId);
+  restorePage(): string {
 
-    if (!markdown) return;
+    const currentPageId =
+      this.pageRestore.getCurrentPageId();
 
-    return {
-      pageId: pageId,
-      source: {
-        raw: markdown,
-        tokens: [],
-      },
-      meta: {},
-    };
-  }
-
-  private async uldeRun(
-    pageId: string
-  ): Promise<ULDEExecutionContext | undefined> {
-
-    const pageContext =
-      await this.buildPageContext(pageId);
-
-    if (!pageContext) return undefined;
-
-    const executionContext =
-      await this.lifecycleService.executeLifecycle(pageContext);
-
-    return executionContext;
-  }
-
-  private async UldeLoadAndRender(
-    pageId: string
-  ): Promise<void> {
-
-    const executionContext =
-      await this.uldeRun(pageId);
-
-    if (!executionContext) {
-      console.error(
-        `Error: [${this.component}]`,
-        `\n\tUldeLoadAndRender()`,
-        `\n\tRenderer context is not available.`
-      );
-
-      await this.router.navigate(['/PageError']);
-
-      throw new Error(
-        `Invalid PageId: ${pageId}`
-      );
-
-    };
-
-    // $rendererState update
-    const newState = { ...this.defaultRendererState, executionContext };
-
-    newState.devtoolsSnapshot ??= {} as ULDEDevtoolsSnapshot;
-
-    newState.devtoolsSnapshot.executionContext = executionContext;
-
-    this.$rendererState.set(newState);
-    // update(state =>
-    // ({
-    //   ...state,
-    //   ...newState
-    // })
-    // );
-
-    // console.log(
-    //   `Log: [${this.component}] ngAfterViewInit \n rendererState:`,
-    //   this.$rendererStateMarkdownViewer()
-    // );
-
-  }
-
-  //React
-  async onRendererStateChange(
-    state: ULDERendererState
-  ): Promise<void> {
-
-    const pageId =
-      state.executionContext?.page.pageId;
-
-    if (!pageId) return;
-
-    // wap curentt page to prev page, and new page to current page...
-    this.pageRestore.swapPage(pageId);
-
-    if (pageId === this.$pageId()) {
-      // this.$reload.update(n => n + 1);
-      return;
-    }
+    if (!currentPageId) return ULDE_DEFAULT_PAGE_ID;
 
 
 
-    /**
-     * invoke effect =>
-     * 1. load new page, and
-     * 2. finally $rendererrState is updated
-     */
-    this.$pageId.set(
-      pageId
-    );
-
+    /** debug */
+    this.debugCounter++;
 
     console.log(
-      `Log: [${this.component}]`,
-      `\n\tonRndererStateChange()`,
-      `\n\tRenderer State=`, state
+      `[UldeConfigurator`,
+      `\n\trestorePage()`,
+      `\n\tdebug count=`, this.debugCounter,
+      `\n\tcurrentPageId=`, currentPageId,
     );
 
-  }
+    if (this.debugCounter > 20) {
+      debugger;
+      throw new Error('Loop detected');
+    }
+    /** debug */
 
-  onErrorMarkdownViewer(
-    error: Error
-  ): void {
-
-    console.error(
-      `Log: [${this.component}] onError error=`,
-      JSON.stringify(error, null, 2)
-    );
+    return currentPageId
 
   }
 
-  /**
-   * Theme Switcher
-   * @param theme
-   */
-  setTheme(
-    theme: 'light' | 'dark'
-  ): void {
+  // private async buildPageContext(
+  //   pageId: string
+  // ): Promise<ULDEPageContext | void> {
 
-    this.themeService.setTheme(theme);
-    this.$theme.set(theme);
+  //   // load markdown file
+  //   const markdown =
+  //     // await this.contenEngine.load(pageId);
+  //     await this.contenEngine.loadPage(pageId);
 
-  }
+  //   if (!markdown) return;
+
+  //   return {
+  //     pageId: pageId,
+  //     source: {
+  //       raw: markdown,
+  //       tokens: [],
+  //     },
+  //     meta: {},
+  //   };
+  // }
+
+  // private async uldeRun(
+  //   pageId: string
+  // ): Promise<ULDEExecutionContext | undefined> {
+
+  //   const pageContext =
+  //     await this.buildPageContext(pageId);
+
+  //   if (!pageContext) return undefined;
+
+  //   const executionContext =
+  //     await this.lifecycleService.executeLifecycle(pageContext);
+
+  //   return executionContext;
+  // }
+
+  // private async UldeLoadAndRender(
+  //   pageId: string
+  // ): Promise<void> {
+
+  //   const executionContext =
+  //     await this.uldeRun(pageId);
+
+  //   if (!executionContext) {
+  //     console.error(
+  //       `Error: [${this.component}]`,
+  //       `\n\tUldeLoadAndRender()`,
+  //       `\n\tRenderer context is not available.`
+  //     );
+
+  //     await this.router.navigate(['/PageError']);
+
+  //     throw new Error(
+  //       `Invalid PageId: ${pageId}`
+  //     );
+
+  //   };
+
+  //   // $rendererState update
+  //   const newState = { ...this.defaultRendererState, executionContext };
+
+  //   newState.devtoolsSnapshot ??= {} as ULDEDevtoolsSnapshot;
+
+  //   newState.devtoolsSnapshot.executionContext = executionContext;
+
+  //   this.$rendererState.set(newState);
+  //   // update(state =>
+  //   // ({
+  //   //   ...state,
+  //   //   ...newState
+  //   // })
+  //   // );
+
+  //   // console.log(
+  //   //   `Log: [${this.component}] ngAfterViewInit \n rendererState:`,
+  //   //   this.$rendererStateMarkdownViewer()
+  //   // );
+
+  // }
+
+  //React
+
+
+  // async onRendererStateChange(
+  //   state: ULDERendererState
+  // ): Promise<void> {
+
+  //   const pageId =
+  //     state.executionContext?.page.pageId;
+
+  //   if (!pageId) return;
+
+  //   // wap curentt page to prev page, and new page to current page...
+  //   this.pageRestore.swapPage(pageId);
+
+  //   if (pageId === this.$pageId()) {
+  //     // this.$reload.update(n => n + 1);
+  //     return;
+  //   }
+
+
+
+  //   /**
+  //    * invoke effect =>
+  //    * 1. load new page, and
+  //    * 2. finally $rendererrState is updated
+  //    */
+  //   this.$pageId.set(
+  //     pageId
+  //   );
+
+
+  //   console.log(
+  //     `Log: [${this.component}]`,
+  //     `\n\tonRndererStateChange()`,
+  //     `\n\tRenderer State=`, state
+  //   );
+
+  // }
+
+  // onErrorMarkdownViewer(
+  //   error: Error
+  // ): void {
+
+  //   console.error(
+  //     `Log: [${this.component}] onError error=`,
+  //     JSON.stringify(error, null, 2)
+  //   );
+
+  // }
+
+  // /**
+  //  * Theme Switcher
+  //  * @param theme
+  //  */
+  // setTheme(
+  //   theme: 'light' | 'dark'
+  // ): void {
+
+  //   this.themeService.setTheme(theme);
+  //   this.$theme.set(theme);
+
+  // }
 
   // private onKeyDown = (e: KeyboardEvent) => {
 

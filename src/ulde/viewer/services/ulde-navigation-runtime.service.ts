@@ -9,7 +9,7 @@
  */
 
 
-import { Injectable } from '@angular/core';
+import { Injectable, output, WritableSignal } from '@angular/core';
 import { ULDEExecutionContext } from '@ulde/types';
 import { UldePageRestorationService } from '@ulde/viewer/services/ulde-page-restoration.service';
 import { ULDERendererService } from '@ulde/viewer/services/ulde-renderer.service';
@@ -19,6 +19,12 @@ import { ULDERendererService } from '@ulde/viewer/services/ulde-renderer.service
 })
 export class UldeNavigationRuntimeService {
 
+  // output sigmal that emits pageId<string>
+  $outputPageId = output<string>;
+  emitPageId(pageId: string): void {
+    this.$outputPageId().emit(pageId);
+  }
+
   constructor(
     private rendererService: ULDERendererService,
     private pageRestore: UldePageRestorationService,
@@ -26,12 +32,12 @@ export class UldeNavigationRuntimeService {
 
   bind(
     host: HTMLElement,
-    ctx: ULDEExecutionContext
+    pageIdSignal: WritableSignal<string | null>
   ): void {
 
     this.bindTocLinks(host);
 
-    this.bindInterPageLink(host, ctx);
+    this.bindInterPageLink(host, pageIdSignal);
 
   }
 
@@ -74,7 +80,8 @@ export class UldeNavigationRuntimeService {
    */
   private bindInterPageLink(
     host: HTMLElement,
-    executionContext: ULDEExecutionContext
+    pageIdSignal: WritableSignal<string | null>
+    // executionContext: ULDEExecutionContext
   ) {
 
     host.addEventListener(
@@ -91,23 +98,29 @@ export class UldeNavigationRuntimeService {
         );
 
         // then update RendererState, and eventually open the pageId in the UldeConfigurator compenent
-        executionContext.page.pageId =
-          pageId;
+        // executionContext.page.pageId =
+        // pageId;
 
-        const rendererState =
-          this.rendererService.getState();
+        // const markdownHost = host.querySelector('markdown-host') as HTMLElement;
+        pageIdSignal.set(pageId);
+        // host.dataset['interpagelinkpageid'] = pageId;
+        // host.dataset['interpagelinkpageid'] = pageId;
+        // this.emitPageId(pageId);
 
-        this.rendererService.setState(
-          {
-            ...rendererState,
-            ...executionContext
-          }
-        );
+        // const rendererState =
+        //   this.rendererService.getState();
+
+        // this.rendererService.setState(
+        //   {
+        //     ...rendererState,
+        //     ...executionContext
+        //   }
+        // );
 
         console.log(`Log: [UldeNavigationRuntimeService]`,
           `\n\tbindInternalNavigate()`,
           `\n\tpageId=`, pageId,
-          `\n\trenderer state=`, rendererState
+          // `\n\trenderer state=`, rendererState
         );
 
       });
