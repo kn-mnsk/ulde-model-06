@@ -10,10 +10,10 @@
         <p>Markdown Documentation System - ULDE Model 06</p>
       </div>
       <div class="header-button-container">
-        <button (click)="backToPrevPage()" [title]=`${$prevPageId()}`>
+        <button (click)="previousPage()" [title]=`${$prevPageId()}`>
           <strong>←</strong> Previous Page
         </button>
-        <button (click)="loadPage('docs/index')" title="docs/index">
+        <button (click)="indexPage()" title="docs/index">
           Index Page<strong>→</strong>
         </button>
       </div>
@@ -31,7 +31,7 @@
 
         <!-- Title -->
         <div class="toc-title">
-          <p><strong>Page: {{ `${$pageId()}` }}</strong></p>
+          <p><strong>Page: {{ `${$currentPageId()}` }}</strong></p>
           <p [style.padding-left.px]="7">Table of Contents</p>
         </div>
 

@@ -214,39 +214,20 @@ export class UldeSessionstateManageService {
     const state =
       this.readSessionState(isBrowser);
 
-
-    // state.prevPageId =
-    //   state.pageId;
-
-    // state.prevScrollTop =
-    //   state.scrollTop;
-
-    // state.pageId =
-    //   pageId;
-
+    // update current scrollTop
     state.scrollTop =
       scrollTop;
 
-
-    // if (!state.pageHistories) {
-    //   state.pageHistories = {};
-    // };
-
-    // in case of undefined state.pageHistories
+    // record state.pageHistories
     state.pageHistories ??= {};
 
-    state.pageHistories[pageId] ?? {
+    state.pageHistories[pageId] ??= {
       scrollTop: 0
     };
 
     state.pageHistories[pageId].scrollTop = scrollTop;
 
-    // {
-    //   ...currentHistory,
-    //   ...{ scrollTop: scrollTop }
-    // };
-
-
+    // update
     this.writeSessionState(
       state,
       isBrowser,

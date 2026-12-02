@@ -6,8 +6,9 @@
  *
  */
 
-import { OnInit, AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, effect, input, output, signal, computed } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
+import { OnInit, AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, effect, input, output, signal, computed, OutputRefSubscription } from '@angular/core';
+// import { Subscription } from 'rxjs';
+import { NgTemplateOutlet, } from '@angular/common';
 
 import { ULDEDevtools, ULDEDevtoolsService } from '@ulde/devtools';
 import type { ULDERendererState } from '@ulde/types/renderer';
@@ -59,12 +60,11 @@ export class UldeViewer implements
 
   $inputPageId = input<string | null>(null);
 
-  // Full renderer state comes in as a signal input
-  // $inputRendererState = input<ULDERendererState | null>(null);
-
   $currentRendererState = signal<ULDERendererState | null>(null);
 
-  $pageId = signal<string|null>(this.$inputPageId());
+  $interpageLinkPageId = signal<string | null>(null);
+
+  $currentPageId = signal<string | null>(null);
 
   $ready = output<void>();
   $error = output<Error>();
@@ -94,11 +94,9 @@ export class UldeViewer implements
     computed<ULDEDevtoolsSnapshot | undefined>(() => this.$currentRendererState()?.devtoolsSnapshot);
 
   // event handler
-  private keyDownEvent!: any;
   private handleKeydown!: (e: KeyboardEvent) => void;
 
   private debugCounter: number = 0;
-
 
 
   // graph handling - future use
@@ -119,13 +117,8 @@ export class UldeViewer implements
     private lifeCycleService: ULDELifecycleService,
   ) {
 
-    // this.handleKeydown = this.onKeyDown;
-
-    // 🔥1 React to change of pageId
+    // 🔥1 React to $inputPageId
     effect(() => {
-
-      const pageId = this.$pageId();
-      if (!pageId) return;
 
       /** debug */
       this.debugCounter++;
@@ -142,7 +135,13 @@ export class UldeViewer implements
       }
       /** debug */
 
+      const pageId = this.$inputPageId();
+      if (!pageId) return;
+
+      this.$currentPageId.set(pageId);
+
       if (!isBrowser()) return;
+
 
       if (
         !this.hostRef ||
@@ -152,77 +151,43 @@ export class UldeViewer implements
 
       console.log(
         `Log: [UldeViewer] effect()`,
-        `\n\t🔥1 Begin`
+        `\n\t🔥1 inputPageId Begin`
       );
 
+      this.executeLifecyclePipeline(
+        pageId,
+        this.hostRef.nativeElement,
 
-      // generate ULDERendererState Object
-      let rendererState: ULDERendererState | undefined;
-      this.lifeCycleService.executeLifecyclePipeline(pageId, this.hostRef.nativeElement).then(value => rendererState = value);
+      );
 
-      const executionContext = rendererState?.executionContext;
+    });
 
-      // console.log(
-      //   `[UldeViewer]`,
-      //   `\n\teffect()`,
-      //   `\n\tcurrentRendererState=`, currentRendererState
-      // );
+    // react interpageLink
+    effect(() => {
+
+      const pageId = this.$interpageLinkPageId();
+      if (!pageId) return;
+
+      this.$currentPageId.set(pageId);
+
+      if (!isBrowser()) return;
+
 
       if (
-        !rendererState ||
-        !executionContext
+        !this.hostRef ||
+        !this.hostContainerRef ||
+        !this.viewerTocRef
       ) return;
-
-
-      this.$currentRendererState.set(rendererState);
-
-      // // 4. recover previous pageId
-      // this.$prevPageId.set(
-      //   this.pageRestore.getPrevPageId()
-      // );
-
-      // 5. set TOC
-      const toc = executionContext.artifacts.toc;
-      this.$toc.set(toc);
-      //
-
-      // 6. Toc layout rezizer setting
-      this.$tocResizeRef.set(this.viewerTocRef);
-
-      // // 7. set rendererStae
-      // currentRendererState.executionContext = executionContext;
-
-      // this.rendererService.setState(currentRendererState);
-
-      // 4. recover previous pageId
-      this.$prevPageId.set(
-        this.pageRestore.getPrevPageId()
-      );
-
-
-      // 8. scrollspy setting through intersetionobserver
-      this.scrollSpy.disconnect();
-      this.scrollSpy.observe(
-        this.hostContainerRef.nativeElement,
-        executionContext
-      );
-
-      this.scrollTracking(
-        this.hostContainerRef.nativeElement,
-        executionContext,
-      );
-
-      // 9. seeting intrapage link to hight linked anchor
-      this.navigationRuntimeService.bind(
-        this.hostContainerRef.nativeElement,
-        executionContext
-      );
-
-
 
       console.log(
         `Log: [UldeViewer] effect()`,
-        `\n\t🔥1 Finished`
+        `\n\t🔥2 interpageLink Begin`
+      );
+
+      this.executeLifecyclePipeline(
+        pageId,
+        this.hostRef.nativeElement,
+
       );
 
     });
@@ -254,7 +219,6 @@ export class UldeViewer implements
 
     if (!isBrowser()) return;
 
-
     // event listner to open devtools
     document.removeEventListener(
       'keydown',
@@ -273,24 +237,6 @@ export class UldeViewer implements
     this.overlayService.hide(this.markdownHostOverlayRef);
 
 
-
-    // //test
-    // const container: HTMLElement | null = document.querySelector('div.markdown-host');
-    // const nodes = container?.querySelectorAll('a[href^="#pageId:"]');
-
-    // // container?.childNodes.forEach(child => {
-    // //   console.log(`debug`,child.nodeName);
-    // // })
-
-    // console.log(
-    //   `Log: [UldeViewer]`,
-    //   `\n\tcontainer=`, container,
-    //   nodes,
-
-    // );
-
-    //test
-
   }
 
   ngOnDestroy(): void {
@@ -303,44 +249,75 @@ export class UldeViewer implements
 
     this.scrollSpy.disconnect();
 
-
     this.handleKeydown = (e: Event): void => { };
-    // this.onKeyDown.bind(null);
 
     console.log(`Log: [UldeViewer]`,
       `\n\tngOnDestroy Completed`
     );
   }
 
-  private syncSignalInput(
-    rendererState: ULDERendererState
-  ): void {
+  // generate ULDERendererState Object
+  private executeLifecyclePipeline(pageId: string, host: HTMLElement) {
 
-    if (!rendererState.executionContext) return;
+    this.lifeCycleService.executeLifecyclePipeline(pageId, host).then(rendererState => {
 
-    rendererState.devtoolsSnapshot =
-      this.devtoolsService.$generateDevtoolsSnapshot(
-        rendererState.executionContext)();
+      // console.log(
+      //   `[UldeViewer]`,
+      //   `\n\teffect()`,
+      //   `\n\trendererState=`, rendererState
+      // );
 
-    this.rendererService.setState(rendererState);
-
-    const toc = rendererState.executionContext.artifacts.toc;
-
-    this.$toc.set(toc);
-
-    // console.log(`[UldeViewer]`,
-    //   `\n\tsyncSingnalInput`,
-    //   `\n\tTOC=`, toc,
-    // );
+      const executionContext = rendererState?.executionContext;
 
 
+      if (
+        !rendererState ||
+        !executionContext
+      ) return;
+
+      this.$currentRendererState.set(rendererState);
+
+      // set TOC
+      const toc = executionContext.artifacts.toc;
+      this.$toc.set(toc);
+
+      // Toc layout rezizer setting
+      this.$tocResizeRef.set(this.viewerTocRef);
+
+      this.$prevPageId.set(
+        this.pageRestore.getPrevPageId()
+      );
+
+
+      // scrollspy setting through intersetionobserver
+      this.scrollSpy.disconnect();
+      this.scrollSpy.observe(
+        this.hostContainerRef.nativeElement,
+        executionContext
+      );
+
+      this.scrollTracking(
+        this.hostContainerRef.nativeElement,
+        executionContext,
+      );
+
+      //setting intrapage link to hight linked anchor
+      this.navigationRuntimeService.bind(
+        // this.hostContainerRef.nativeElement,
+        this.hostRef.nativeElement,
+        this.$interpageLinkPageId
+      );
+
+
+      console.log(
+        `Log: [UldeViewer] effect()`,
+        `\n\t🔥 executeLifecyclePipeline() Finished`
+      );
+
+
+    });
   }
 
-  // Move to devtools???
-  onHighLight(message: string) {
-
-    this.rendererService.highlightDiagnostic(message)
-  }
 
   /**
    * set scroll tracking
@@ -348,7 +325,7 @@ export class UldeViewer implements
    * @param host
    */
   private scrollTracking(
-    host: HTMLElement,
+    hostContainer: HTMLElement,
     ctx: ULDEExecutionContext,
   ) {
 
@@ -360,26 +337,26 @@ export class UldeViewer implements
     // restore page position
     this.pageRestore.
       restorePagelPosition(
-        host,
+        hostContainer,
         pageId
       );
 
     this.pageRestore.
       stopScrollTracking(
-        host
+        hostContainer
       );
 
 
     this.pageRestore.
       startScrollTracking(
-        host,
+        hostContainer,
         pageId,
         this.$tocTree()
       );
 
   }
 
-  backToPrevPage() {
+  previousPage() {
     // console.log(`[UldeViewer] onBackToPrevPage 1`);
 
     const newPageId = this.$prevPageId();// prevPageId becomes newPageId
@@ -387,28 +364,17 @@ export class UldeViewer implements
 
     this.pageRestore.swapPage(newPageId);
 
-    this.$pageId.set(newPageId);
+    this.$interpageLinkPageId.set(newPageId);
 
-    // const currentRendererState =
-    //   this.$currentRendererState();
+  }
 
-    // if (
-    //   !currentRendererState ||
-    //   !currentRendererState.executionContext
-    // ) return;
+  indexPage(): void {
 
+    const indexPageId = 'docs/index'
 
-    // currentRendererState.executionContext.page.pageId
-    //   = newPageId;
+    this.pageRestore.swapPage(indexPageId);
 
-    // this.syncSignalInput(currentRendererState);
-
-    // console.log(
-    //   `[UldeViewer] onBackToPrevPage 🔄️`,
-    //   `\ncurrent Page=`, newPageId,
-    //   `\nprev Page=`, this.$prevPageId()
-    // );
-
+    this.$interpageLinkPageId.set(indexPageId);
   }
 
   private onKeyDown = (e: KeyboardEvent) => {
@@ -450,10 +416,6 @@ export class UldeViewer implements
 
     this.scrollSpy.scrollTo(host, slug, this.$tocTree());
 
-    // this.scrollSpy.detectScrollEnd(host, () => {
-    //   this.scrollSpy.activateClickedTocItem(this.$tocTree(), slug);
-    // });
-
   }
 
 
@@ -468,36 +430,5 @@ export class UldeViewer implements
 
   }
 
-  loadPage(pageId: string | null): void {
-
-    if (!pageId) {
-      console.error(`[UldeViewer]`,
-        `\n\tloadPage()`,
-        `\n\tInvalid PageId=`, pageId,
-      );
-      return;
-    };
-
-    const currentRendererState =
-      this.$currentRendererState();
-
-    if (
-      !currentRendererState ||
-      !currentRendererState.executionContext
-    ) return;
-
-
-    currentRendererState.executionContext.page.pageId = pageId;
-
-    // this.syncSignalInput(currentRendererState);
-    this.rendererService.setState(currentRendererState);
-
-    console.log(
-      `[UldeViewer] loadPage`,
-      `\nnew pageId=`, pageId,
-      `\nprev Page=`, this.$prevPageId()
-    );
-
-  }
 
 }

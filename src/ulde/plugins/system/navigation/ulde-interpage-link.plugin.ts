@@ -68,11 +68,11 @@ export class UldeInterPageLinkPlugin implements
           const containerRect = markdownHost.getBoundingClientRect();
           const anchorPos = Number((rect.top - containerRect.top).toFixed(2));; // anchor position
 
-          console.log(
-            `Log: [UldeInternalLinkPlugin]`,
-            `\n\tInterPage Routing pageId=`, pageId,
-            `\n\tanchoPos=`, anchorPos
-          );
+          // console.log(
+          //   `Log: [UldeInternalLinkPlugin]`,
+          //   `\n\tInterPage Routing pageId=`, pageId,
+          //   `\n\tanchoPos=`, anchorPos
+          // );
 
           const InterPageLinkEvent =
             new CustomEvent('ulde:interpagelink', {
@@ -91,16 +91,14 @@ export class UldeInterPageLinkPlugin implements
       3000
     );
 
-    console.log(
-      `Log: [UldeInternalLinkPlugin]`,
-      `\n\tinterPageLinks=`, interPageLinks,
-      `\n\tmarkdown host=`, markdownHost,
-    );
+    // console.log(
+    //   `Log: [UldeInternalLinkPlugin]`,
+    //   `\n\tinterPageLinks=`, interPageLinks,
+    //   `\n\tmarkdown host=`, markdownHost,
+    // );
 
-    //   });
-    // });
 
-    console.log(`[UldeInterPageLinkPlugin] Finished`);
+    // console.log(`[UldeInterPageLinkPlugin] Finished`);
 
   }
 
