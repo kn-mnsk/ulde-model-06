@@ -74,52 +74,37 @@ export class UldeNavigationRuntimeService {
     })
   }
 
+
   /**
    * inter-page routing
    * @param host
+   * @param interpageLinkpageIdSignal
    */
   private bindInterPageLink(
     host: HTMLElement,
-    pageIdSignal: WritableSignal<string | null>
-    // executionContext: ULDEExecutionContext
+    interpageLinkpageIdSignal: WritableSignal<string | null>
   ) {
 
     host.addEventListener(
       'ulde:interpagelink',
       (e: any) => {
 
-        const pageId = e.detail.pageId;
-        const scrollTop = e.detail.scrollTop as number;
+        const newPageId = e.detail.newPageId;
+        const currPageId = e.detail.currPageId;
+        const currPageScrollTop = e.detail.currPageScrollTop as number;
 
-        // save pagePosition info in SessionState
+        // save curPage scrollTop in SessionState
         this.pageRestore.setPagePosition(
-          pageId,
-          scrollTop
+          currPageId,
+          currPageScrollTop
         );
 
-        // then update RendererState, and eventually open the pageId in the UldeConfigurator compenent
-        // executionContext.page.pageId =
-        // pageId;
-
-        // const markdownHost = host.querySelector('markdown-host') as HTMLElement;
-        pageIdSignal.set(pageId);
-        // host.dataset['interpagelinkpageid'] = pageId;
-        // host.dataset['interpagelinkpageid'] = pageId;
-        // this.emitPageId(pageId);
-
-        // const rendererState =
-        //   this.rendererService.getState();
-
-        // this.rendererService.setState(
-        //   {
-        //     ...rendererState,
-        //     ...executionContext
-        //   }
-        // );
+        // invoke effect in ULDEViewer
+        interpageLinkpageIdSignal.set(newPageId);
 
         console.log(`Log: [UldeNavigationRuntimeService]`,
           `\n\tbindInternalNavigate()`,
-          `\n\tpageId=`, pageId,
+          `\n\tpageId=`, newPageId,
           // `\n\trenderer state=`, rendererState
         );
 

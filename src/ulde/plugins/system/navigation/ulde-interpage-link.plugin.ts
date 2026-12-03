@@ -1,9 +1,8 @@
 // src/ulde/plugins/system/navigation/ulde-internal-link.plugin.ts
-import { computed } from '@angular/core';
 
 import { ULDEPluginInstance, ULDEPluginKind } from "@ulde/types/plugin";
 
-import { Example01 } from "../../../../app/demo/example01/example01"; // TBD
+// import { Example01 } from "../../../../app/demo/example01/example01"; // TBD
 import { ULDEExecutionContext } from "@ulde/types";
 import { isBrowser } from "../../../../app/global.utils/global.utils";
 
@@ -20,7 +19,6 @@ export class UldeInterPageLinkPlugin implements
   ): Promise<void> {
 
     if (ctx.lifecyclePhase !== 'hydrate') return;
-    // if (ctx.lifecyclePhase !== 'afterRender') return;
     if (!ctx.render) return;
     if (!isBrowser()) return;
 
@@ -43,8 +41,6 @@ export class UldeInterPageLinkPlugin implements
       'a[href^="#pageId:docs/"]'
     );
 
-
-
     // console.log(
     //   `Log: [UldeInternalLinkPlugin]`,
     //   `\n\tinterPageLinks=`, interPageLinks,
@@ -52,51 +48,46 @@ export class UldeInterPageLinkPlugin implements
 
     // );
 
-    // requestAnimationFrame(() => {
-    //   requestAnimationFrame(() => {
-    setTimeout(() => {
-      interPageLinks.forEach(a => {
-        // $interPageLinks().forEach(a => {
-        a.addEventListener('click', (e: Event) => {
+    interPageLinks.forEach(a => {
+      a.addEventListener('click', (e: Event) => {
 
-          e.preventDefault();
+        e.preventDefault();
 
-          const href = a.getAttribute('href')!;
-          const pageId = href.replace('#pageId:', '');
+        const href = a.getAttribute('href')!;
+        const toPageId = href.replace('#pageId:', '');
 
-          const rect = a.getBoundingClientRect();
-          const containerRect = markdownHost.getBoundingClientRect();
-          const anchorPos = Number((rect.top - containerRect.top).toFixed(2));; // anchor position
+        const curPageId = ctx.page.pageId;
 
-          // console.log(
-          //   `Log: [UldeInternalLinkPlugin]`,
-          //   `\n\tInterPage Routing pageId=`, pageId,
-          //   `\n\tanchoPos=`, anchorPos
-          // );
+        const rect = a.getBoundingClientRect();
+        const containerRect = markdownHost.getBoundingClientRect();
+        const curPagePosition = Number((rect.top - containerRect.top).toFixed(2)); // anchor position
 
-          const InterPageLinkEvent =
-            new CustomEvent('ulde:interpagelink', {
-              detail: {
-                pageId: pageId,
-                scrollTop: anchorPos,
-              },
-              bubbles: true
-            });
+        // console.log(
+        //   `Log: [UldeInternalLinkPlugin]`,
+        //   `\n\tInterPage destination pageId=`, toPageId,
+        //   `\n\tanchoPos=`, anchorPos
+        // );
 
-          markdownHost.dispatchEvent(InterPageLinkEvent);
+        const InterPageLinkEvent =
+          new CustomEvent('ulde:interpagelink', {
+            detail: {
+              newPageId: toPageId,
+              currPageId: curPageId,
+              cuurPageScrollTop: curPagePosition,
+            },
+            bubbles: true
+          });
 
-        });
+        markdownHost.dispatchEvent(InterPageLinkEvent);
+
       });
-    },
-      3000
-    );
+    });
 
     // console.log(
     //   `Log: [UldeInternalLinkPlugin]`,
     //   `\n\tinterPageLinks=`, interPageLinks,
     //   `\n\tmarkdown host=`, markdownHost,
     // );
-
 
     // console.log(`[UldeInterPageLinkPlugin] Finished`);
 

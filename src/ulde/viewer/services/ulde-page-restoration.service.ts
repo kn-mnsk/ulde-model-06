@@ -179,9 +179,7 @@ export class UldePageRestorationService {
     const percent = height > 0 ? Math.round((scrollTop / height) * 100) : 0;
     this.$scrollPercent.set(percent);
 
-
     this.setPagePosition(pageId, scrollTop);
-
 
     this.scrollSpy.hightLightIntersectingTocItem(
       target,
@@ -192,30 +190,6 @@ export class UldePageRestorationService {
     clearTimeout(
       this.saveTimer
     );
-
-    // this.saveTimer =
-    //   window.setTimeout(
-    //     () => {
-
-    //       this.setPagePosition(
-    //         pageId,
-    //         // host.scrollTop
-    //         scrollTop
-    //       );
-
-    //       // this.sessionStateService.setPagePosition(pageId, scrollTop, isBrowser());
-
-    //       const history = this.sessionStateService.getPageHistory(pageId);
-
-    //       console.log(
-    //         `[ScrollRestore] onScroll`,
-    //         `${pageId} history=`, history
-    //       );
-
-    //     },
-    //     // 200
-    //     100
-    //   );
 
   };
 
@@ -228,7 +202,6 @@ export class UldePageRestorationService {
 
       this.sessionStateService.initState();
 
-      // return this.sessionStateService.getDefaultPageId();
       return this.sessionStateService.defaultPageId;
 
     }
@@ -238,7 +211,6 @@ export class UldePageRestorationService {
   }
 
   getPrevPageId(): string | null {
-
 
     const sessionState =
       this.sessionStateService.getState();
@@ -258,11 +230,8 @@ export class UldePageRestorationService {
 
 
 
-
-
-
   /**
-   * swap Page State
+   * recover Page State
    * @param newPageId
    */
   swapPage(newPageId: string): void {
