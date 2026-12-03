@@ -35,11 +35,12 @@
           <p [style.padding-left.px]="7">Table of Contents</p>
         </div>
 
+
         <!-- OVERLAY (layout-level, above scroll container) -->
         <div #viewerTocOverlay class="ulde-viewer-toc-overlay hidden"></div>
-
         <!-- SCROLL CONTAINER -->
         <div class="toc-host-container">
+
           <!-- RENDER CONTAINER -->
           <ul class="toc-host">
             @for (node of $tocTree(); track node.entry.id) {
@@ -59,8 +60,8 @@
           <div class="progress-bar_fill" [style.width.%]="pageRestore.scrollPercent"></div>
         </div>
 
+        <div #markdownHostOverlay class="ulde-markdown-host-overlay hidden"></div>
         <div #markdownHostContainer class="markdown-host-container">
-          <!-- <div #markdownHostOverlay class="ulde-markdown-host-overlay hidden"></div> -->
           <div #markdownHost class="markdown-host"></div>
         </div>
       </main>

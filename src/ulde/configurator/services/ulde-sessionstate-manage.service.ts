@@ -190,13 +190,15 @@ export class UldeSessionstateManageService {
     isBrowser: boolean
   ): number {
 
-    const state =
-      this.readSessionState(isBrowser);
+    const state = this.readSessionState(isBrowser);
 
-    return (
-      state.pageHistories?.[pageId]?.scrollTop
-      ?? 0
-    );
+    // in case of undefined
+    state.pageHistories ??= {};
+    state.pageHistories[pageId] ??= {
+      scrollTop: 0
+    };
+
+    return state.pageHistories?.[pageId].scrollTop;
   }
 
   /**
@@ -211,20 +213,25 @@ export class UldeSessionstateManageService {
     isBrowser: boolean
   ): void {
 
-    const state =
-      this.readSessionState(isBrowser);
+    const state = this.readSessionState(isBrowser);
 
-    // update current scrollTop
-    state.scrollTop =
-      scrollTop;
-
-    // record state.pageHistories
+    // in case of undefined
     state.pageHistories ??= {};
-
     state.pageHistories[pageId] ??= {
       scrollTop: 0
     };
 
+    // // preserve current
+    // const prevPageId = state.pageId;
+    // const prevScrollTop = state.scrollTop;
+
+    // update
+    // state.pageId = pageId;
+    // state.scrollTop = scrollTop;
+    // state.prevPageId = prevPageId;
+    // state.prevScrollTop = prevScrollTop;
+
+    // record state.pageHistories
     state.pageHistories[pageId].scrollTop = scrollTop;
 
     // update
@@ -255,18 +262,18 @@ export class UldeSessionstateManageService {
    * Set newPageId to pageId, recover scrollTop from pagePosition
    * @param newpageId
    */
-  // updateStateByNewPageId(newPageId: string): void {
   swapPage(newPageId: string): void {
 
     const state = this.readSessionState(isBrowser());
 
+    // in case of undefined
     state.pageHistories ??= {};
     state.pageHistories[newPageId] ??= {
       scrollTop: 0
     };
 
-    // swap and set
-    const swapped = {
+    // recover and set
+    const recovered = {
       pageId: newPageId,
       prevPageId: state.pageId ?? '',
       scrollTop: state.pageHistories[newPageId].scrollTop,
@@ -276,10 +283,10 @@ export class UldeSessionstateManageService {
 
     console.log(`Log: [${this.title}]`,
       `\n\tswapPage()`,
-      '\n\tswapped=', swapped,
+      '\n\tswapped=', recovered,
     );
 
-    const newState = { ...state, swapped };
+    const newState = { ...state, ...recovered };
 
 
     this.writeSessionState(
