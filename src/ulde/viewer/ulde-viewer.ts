@@ -116,8 +116,7 @@ export class UldeViewer implements
       this.debugCounter++;
 
       console.log(
-        `[UldeViewer]`,
-        `\n\teffect()`,
+        `[UldeViewer]🔥1 effect()`,
         `\n\tdebug count=`, this.debugCounter
       );
 
@@ -127,32 +126,16 @@ export class UldeViewer implements
       }
       /** debug */
 
-      const pageId = this.$inputPageId();
-      if (!pageId) return;
-
-      this.$currentPageId.set(pageId);
-
-      this.$prevPageId.set(
-        this.pageRestore.getPrevPageId()
+      console.log(
+        `Log: [UldeViewer]🔥1 effect()`,
+        `\n\tBegin: react to $inputPageId`
       );
 
-      if (!isBrowser()) return;
-
-      if (
-        !this.hostRef ||
-        !this.hostContainerRef ||
-        !this.viewerTocRef
-      ) return;
+      this.reactTo$InputPageId();
 
       console.log(
-        `Log: [UldeViewer] effect()`,
-        `\n\t🔥1 inputPageId Begin`
-      );
-
-      this.loadAndRender(
-        pageId,
-        this.hostRef.nativeElement,
-
+        `Log: [UldeViewer]🔥1 effect()`,
+        `\n\tEnd: react to $inputPageId`
       );
 
     });
@@ -160,52 +143,34 @@ export class UldeViewer implements
     // 🔥2 react to $interpageLinkPageId
     effect(() => {
 
-      const pageId = this.$interpageLinkPageId();
-      if (!pageId) return;
-
-
-      this.$currentPageId.set(pageId);
-
-      this.pageRestore.swapPage(pageId);
-
-      this.$prevPageId.set(
-        this.pageRestore.getPrevPageId()
+      console.log(
+        `Log: [UldeViewer]🔥2 effect()`,
+        `\n\tBegin: react to $interpageLinkPageId`
       );
 
-      if (!isBrowser()) return;
-
-      if (
-        !this.hostRef ||
-        !this.hostContainerRef ||
-        !this.viewerTocRef
-      ) return;
+      this.reactTo$interpageLinkPageId();
 
       console.log(
-        `Log: [UldeViewer] effect()`,
-        `\n\t🔥2 interpageLink Begin`
-      );
-
-      this.loadAndRender(
-        pageId,
-        this.hostRef.nativeElement,
+        `Log: [UldeViewer]🔥2 effect()`,
+        `\n\tEnd: react to $interpageLinkPageId`
       );
 
     });
 
-    // 🔥3 react to auto-expand behavior(VS Code)
+    // 🔥3 react to TOC auto-expand behavior(VS Code)
     effect(() => {
-      const active = this.$activeHeading();
-      const tree = this.$tocTree();
 
-      if (!tree.length) return;
+      console.log(
+        `Log: [UldeViewer]🔥3 effect()`,
+        `\n\tBegin: react to TOC auto-expand behaviors`
+      );
 
-      if (!active) {
-        // First load → expand everything
-        tree.forEach(n => n.collapsed = false);
-        return;
-      }
+      this.reactToTOCAutoExpand();
 
-      this.rendererService.updateTocCollapseState(tree, active);
+      console.log(
+        `Log: [UldeViewer]🔥3 effect()`,
+        `\n\tEnd: react to TOC auto-expand behaviors`
+      );
 
     });
 
@@ -248,8 +213,82 @@ export class UldeViewer implements
     console.log(`Log: [UldeViewer]`,
       `\n\tngOnDestroy Completed`
     );
+
   }
 
+  private reactTo$InputPageId() {
+
+    const pageId = this.$inputPageId();
+    if (!pageId) return;
+
+    this.$currentPageId.set(pageId);
+
+    this.$prevPageId.set(
+      this.pageRestore.getPrevPageId()
+    );
+
+    if (!isBrowser()) return;
+
+    if (
+      !this.hostRef ||
+      !this.hostContainerRef ||
+      !this.viewerTocRef
+    ) return;
+
+
+    this.loadAndRender(
+      pageId,
+      this.hostRef.nativeElement,
+    );
+
+  }
+
+  private reactTo$interpageLinkPageId() {
+
+    const pageId = this.$interpageLinkPageId();
+    if (!pageId) return;
+
+    this.$currentPageId.set(pageId);
+
+    this.pageRestore.swapPage(pageId);
+
+    this.$prevPageId.set(
+      this.pageRestore.getPrevPageId()
+    );
+
+    if (!isBrowser()) return;
+
+    if (
+      !this.hostRef ||
+      !this.hostContainerRef ||
+      !this.viewerTocRef
+    ) return;
+
+
+    this.loadAndRender(
+      pageId,
+      this.hostRef.nativeElement,
+    );
+
+  }
+
+
+  private reactToTOCAutoExpand() {
+
+    const active = this.$activeHeading();
+    const tree = this.$tocTree();
+
+    if (!tree.length) return;
+
+    if (!active) {
+      // First load → expand everything
+      tree.forEach(n => n.collapsed = false);
+      return;
+    }
+
+    this.rendererService.updateTocCollapseState(tree, active);
+
+  }
 
   /**
    * Load markdwon file, generate html and,
