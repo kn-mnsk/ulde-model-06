@@ -1,9 +1,9 @@
 // src/ulde/engine/ulde-content.engine.service.ts
 
-import { inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 
-import { fetchWithRetry, navigate } from '../../app/global.utils/global.utils';
 import { Router } from '@angular/router';
+import { fetchWithRetry } from '@ulde/tools';
 
 
 import MarkdownIt from 'markdown-it';

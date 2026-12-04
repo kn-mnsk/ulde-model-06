@@ -7,20 +7,18 @@
  *
  */
 
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, effect, input, signal, computed, } from '@angular/core';
 import { NgTemplateOutlet, } from '@angular/common';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, computed, effect, input, signal, } from '@angular/core';
 
-import { ULDEDevtools } from '@ulde/devtools';
-import type { ULDERendererState } from '@ulde/types/renderer';
-import { UldeNavigationRuntimeService, ULDERendererService, UldePageRestorationService, UldeScrollspyService } from '@ulde/viewer/services';
-import { ULDEDevtoolsSnapshot } from '@ulde/types';
-import { isBrowser } from '../../app/global.utils/global.utils';
-import { ULDEExecutionContext, ULDETocNode } from '@ulde/types';
-import { UldeViewerTocResizerDirective } from '@ulde/viewer/ulde-viewer-toc-resizer.directive';
-import { UldeOverlayService } from '@ulde/viewer/services/ulde-overlay.service';
-import { UldeViewerThemeToggle } from './theme-toggle';
-import { UldeThemeService, ThemeName } from '@ulde/viewer/services';
 import { ULDELifecycleService } from '@ulde/core';
+import { ULDEDevtools } from '@ulde/devtools';
+import { ULDEDevtoolsSnapshot, ULDEExecutionContext, ULDETocNode } from '@ulde/types';
+import type { ULDERendererState } from '@ulde/types/renderer';
+import {ULDERendererService, UldeNavigationRuntimeService, UldePageRestorationService, UldeScrollspyService, UldeThemeService } from '@ulde/viewer/services';
+import { UldeOverlayService } from '@ulde/viewer/services/ulde-overlay.service';
+import { UldeViewerTocResizerDirective } from '@ulde/viewer/ulde-viewer-toc-resizer.directive';
+import { isBrowser } from '@ulde/tools';
+import { UldeViewerThemeToggle } from './theme-toggle';
 
 
 @Component({
@@ -105,7 +103,7 @@ export class UldeViewer implements
     private scrollSpy: UldeScrollspyService,
     public pageRestore: UldePageRestorationService,
     private overlayService: UldeOverlayService,
-    private themeService: UldeThemeService,
+    // private themeService: UldeThemeService,
     private lifeCycleService: ULDELifecycleService,
   ) {
 
@@ -470,16 +468,16 @@ export class UldeViewer implements
   }
 
 
-  // Theme toggle
-  async onToggleTheme(theme: ThemeName): Promise<void> {
-    this.themeService.toggleTheme(theme);
+  // // Theme toggle
+  // async onToggleTheme(theme: ThemeName): Promise<void> {
+  //   this.themeService.toggleTheme(theme);
 
-    const currentRedererState =
-      this.$currentRendererState();
-    if (!currentRedererState) return;
-    this.rendererService.setState(currentRedererState);
+  //   // const currentRedererState =
+  //   //   this.$currentRendererState();
+  //   // if (!currentRedererState) return;
+  //   // this.rendererService.setState(currentRedererState);
 
-  }
+  // }
 
 
 }

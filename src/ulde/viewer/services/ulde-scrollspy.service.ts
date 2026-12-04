@@ -31,7 +31,7 @@ import {
   ULDETocEntry,
 } from '@ulde/types';
 
-import { UldeSessionstateManageService } from '@ulde/configurator';
+import { UldeSessionstateManageService } from '@ulde/viewer';
 
 
 @Injectable({

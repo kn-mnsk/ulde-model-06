@@ -2,8 +2,8 @@
 
 import type { Routes } from '@angular/router';
 import { App } from './app';
-import { PageNotFound } from './page-not-found/page-not-found';
-import {Error} from './page-error/error';
+import { PageNotFound } from '../ulde/errorhandling/page-not-found/page-not-found';
+import {Error} from '../ulde/errorhandling/page-error/error';
 
 
 export const routes: Routes = [

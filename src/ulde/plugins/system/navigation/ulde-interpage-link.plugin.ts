@@ -4,7 +4,7 @@ import { ULDEPluginInstance, ULDEPluginKind } from "@ulde/types/plugin";
 
 // import { Example01 } from "../../../../app/demo/example01/example01"; // TBD
 import { ULDEExecutionContext } from "@ulde/types";
-import { isBrowser } from "../../../../app/global.utils/global.utils";
+import { isBrowser } from "@ulde/tools";
 
 export class UldeInterPageLinkPlugin implements
   ULDEPluginInstance {

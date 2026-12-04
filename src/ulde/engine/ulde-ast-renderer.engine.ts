@@ -1,6 +1,6 @@
 // src/ulde/engine/ulde-ast-renderer.engine.ts
 
-import { escapeHtml } from '../../app/global.utils/global.utils';
+import { escapeHtml } from '@ulde/tools';
 
 import { ULDEAstNode } from '@ulde/types/context';
 

@@ -12,6 +12,7 @@ export default defineConfig({
       "@ulde/core": path.resolve(__dirname, "./src/ulde/core"),
       "@ulde/devtools": path.resolve(__dirname, "./src/ulde/devtools"),
       "@ulde/engine": path.resolve(__dirname, "./src/ulde/engine"),
+      "@ulde/errorhandling": path.resolve(__dirname, "./src/ulde/errorhandling"),
       "@ulde/plugins": path.resolve(__dirname, "./src/ulde/plugins"),
       // "@ulde/plugins/system/content": path.resolve(__dirname, "./src/ulde/plugins/system/content"),
       "@ulde/tools": path.resolve(__dirname, "./src/ulde/tools"),

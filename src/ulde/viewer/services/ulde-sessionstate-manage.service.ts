@@ -1,9 +1,9 @@
-// src/ulde/configurator/services/ulde-sessionstate-manage.service.ts
+// src/ulde/viewer/services/ulde-sessionstate-manage.service.ts
 
 import { Injectable } from '@angular/core';
 
 import { ThemeName } from '@ulde/viewer/services/ulde-theme.service';
-import { isBrowser } from '../../../app/global.utils/global.utils';
+import { isBrowser } from '@ulde/tools';
 
 
 // Session State

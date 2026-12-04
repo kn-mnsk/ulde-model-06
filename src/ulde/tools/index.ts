@@ -1,3 +1,3 @@
 // /src/ulde/tools/index.ts
 
-// export * from "./artifacts-ownership.json";
+export * from "./global.utils";

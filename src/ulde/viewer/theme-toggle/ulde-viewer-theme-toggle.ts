@@ -1,7 +1,7 @@
 // src/ulde/viewer/theme-toggle/theme-toggle.ts
 
-import { Component, signal, output } from '@angular/core';
-import { defaultThemeName } from '@ulde/viewer';
+import { Component, signal } from '@angular/core';
+import { UldeThemeService , defaultThemeName } from '@ulde/viewer';
 import type { ThemeName } from '@ulde/viewer';
 
 @Component({
@@ -12,16 +12,17 @@ import type { ThemeName } from '@ulde/viewer';
 })
 export class UldeViewerThemeToggle {
 
-
-  $toggleTheme = output<ThemeName>();
-  // @Output() toggleTheme = new EventEmitter<void>();
+  constructor(
+    private themeService: UldeThemeService
+  ) { }
 
   // Local UI state (optional)
   $themeName = signal<ThemeName>(defaultThemeName);
 
   toggle() {
-    this.$themeName.update((v: ThemeName) => (v === 'dark') ? 'light': 'dark');
-    this.$toggleTheme.emit(this.$themeName());
-    // console.log(`Log: [ThemeToggle] isDark=`, this.isDark());
+    this.$themeName.update((v: ThemeName) => (v === 'dark') ? 'light' : 'dark');
+
+    this.themeService.toggleTheme(this.$themeName());
+  
   }
 }

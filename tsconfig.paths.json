@@ -27,6 +27,12 @@
       "@ulde/engine/*": [
         "./src/ulde/engine/*"
       ],
+      "@ulde/errorhandling": [
+        "./src/ulde/errorhandling/index"
+      ],
+      "@ulde/errorhandling/*": [
+        "./src/ulde/errorhandling/*"
+      ],
       "@ulde/plugins": [
         "./src/ulde/plugins/index"
       ],

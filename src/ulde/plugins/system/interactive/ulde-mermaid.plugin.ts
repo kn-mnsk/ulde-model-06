@@ -1,15 +1,14 @@
 // ulde/plugins/interactive/ulde-mermaid.plugin.ts
-import { inject, Inject } from '@angular/core'
 
 import { ULDEPluginInstance, ULDEPluginKind } from "@ulde/types/plugin";
 
 import { ULDEExecutionContext } from "@ulde/types";
-import { isBrowser } from "../../../../app/global.utils/global.utils";
+import { isBrowser } from "@ulde/tools";
 
-import mermaid from 'mermaid';
+import Panzoom from '@panzoom/panzoom';
+import { UldeThemeService } from "@ulde/viewer";
 import type { MermaidConfig } from 'mermaid';
-import Panzoom from '@panzoom/panzoom'
-import { UldeThemeService } from "@ulde/configurator";
+import mermaid from 'mermaid';
 // import { readSessionState } from '@ulde/configurator';
 
 
