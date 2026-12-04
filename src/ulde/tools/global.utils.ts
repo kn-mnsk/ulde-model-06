@@ -1,4 +1,6 @@
-// src/app/global.utils.ts
+// src/ulde/tools/global.utils.ts
+
+
 import { Router } from "@angular/router";
 
 

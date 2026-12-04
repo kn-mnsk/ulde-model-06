@@ -4,11 +4,11 @@ import { Injectable } from '@angular/core';
 
 import {
   ULDEAstNode,
-  ULDESectionNode,
-  ULDEHeadingNode
- } from '@ulde/types/context';
+  ULDEHeadingNode,
+  ULDESectionNode
+} from '@ulde/types/context';
 
- import { slugify } from '../../app/global.utils/global.utils';
+import { slugify } from '@ulde/tools';
 
 @Injectable({ providedIn: 'root' })
 export class ULDELayoutEngineService {

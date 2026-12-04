@@ -1,6 +1,7 @@
 // src/ulde/plugins/registry/ulde-plugin-registry.ts
 
-import { UldeSessionstateManageService, UldeThemeService } from '@ulde/configurator';
+import { UldeSessionstateManageService } from '@ulde/viewer';
+import { UldeThemeService } from '@ulde/viewer';
 import {
   ULDECodeblockPlugin, ULDEFrontmatterNormalizerPlugin
 } from '@ulde/plugins/system/content';

@@ -11,7 +11,7 @@ import {
   ULDEPluginKind
 } from '@ulde/types/plugin';
 
-import { slugify } from '../../../../app/global.utils/global.utils';
+import { slugify } from '@ulde/tools';
 
 export class ULDEAnchorPlugin implements ULDEPluginInstance {
 

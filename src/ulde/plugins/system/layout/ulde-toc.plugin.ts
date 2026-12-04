@@ -7,15 +7,13 @@ import {
 
 import {
   ULDEExecutionContext,
-  ULDEIntraPageLinkNode,
   ULDETocEntry,
   ULDETocNode
-}
-  from '@ulde/types/context';
+} from '@ulde/types/context';
 
 import { visitUldeAst } from '@ulde/engine';
 
-import { slugify } from '../../../../app/global.utils/global.utils';
+import { slugify } from '@ulde/tools';
 
 
 export class ULDETocPlugin implements ULDEPluginInstance {

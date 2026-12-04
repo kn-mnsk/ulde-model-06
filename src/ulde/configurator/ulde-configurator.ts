@@ -13,9 +13,9 @@
 
  */
 
-import { AfterViewInit, Component, computed, ElementRef,  signal, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, computed, ElementRef, signal, ViewChild } from '@angular/core';
 import { UldePageRestorationService, UldeViewer } from '@ulde/viewer';
-import { isBrowser } from '../../app/global.utils/global.utils';
+import { isBrowser } from '@ulde/tools';
 
 @Component({
   selector: 'ulde-configurator',

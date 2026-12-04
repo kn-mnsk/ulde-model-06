@@ -3,7 +3,7 @@
 import { ULDEPluginInstance, ULDEPluginKind } from "@ulde/types/plugin";
 
 import { ULDEExecutionContext } from "@ulde/types";
-import { isBrowser } from "../../../../app/global.utils/global.utils";
+import { isBrowser } from "@ulde/tools";
 
 import renderMathInElement from 'katex/contrib/auto-render';
 

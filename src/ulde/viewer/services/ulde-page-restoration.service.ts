@@ -9,10 +9,10 @@
  */
 
 import { Injectable, signal } from '@angular/core';
-import { UldeSessionstateManageService } from '@ulde/configurator';
-import { isBrowser } from '../../../app/global.utils/global.utils';
-import { UldeScrollspyService } from '@ulde/viewer/services/ulde-scrollspy.service';
 import { ULDETocNode } from '@ulde/types';
+import { UldeSessionstateManageService } from '@ulde/viewer';
+import { UldeScrollspyService } from '@ulde/viewer/services/ulde-scrollspy.service';
+import { isBrowser } from '@ulde/tools';
 
 @Injectable({
   providedIn: 'root',
