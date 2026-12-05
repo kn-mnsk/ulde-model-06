@@ -24,7 +24,7 @@
       <aside class="ulde-viewer-toc" #viewerToc>
 
         <!-- Resizer (layout-level, not inside scroll container) -->
-        <div uldeViewerTocResizerDirective [viewerTocResizer]="$tocResizeRef()?.nativeElement"
+        <div uldeViewerTocResizerDirective [$viewerTocResizer]="$viewerTocResizer()"
           class="viewer-toc-resizer">
         </div>
 
@@ -56,7 +56,7 @@
 
         <!-- final use -->
         <div class="markdown-progress-bar">
-          <div class="progress-bar_fill" [style.width.%]="pageRestore.scrollPercent"></div>
+          <div class="progress-bar_fill" [style.width.%]="scrollPercent()"></div>
         </div>
 
         <div #markdownHostOverlay class="ulde-markdown-host-overlay hidden"></div>
@@ -91,7 +91,7 @@
       <!-- &nbsp; -->
       }
 
-      <a (click)="scrollTo(hostRef.nativeElement, node.entry.id)" [title]="'intraPageLink: '+ node.entry.id">
+      <a (click)="scrollTo(hostContainerRef.nativeElement, node.entry.id)" [title]="'intraPageLink: '+ node.entry.id">
         {{ node.entry.text }}
       </a>
     </div>

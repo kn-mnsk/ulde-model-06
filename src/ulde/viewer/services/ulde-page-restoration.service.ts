@@ -9,9 +9,9 @@
  */
 
 import { Injectable, signal } from '@angular/core';
+
 import { ULDETocNode } from '@ulde/types';
-import { UldeSessionstateManageService } from '@ulde/viewer';
-import { UldeScrollspyService } from '@ulde/viewer/services/ulde-scrollspy.service';
+import { UldeSessionstateManageService, UldeScrollspyService, ULDEPagePosition } from '@ulde/viewer';
 import { isBrowser } from '@ulde/tools';
 
 @Injectable({
@@ -19,89 +19,10 @@ import { isBrowser } from '@ulde/tools';
 })
 export class UldePageRestorationService {
 
-  private saveTimer?: number;
-
-  private handleScroll!: (e: Event) => void;
-
-  // reactive signal for current scroll percentage
-  readonly $scrollPercent = signal(0);
-  get scrollPercent(): number {
-    return this.$scrollPercent();
-  }
-
-
   constructor(
     private sessionStateService: UldeSessionstateManageService,
-    private scrollSpy: UldeScrollspyService,
   ) { }
 
-  /**
-   * Begin tracking scroll position
-   * @param host
-   * @param pageId
-   * @returns
-   */
-  startScrollTracking(
-    host: HTMLElement,
-    pageId: string,
-    tree: ULDETocNode[]
-  ): void {
-
-    if (!isBrowser()) {
-      return;
-    }
-
-
-    this.handleScroll =
-      (e) =>
-        this.onScroll(
-          e,
-          // host,
-          pageId,
-          tree
-        );
-
-    host.addEventListener(
-      'scroll',
-      this.handleScroll
-    );
-
-    // console.log(
-    //   '[ScrollRestore] addEventLister'
-    // );
-
-  }
-
-  stopScrollTracking(
-    host: HTMLElement
-  ): void {
-
-    if (!isBrowser()) {
-      return;
-    }
-
-    host.removeEventListener(
-      'scroll',
-      this.handleScroll
-    );
-
-    // console.log(
-    //   '[ScrollRestore] removeEventLister'
-    // );
-
-
-    this.handleScroll =
-      () =>
-        void {};
-
-
-    if (this.saveTimer) {
-      clearTimeout(
-        this.saveTimer
-      );
-    }
-
-  }
 
   /**
    * Save scroll position
@@ -151,48 +72,6 @@ export class UldePageRestorationService {
     });
   }
 
-  /**
-   * scroll event
-   * @param e
-  //  * @param host
-   * @param pageId
-   */
-  private onScroll(
-    e: Event,
-    // host: HTMLElement,
-    pageId: string,
-    tree: ULDETocNode[]
-  ): void {
-
-    // console.log(
-    //   '[ScrollRestore] onScroll',
-    //   {
-    //     target: e.target,
-    //     pageId,
-    //     // scrollTop: host.scrollTop
-    //   }
-    // );
-
-    const target = e.target as HTMLElement;
-    const scrollTop = target.scrollTop;
-    const height = target.scrollHeight - target.clientHeight;
-    const percent = height > 0 ? Math.round((scrollTop / height) * 100) : 0;
-    this.$scrollPercent.set(percent);
-
-    this.setPagePosition(pageId, scrollTop);
-
-    this.scrollSpy.hightLightIntersectingTocItem(
-      target,
-      pageId,
-      tree
-    );
-
-    clearTimeout(
-      this.saveTimer
-    );
-
-  };
-
   getCurrentPageId(): string | null {
 
     const sessionState =
@@ -237,6 +116,43 @@ export class UldePageRestorationService {
   swapPage(newPageId: string): void {
 
     this.sessionStateService.swapPage(newPageId);
+
+  }
+
+
+  getPageHistory(
+    pageId: string
+  ): ULDEPagePosition | undefined {
+
+    return this.sessionStateService.getPageHistory(pageId);
+  }
+
+  persistPageHistorySectionId(
+    pageId: string,
+    sectionId: string
+  ): void {
+
+    this.sessionStateService.persistPageHistory(
+      // this.persistSessionState(
+      pageId,
+      {
+        archiveSectionId: sectionId
+      }
+    )
+
+  }
+
+  persistPageHistoryAnchorId(
+    pageId: string,
+    anchorId: string
+  ): void {
+
+    this.sessionStateService.persistPageHistory(
+      pageId,
+      {
+        archiveAnchorId: anchorId
+      }
+    )
 
   }
 

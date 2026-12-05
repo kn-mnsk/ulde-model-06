@@ -8,16 +8,16 @@ import { Directive, ElementRef, HostListener, input, Renderer2 } from '@angular/
 export class UldeViewerTocResizerDirective {
 
   // The TOC container whose width we will modify
-  viewerTocResizer = input<HTMLElement>();
+  $viewerTocResizer = input<HTMLElement | null>(null);
   // @Input('dvTocResizer') tocContainer!: HTMLElement;
-  private resizer!: HTMLElement;
+  private resizer!: HTMLElement | null;
   private toc!: ParentNode | null;
   private isResizing = false;
   private minWidth = 150;
   private maxWidth = 500;
 
   constructor(
-    private el: ElementRef<HTMLElement>,
+    // private el: ElementRef<HTMLElement>,
     private renderer: Renderer2
   ) { }
 
@@ -26,8 +26,9 @@ export class UldeViewerTocResizerDirective {
   // -------------------------------
   @HostListener('mousedown', ['$event'])
   onMouseDown(event: MouseEvent) {
-    this.resizer = this.el.nativeElement;
-    this.toc = this.resizer.parentElement as HTMLElement;
+    // this.resizer = this.el.nativeElement;
+    this.resizer = this.$viewerTocResizer();
+    this.toc = this.resizer?.parentElement as HTMLElement;
 
     this.isResizing = true;
 

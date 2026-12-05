@@ -10,9 +10,8 @@
 
 
 import { Injectable, output, WritableSignal } from '@angular/core';
-import { ULDEExecutionContext } from '@ulde/types';
-import { UldePageRestorationService } from '@ulde/viewer/services/ulde-page-restoration.service';
-import { ULDERendererService } from '@ulde/viewer/services/ulde-renderer.service';
+
+import { UldePageRestorationService } from '@ulde/viewer/services';
 
 @Injectable({
   providedIn: 'root',
@@ -26,7 +25,6 @@ export class UldeNavigationRuntimeService {
   }
 
   constructor(
-    private rendererService: ULDERendererService,
     private pageRestore: UldePageRestorationService,
   ) { }
 
@@ -102,11 +100,11 @@ export class UldeNavigationRuntimeService {
         // invoke effect in ULDEViewer
         interpageLinkpageIdSignal.set(newPageId);
 
-        console.log(`Log: [UldeNavigationRuntimeService]`,
-          `\n\tbindInternalNavigate()`,
-          `\n\tpageId=`, newPageId,
-          // `\n\trenderer state=`, rendererState
-        );
+        // console.log(`Log: [UldeNavigationRuntimeService]`,
+        //   `\n\tbindInternalNavigate()`,
+        //   `\n\tpageId=`, newPageId,
+
+        // );
 
       });
 
