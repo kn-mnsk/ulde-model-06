@@ -1,21 +1,19 @@
 // src/ulde/viewer/ulde-viewer.ts
 
 /**
- * Ownership
+ * Key Ownership
  * Page Restoration
  * Rneder markdow file
  *
  */
 
 import { NgTemplateOutlet, } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, computed, effect, input, signal, } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, computed, effect, input, signal } from '@angular/core';
 
-import { ULDELifecycleService } from '@ulde/core';
 import { ULDEDevtools } from '@ulde/devtools';
-import { ULDEDevtoolsSnapshot, ULDEExecutionContext, ULDETocNode } from '@ulde/types';
+import { ULDEDevtoolsSnapshot, ULDETocNode } from '@ulde/types';
 import type { ULDERendererState } from '@ulde/types/renderer';
-import {ULDERendererService, UldeNavigationRuntimeService, UldePageRestorationService, UldeScrollspyService, UldeThemeService } from '@ulde/viewer/services';
-import { UldeOverlayService } from '@ulde/viewer/services/ulde-overlay.service';
+import { ULDERendererService, UldeOverlayService, UldePageRestorationService, UldeScrollspyService } from '@ulde/viewer/services';
 import { UldeViewerTocResizerDirective } from '@ulde/viewer/ulde-viewer-toc-resizer.directive';
 import { isBrowser } from '@ulde/tools';
 import { UldeViewerThemeToggle } from './theme-toggle';
@@ -45,13 +43,13 @@ export class UldeViewer implements
   @ViewChild('viewerToc', { static: true })
   viewerTocRef!: ElementRef<HTMLElement>;
   @ViewChild('viewerTocOverlay', { static: true })
-  viewerTocOverlayRef?: ElementRef<HTMLElement>;
+  viewerTocOverlayRef!: ElementRef<HTMLElement>;
 
   // Main - Markdown
   @ViewChild('markdownHostContainer', { static: true })
   hostContainerRef!: ElementRef<HTMLElement>;
   @ViewChild('markdownHostOverlay', { static: true })
-  markdownHostOverlayRef?: ElementRef<HTMLElement>;
+  markdownHostOverlayRef!: ElementRef<HTMLElement>;
   @ViewChild('markdownHost', { static: true })
   hostRef!: ElementRef<HTMLElement>;
 
@@ -66,24 +64,23 @@ export class UldeViewer implements
   $prevPageId = signal<string | null>(null);
 
   //TOC
-  $tocResizeRef =
-    signal<ElementRef<HTMLElement> | undefined>(undefined);
+  $viewerTocResizer = signal<HTMLElement | null>(null);
 
   private $toc = signal<ULDETocNode[]>([]);
-
   readonly $tocTree = computed<ULDETocNode[]>(() =>
     this.$toc()
   );
 
-  $activeHeading = computed<string | null>(() =>
+  readonly $activeHeading = computed<string | null>(() =>
     this.scrollSpy.$activeHeading()
   );
 
   // devtools
   $visibilityDevtools = signal<'visible' | 'hidden'>('hidden');
 
-  $devtoolsSnapshot =
-    computed<ULDEDevtoolsSnapshot | undefined>(() => this.$currentRendererState()?.devtoolsSnapshot);
+  readonly $devtoolsSnapshot = computed<ULDEDevtoolsSnapshot | undefined>(() =>
+    this.$currentRendererState()?.devtoolsSnapshot
+  );
 
   // event handler
   private handleKeydown!: (e: KeyboardEvent) => void;
@@ -91,20 +88,16 @@ export class UldeViewer implements
   private debugCounter: number = 0;
 
   // graph handling - future use
-  $contentId =
-    signal<{ pageId: string, graphId: string }>({
-      pageId: 'docs/index',
-      graphId: ''
-    }); // initial value
+  $contentId = signal<{ pageId: string, graphId: string }>({
+    pageId: 'docs/index',
+    graphId: ''
+  }); // initial value
 
   constructor(
     public rendererService: ULDERendererService,
-    private navigationRuntimeService: UldeNavigationRuntimeService,
     private scrollSpy: UldeScrollspyService,
-    public pageRestore: UldePageRestorationService,
+    private pageRestore: UldePageRestorationService,
     private overlayService: UldeOverlayService,
-    // private themeService: UldeThemeService,
-    private lifeCycleService: ULDELifecycleService,
   ) {
 
     // 🔥1 React to $inputPageId
@@ -190,19 +183,14 @@ export class UldeViewer implements
       this.handleKeydown
     );
 
-
-    // // overlay off
-    // this.overlayService.hide(this.viewerTocOverlayRef);
-    // this.overlayService.hide(this.markdownHostOverlayRef);
   }
 
   ngOnDestroy(): void {
 
-    this.pageRestore.stopScrollTracking(
+    this.scrollSpy.stopScrollTracking(
       this.hostContainerRef.nativeElement
     );
 
-    this.rendererService.dispose();
 
     this.scrollSpy.disconnect();
 
@@ -227,16 +215,17 @@ export class UldeViewer implements
 
     if (!isBrowser()) return;
 
-    if (
-      !this.hostRef ||
-      !this.hostContainerRef ||
-      !this.viewerTocRef
-    ) return;
-
-
-    this.loadAndRender(
+    this.rendererService.loadAndRender(
       pageId,
+      this.hostContainerRef.nativeElement,
+      this.markdownHostOverlayRef.nativeElement,
       this.hostRef.nativeElement,
+      this.viewerTocRef.nativeElement,
+      this.$viewerTocResizer,
+      this.viewerTocOverlayRef.nativeElement,
+      this.$currentRendererState,
+      this.$interpageLinkPageId,
+      this.$toc
     );
 
   }
@@ -256,152 +245,35 @@ export class UldeViewer implements
 
     if (!isBrowser()) return;
 
-    if (
-      !this.hostRef ||
-      !this.hostContainerRef ||
-      !this.viewerTocRef
-    ) return;
-
-
-    this.loadAndRender(
+    this.rendererService.loadAndRender(
       pageId,
+      this.hostContainerRef.nativeElement,
+      this.markdownHostOverlayRef.nativeElement,
       this.hostRef.nativeElement,
+      this.viewerTocRef.nativeElement,
+      this.$viewerTocResizer,
+      this.viewerTocOverlayRef.nativeElement,
+      this.$currentRendererState,
+      this.$interpageLinkPageId,
+      this.$toc
     );
 
   }
 
-
   private reactToTOCAutoExpand() {
 
     const active = this.$activeHeading();
-    const tree = this.$tocTree();
+    const tocTree = this.$tocTree();
 
-    if (!tree.length) return;
+    if (!tocTree.length) return;
 
     if (!active) {
       // First load → expand everything
-      tree.forEach(n => n.collapsed = false);
+      tocTree.forEach(n => n.collapsed = false);
       return;
     }
 
-    this.rendererService.updateTocCollapseState(tree, active);
-
-  }
-
-  /**
-   * Load markdwon file, generate html and,
-   * inject the html into the markdwon host
-   * @param pageId
-   * @param host
-   */
-  private loadAndRender(pageId: string, host: HTMLElement) {
-
-    // // overlay on
-    // this.overlayService.show(this.viewerTocOverlayRef);
-    // this.overlayService.show(this.markdownHostOverlayRef);
-
-    this.lifeCycleService.executeLifecycle(pageId, host).
-      then(rendererState => {
-
-        // console.log(
-        //   `[UldeViewer]`,
-        //   `\n\teffect()`,
-        //   `\n\trendererState=`, rendererState
-        // );
-
-        const executionContext = rendererState?.executionContext;
-
-        if (
-          !rendererState ||
-          !executionContext
-        ) {
-          // to be coded for error handling
-          return;
-        }
-
-        this.$currentRendererState.set(rendererState);
-
-        // overlay on
-        this.overlayService.show(this.viewerTocOverlayRef);
-        this.overlayService.show(this.markdownHostOverlayRef);
-
-        // scrollspy setting through intersetionobserver
-        this.scrollSpy.disconnect();
-        this.scrollSpy.observe(
-          this.hostContainerRef.nativeElement,
-          executionContext
-        );
-
-        this.scrollTracking(
-          this.hostContainerRef.nativeElement,
-          executionContext,
-        );
-
-        //setting intrapage link to hight linked anchor
-        this.navigationRuntimeService.bind(
-          // this.hostContainerRef.nativeElement,
-          this.hostRef.nativeElement,
-          this.$interpageLinkPageId
-        );
-
-        // restore scrolltop of page
-        this.pageRestore.restorePagelPosition(host, pageId);
-
-        // set TOC
-        const toc = executionContext.artifacts.toc;
-        this.$toc.set(toc);
-
-        // Toc layout rezizer setting
-        this.$tocResizeRef.set(this.viewerTocRef);
-
-        console.log(
-          `Log: [UldeViewer] effect()`,
-          `\n\t🔥 executeLifecyclePipeline() Finished`
-        );
-
-
-        // overlay off
-        this.overlayService.hide(this.viewerTocOverlayRef);
-        this.overlayService.hide(this.markdownHostOverlayRef);
-
-      });
-  }
-
-
-  /**
-   * set scroll tracking
-   * @param ctx
-   * @param host
-   */
-  private scrollTracking(
-    hostContainer: HTMLElement,
-    ctx: ULDEExecutionContext,
-  ) {
-
-    // console.log(`Log: [UldeViewer] scrollTracking() beging`);
-
-    const pageId =
-      ctx.page.pageId;
-
-    // restore page position
-    this.pageRestore.
-      restorePagelPosition(
-        hostContainer,
-        pageId
-      );
-
-    this.pageRestore.
-      stopScrollTracking(
-        hostContainer
-      );
-
-
-    this.pageRestore.
-      startScrollTracking(
-        hostContainer,
-        pageId,
-        this.$tocTree()
-      );
+    this.rendererService.updateTocCollapseState(tocTree, active);
 
   }
 
@@ -463,21 +335,18 @@ export class UldeViewer implements
   scrollTo(host: HTMLElement, slug: string,
   ) {
 
-    this.scrollSpy.scrollTo(host, slug, this.$tocTree());
+    this.scrollSpy.scrollTo(
+      host,
+      slug,
+      this.$toc()
+    );
 
   }
 
+  scrollPercent(): number {
 
-  // // Theme toggle
-  // async onToggleTheme(theme: ThemeName): Promise<void> {
-  //   this.themeService.toggleTheme(theme);
+    return this.scrollSpy.scrollPercent;
 
-  //   // const currentRedererState =
-  //   //   this.$currentRendererState();
-  //   // if (!currentRedererState) return;
-  //   // this.rendererService.setState(currentRedererState);
-
-  // }
-
+  }
 
 }

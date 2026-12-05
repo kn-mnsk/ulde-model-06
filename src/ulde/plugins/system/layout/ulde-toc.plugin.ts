@@ -133,7 +133,10 @@ export class ULDETocPlugin implements ULDEPluginInstance {
    * @param entries
    * @returns
    */
-  private buildTocNodeTree(entries: ULDETocEntry[]): ULDETocNode[] {
+  private buildTocNodeTree(
+    entries: ULDETocEntry[]
+  ): ULDETocNode[] {
+    
     const root: ULDETocNode[] = [];
     const stack: ULDETocNode[] = [];
 

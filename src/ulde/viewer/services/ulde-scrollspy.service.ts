@@ -14,6 +14,7 @@
   3. ulde:scrollspy event
   4. history integration
   5. TOC manipulation
+  6. scroll evvent and tracking
  */
 
 import {
@@ -31,7 +32,8 @@ import {
   ULDETocEntry,
 } from '@ulde/types';
 
-import { UldeSessionstateManageService } from '@ulde/viewer';
+import { UldePageRestorationService } from '@ulde/viewer';
+import { isBrowser } from '@ulde/tools';
 
 
 @Injectable({
@@ -50,6 +52,8 @@ export class UldeScrollspyService {
   //TOC
   $toc = signal<ULDETocEntry[]>([]);
 
+  $activeHeading = signal<string | null>(null);
+
   $viewerTocRef =
     signal<ElementRef<HTMLElement> | undefined>(undefined);
 
@@ -59,35 +63,46 @@ export class UldeScrollspyService {
     return (item: ULDETocEntry) => this.isParentOfActive(item, toc, active);
   });
 
-  $activeHeading = signal<string | null>(null);
-
   readonly isParentActive = (node: ULDETocNode) =>
     this.isAncestor(node, this.$activeHeading());
 
   lastScrollTop = -1;
+
+
+  // scroll tracking
+  private saveTimer?: number;
+
+  private handleScroll!: (e: Event) => void;
+
+  // reactive signal for current scroll percentage
+  readonly $scrollPercent = signal(0);
+  get scrollPercent(): number {
+    return this.$scrollPercent();
+  }
+
   constructor(
-    private sessionStateService: UldeSessionstateManageService,
+    private pageRestore: UldePageRestorationService,
   ) { }
 
   observe(
-    host: HTMLElement, //scroll container: hostContainerRef.nativeElement of UldeVierwer,
+    hostContainer: HTMLElement, //scroll container: hostContainerRef.nativeElement of UldeVierwer,
     ctx: ULDEExecutionContext
   ): void {
 
-    this.observeSections(host, ctx);
+    this.observeSections(hostContainer, ctx);
 
-    this.observeAnchors(host, ctx);
+    this.observeAnchors(hostContainer, ctx);
 
   }
 
   private observeSections(
-    host: HTMLElement,
+    hostContainer: HTMLElement,
     // pageId: string,
     ctx: ULDEExecutionContext
   ): void {
 
     const sections =
-      host.querySelectorAll(
+      hostContainer.querySelectorAll(
         '[data-section-id]'
       );
 
@@ -105,7 +120,7 @@ export class UldeScrollspyService {
             ctx
           ),
         {
-          root: host,
+          root: hostContainer,
           // rootMargin:
           //   '-20% 0px -60% 0px',
           // threshold: 0
@@ -122,12 +137,12 @@ export class UldeScrollspyService {
   };
 
   private observeAnchors(
-    host: HTMLElement,
+    hostContainer: HTMLElement,
     ctx: ULDEExecutionContext
   ): void {
 
     const anchors =
-      host.querySelectorAll(
+      hostContainer.querySelectorAll(
         '[data-anchor-id]'
       );
 
@@ -144,7 +159,7 @@ export class UldeScrollspyService {
             ctx
           ),
         {
-          root: host,
+          root: hostContainer,
           // rootMargin:
           //   '-20% 0px -60% 0px',
           // threshold: 0
@@ -215,12 +230,10 @@ export class UldeScrollspyService {
       }
     );
 
-    this.sessionStateService.persistPageHistory(
+    this.pageRestore.persistPageHistorySectionId(
       // this.persistSessionState(
       ctx.page.pageId,
-      {
-        archiveSectionId: sectionId
-      }
+      sectionId
     )
 
     // console.log(
@@ -270,12 +283,9 @@ export class UldeScrollspyService {
       }
     );
 
-    this.sessionStateService.persistPageHistory(
-      // this.persistSessionState(
+    this.pageRestore.persistPageHistoryAnchorId(
       ctx.page.pageId,
-      {
-        archiveAnchorId: anchorId
-      }
+      anchorId
     );
 
 
@@ -305,38 +315,17 @@ export class UldeScrollspyService {
 
   }
 
-  hightLightIntersectingTocItem(
-    host: HTMLElement,
+  private hightLightIntersectingTocItem(
     pageId: string,
-    tree: ULDETocNode[]
   ): void {
 
     const { archiveAnchorId, archiveSectionId } =
-      this.sessionStateService.getPageHistory(pageId) ?? {};
+      this.pageRestore.getPageHistory(pageId) ?? {};
 
     if (!archiveAnchorId || !archiveSectionId) return;
 
     this.$activeHeading.set(archiveAnchorId);
     // this.$activeHeading.set(archiveSectionId);
-
-    // console.log(
-    //   `Log: [UldeScrollspyService] hightLightIntersectingTocItem()`,
-    //   `\n\archiveAnchorId=`, archiveAnchorId,
-    //   `\n\archiveSectionId=`, archiveSectionId
-    // );
-
-
-    // this.$activeHeading.set(archiveAnchorId);
-    // this.$activeHeading.set(archiveSectionId);
-
-    // queueMicrotask(() => {
-
-    //   // actvate and hightlight
-    //   this.detectScrollEnd(host, () => {
-    //     this.activateClickedTocItem(tree, archiveAnchorId);
-    //   });
-
-    // });
 
   };
 
@@ -440,13 +429,13 @@ export class UldeScrollspyService {
    * @returns
    */
   scrollTo(
-    host: HTMLElement,
+    hostContainer: HTMLElement,
     slug: string,
     tree: ULDETocNode[]
   ): void {
 
     const el =
-      host.querySelector(`a[data-anchor-id="${slug}"]`);
+      hostContainer.querySelector(`a[data-anchor-id="${slug}"]`);
 
     // console.log(`Log: [UldeScrllSpy]`,
     //   `\n\tscrollTo()`,
@@ -460,16 +449,102 @@ export class UldeScrollspyService {
     queueMicrotask(() => {
 
       // actvate and hightlight
-      this.detectScrollEnd(host, () => {
+      this.detectScrollEnd(hostContainer, () => {
         this.activateClickedTocItem(tree, slug);
       });
 
       // scroll to headng, and highlight
-      // el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      el.scrollIntoView({ behavior: 'auto', block: 'start' });
+      el.scrollIntoView({ behavior: 'instant', block: 'center' });
+      // el.scrollIntoView({ behavior: 'auto', block: 'start' });
       this.highlightElement(el as HTMLElement);
 
     });
+
+  }
+
+  scrollTracking(
+    pageId: string,
+    hostContainer: HTMLElement,
+  ) {
+
+    // restore page position
+    this.pageRestore.restorePagelPosition(
+      hostContainer,
+      pageId
+    );
+
+    this.stopScrollTracking(
+      hostContainer
+    );
+
+    this.startScrollTracking(
+      hostContainer,
+      pageId,
+    );
+
+  }
+
+
+  /**
+   * Begin tracking scroll position
+   * @param host
+   * @param pageId
+   * @returns
+   */
+  private startScrollTracking(
+    host: HTMLElement,
+    pageId: string,
+  ): void {
+
+    if (!isBrowser()) {
+      return;
+    }
+
+    this.handleScroll =
+      (e) =>
+        this.onScroll(
+          e,
+          // host,
+          pageId
+        );
+
+    host.addEventListener(
+      'scroll',
+      this.handleScroll
+    );
+
+    // console.log(
+    //   '[ScrollRestore] addEventLister'
+    // );
+
+  }
+
+  stopScrollTracking(
+    host: HTMLElement
+  ): void {
+
+    if (!isBrowser()) {
+      return;
+    }
+
+    host.removeEventListener(
+      'scroll',
+      this.handleScroll
+    );
+
+    // console.log(
+    //   '[ScrollRestore] removeEventLister'
+    // );
+
+    this.handleScroll =
+      () =>
+        void {};
+
+    if (this.saveTimer) {
+      clearTimeout(
+        this.saveTimer
+      );
+    }
 
   }
 
@@ -485,47 +560,43 @@ export class UldeScrollspyService {
 
   }
 
-  // Build TOC tree
   /**
-   *
-   * @param entries
-   * @returns
-   * @depricated
-   * @description moved to ULDETOCPlugin as buildTocNodeTree
+   * scroll event
+   * @param e
+  //  * @param host
+   * @param pageId
    */
-  buildTocTree(
-    entries: ULDETocEntry[])
-    : ULDETocNode[] {
-    const root: ULDETocNode[] = [];
-    const stack: ULDETocNode[] = [];
+  private onScroll(
+    e: Event,
+    // host: HTMLElement,
+    pageId: string,
+  ): void {
 
-    for (const entry of entries) {
+    // console.log(
+    //   '[ScrollRestore] onScroll',
+    //   {
+    //     target: e.target,
+    //     pageId,
+    //     // scrollTop: host.scrollTop
+    //   }
+    // );
 
-      const node: ULDETocNode = {
-        type: 'toc',
-        entry,
-        children: [],
-        collapsed: false
-      };
+    const target = e.target as HTMLElement;
+    const scrollTop = target.scrollTop;
+    const height = target.scrollHeight - target.clientHeight;
+    const percent = height > 0 ? Math.round((scrollTop / height) * 100) : 0;
+    this.$scrollPercent.set(percent);
 
+    this.pageRestore.setPagePosition(pageId, scrollTop);
 
-      while (
-        stack?.length && stack[stack.length - 1].entry.depth
-        >= entry.depth
-      ) {
-        stack.pop();
-      }
+    this.hightLightIntersectingTocItem(
+      pageId,
+    );
 
-      if (!stack.length) {
-        root.push(node);
-      } else {
-        stack[stack.length - 1].children?.push(node);
-      }
+    clearTimeout(
+      this.saveTimer
+    );
 
-      stack.push(node);
-    }
-
-    return root;
-  }
+  };
 
 }
