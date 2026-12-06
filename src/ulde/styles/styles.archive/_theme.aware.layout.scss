@@ -1,4 +1,5 @@
-// styles/docs-viewer/_theme.aware.layout.scss
+// src/ulde/styles/viewer/_theme.aware.layout.scss
+
 
 /* ---------------------------------------------------------
    Docs Viewer — Theme‑Aware Layout
@@ -563,141 +564,10 @@ app-theme-toggle {
 // }
 
 /* ---------------------------------------------------------
-   Markdown Tables (Theme‑Aware)
---------------------------------------------------------- */
-
-.dv-content table {
-  border-collapse: collapse;
-  margin: 1rem 0;
-  font-size: 1rem;
-  border-radius: 6px;
-  // overflow: hidden;
-}
-
-.dv-content th {
-  background: var(--table-header-bg);
-  color: var(--text-color);
-}
-
-.dv-content th,
-.dv-content td {
-  border: 1px solid var(--table-border);
-  padding: 0.4rem 0.6rem;
-}
-
-.dv-content tr:nth-child(even) {
-  background: var(--table-bg-even);
-}
-
-.dv-content tr:nth-child(odd) {
-  background: var(--table-bg-odd);
-}
-
-/* ---------------------------------------------------------
    Inline Highlight (scroll‑to)
 --------------------------------------------------------- */
 
-.inline-highlight {
-  background-color: rgba(255, 208, 0, 0.5);
-  transition: background-color 0.7s ease-in-out;
-}
-
-/* ---------------------------------------------------------
-   Mermaid Container (Theme‑Aware)
---------------------------------------------------------- */
-
-.dv-host .mermaid-container {
-  position: relative;
-  // display: flex;
-  border: 2px solid var(--table-border);
-  background: var(--bg-color);
-  transition: background-color 0.4s ease, border-color 0.4s ease;
-  margin-bottom: 1rem;
-  // align-content: center;
-
-}
-
-.dv-host code.language-mermaid svg {
-  width: fit-content;
-  height: fit-content;
-  padding: 1rem;
-  background: var(--bg-color);
-  border: 1px solid var(--ap-border);
-  transition: background-color 0.4s ease;
-  z-index: 900;
-  margin: 1rem;
-}
-
-
-// .dv-host code.langauge-mermaid svg g text {
-//   word-wrap: normal;
-//   // word-wrap: break-word;
+// .inline-highlight {
+//   background-color: rgba(255, 208, 0, 0.5);
+//   transition: background-color 0.7s ease-in-out;
 // }
-
-.dv-host .mermaid-container .mermaid-button-container {
-  position: relative;
-  display: block;
-  align-items: flex-end;
-  margin: 0.2rem;
-  z-index: 1000;
-  margin-bottom: 50px;
-  transition: background-color 0.3s ease;
-  // z-index: 1000;
-  /* Ensure it stays on top */
-}
-
-.mermaid-reset-button,
-.mermaid-zoomin-button,
-.mermaid-zoomout-button {
-  position: relative;
-  background-color: var(--bg-color);
-  color: var(--text-color);
-  font-weight: bolder;
-  margin: 0.2rem;
-  opacity: 0.7;
-  border: 2px solid var(--table-border);
-}
-
-[data-theme="light"] .mermaid-reset-button:hover,
-[data-theme="light"] .mermaid-zoomin-button:hover,
-[data-theme="light"] .mermaid-zoomout-button:hover {
-  // position: relative;
-  background-color: red;
-  color: var(--text-color);
-  transform: scale(1.2);
-  transition: transform 0.2s ease-in-out;
-}
-
-[data-theme="dark"] .mermaid-reset-button:hover,
-[data-theme="dark"] .mermaid-zoomin-button:hover,
-[data-theme="dark"] .mermaid-zoomout-button:hover {
-  // position: relative;
-  background-color: rgb(126, 238, 122);
-  color: var(--text-color);
-  transform: scale(1.2);
-  transition: transform 0.2s ease-in-out;
-}
-
-
-
-/* ---------------------------------------------------------
-   Scroll Debug Overlay (Theme‑Aware)
---------------------------------------------------------- */
-
-.dv-scroll-debug-overlay {
-  position: fixed;
-  top: 12px;
-  right: 250px;
-  background: rgba(35, 35, 35, 0.78);
-  color: #fff;
-  padding: 12px 16px;
-  border-radius: 6px;
-  font-size: 12px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s ease;
-
-  &.visible {
-    opacity: 1;
-  }
-}

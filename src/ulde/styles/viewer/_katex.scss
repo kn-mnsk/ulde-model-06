@@ -1,0 +1,40 @@
+// src/ulde/styles/viewer/_katex.scss
+
+
+/* ---------------------------------------------------------
+   Katex
+--------------------------------------------------------- */
+
+/* Katex Stylesheet Trouble Shouting: refer to body in the index.html*/
+.katex-version {
+  display: none;
+}
+
+.katex-version::after {
+  content: "0.10.2 or earlier";
+}
+
+/* Katex CSS customization: refer to https://katex.org/docs/issues*/
+.katex-display {
+  overflow: auto hidden
+}
+
+.katex-display>.katex {
+  white-space: normal
+}
+
+/* Add space between broken lines: */
+.katex-display>.base {
+  margin: 0.25em 0
+}
+
+/* Compensate by reducing space around display math */
+.katex-display {
+  margin: 0.5em 0;
+}
+
+.katex {
+  font-size: 1.1em;
+}
+
+

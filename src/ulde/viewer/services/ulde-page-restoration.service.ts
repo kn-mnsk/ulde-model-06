@@ -72,7 +72,7 @@ export class UldePageRestorationService {
     });
   }
 
-  getCurrentPageId(): string | null {
+  get currentPageId(): string | null {
 
     const sessionState =
       this.sessionStateService.getState();
@@ -89,7 +89,7 @@ export class UldePageRestorationService {
 
   }
 
-  getPrevPageId(): string | null {
+  get lastVisitedPageId(): string | null {
 
     const sessionState =
       this.sessionStateService.getState();
@@ -103,7 +103,7 @@ export class UldePageRestorationService {
 
     }
 
-    return sessionState.prevPageId;
+    return sessionState.lastVisitedPageId;
 
   }
 

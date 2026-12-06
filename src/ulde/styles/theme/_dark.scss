@@ -1,4 +1,4 @@
-// styles/theme/_dark.scss
+// src/ulde/styles/theme/_dark.scss
 /* ---------------------------------------------------------
    🌙 Dark Theme
 --------------------------------------------------------- */
@@ -14,6 +14,12 @@ $dark-theme: mat.m2-define-dark-theme((color: (primary: mat.m2-define-palette(ma
 [data-theme="dark"] {
   --bg-color: #1e1e1e;
   --text-color: #e0e0e0;
+  --accent-color: #4da3ff;
+  --border-color: #333333;
+  --muted-color: #aaaaaa;
+
+  --demo-bg-color: #2a2d2e;
+  --demo-border-color: #3a3d3e;
 
   --link-color: lightblue;
   --link-hover-color: cyan;

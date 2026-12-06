@@ -48,7 +48,8 @@ export class ULDERendererService {
     viewerTocOverlay: HTMLElement,
     currRendererStateSignal: WritableSignal<ULDERendererState | null>,
     interpageLinkPageIdSignal: WritableSignal<string | null>,
-    tocSignal: WritableSignal<ULDETocNode[]>,
+    tocSignal: WritableSignal<ULDETocNode[] | null>,
+    debugMsg?: string,
   ) {
 
     this.lifeCycleService.executeLifecycle(pageId, host).then(rendererState => {
@@ -111,14 +112,11 @@ export class ULDERendererService {
       // Toc layout rezizer setting
       viewerTocResizerSignal.set(viewerToc);
 
-      console.log(
-        `Log: [UldeViewer] effect()`,
-        `\n\t🔥 executeLifecyclePipeline() Finished`
-      );
-
       // overlay off
       this.overlayService.hide(viewerTocOverlay);
       this.overlayService.hide(hostOverlay);
+
+      console.log(debugMsg);
 
     });
 

@@ -1,0 +1,33 @@
+// src/ulde/styles/viewer/_markdown-table.scss
+
+
+/* ---------------------------------------------------------
+   Markdown Tables (Theme‑Aware)
+--------------------------------------------------------- */
+
+.markdown-host table {
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 1rem;
+  border-radius: 6px;
+  // overflow: hidden;
+}
+
+.markdown-host th {
+  background: var(--table-header-bg);
+  color: var(--text-color);
+}
+
+.markdown-host th,
+.markdown-host td {
+  border: 1px solid var(--table-border);
+  padding: 0.4rem 0.6rem;
+}
+
+.markdown-host tr:nth-child(even) {
+  background: var(--table-bg-even);
+}
+
+.markdown-host tr:nth-child(odd) {
+  background: var(--table-bg-odd);
+}

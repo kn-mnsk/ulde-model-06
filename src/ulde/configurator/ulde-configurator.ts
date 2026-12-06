@@ -13,7 +13,7 @@
 
  */
 
-import { AfterViewInit, Component, computed, ElementRef, signal, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, signal, ViewChild } from '@angular/core';
 import { UldePageRestorationService, UldeViewer } from '@ulde/viewer';
 import { isBrowser } from '@ulde/tools';
 
@@ -31,12 +31,7 @@ export class UldeConfigurator implements AfterViewInit {
   component = 'UldeConfigurator';
   $pageId = signal<string | null>(null);
 
-  $reload = signal<number>(0);
-  $page = computed(() => {
-    return { id: this.$pageId(), reload: this.$reload() };
-  })
-
-  $theme = signal<string>('dark');
+  // $theme = signal<string>('dark');
   $visibility = signal<'visible' | 'hidden'>('hidden');
 
   @ViewChild('configuratorContainer', { static: true })
@@ -51,15 +46,9 @@ export class UldeConfigurator implements AfterViewInit {
     if (!isBrowser()) return;
 
     const currentPageId =
-      this.pageRestore.getCurrentPageId();
+      this.pageRestore.currentPageId;
 
     if (!currentPageId) return;
-
-    // console.log(
-    //   `[UldeConfigurator]`,
-    //   `\n\tconstructor()`,
-    //   `\n\trecovered pageId =`, currentPageId
-    // );
 
     this.$pageId.set(currentPageId);
 

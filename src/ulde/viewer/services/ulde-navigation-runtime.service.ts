@@ -8,10 +8,8 @@
 4. Internal document link
  */
 
-
 import { Injectable, output, WritableSignal } from '@angular/core';
 
-import { UldePageRestorationService } from '@ulde/viewer/services';
 
 @Injectable({
   providedIn: 'root',
@@ -24,9 +22,7 @@ export class UldeNavigationRuntimeService {
     this.$outputPageId().emit(pageId);
   }
 
-  constructor(
-    private pageRestore: UldePageRestorationService,
-  ) { }
+  constructor( ) { }
 
   bind(
     host: HTMLElement,
@@ -72,7 +68,6 @@ export class UldeNavigationRuntimeService {
     })
   }
 
-
   /**
    * inter-page routing
    * @param host
@@ -88,16 +83,8 @@ export class UldeNavigationRuntimeService {
       (e: any) => {
 
         const newPageId = e.detail.newPageId;
-        const currPageId = e.detail.currPageId;
-        const currPageScrollTop = e.detail.currPageScrollTop as number;
 
-        // save curPage scrollTop in SessionState
-        this.pageRestore.setPagePosition(
-          currPageId,
-          currPageScrollTop
-        );
-
-        // invoke effect in ULDEViewer
+        // set $invokeinterpageLinkpageId signal to invoke effect in ULDEViewer
         interpageLinkpageIdSignal.set(newPageId);
 
         // console.log(`Log: [UldeNavigationRuntimeService]`,
