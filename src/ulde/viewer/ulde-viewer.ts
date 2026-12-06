@@ -13,7 +13,7 @@ import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, computed, e
 import { ULDEDevtools } from '@ulde/devtools';
 import { ULDEDevtoolsSnapshot, ULDETocNode } from '@ulde/types';
 import type { ULDERendererState } from '@ulde/types/renderer';
-import { ULDERendererService, UldeOverlayService, UldePageRestorationService, UldeScrollspyService } from '@ulde/viewer/services';
+import { ULDERendererService, UldePageRestorationService, UldeScrollspyService } from '@ulde/viewer/services';
 import { UldeViewerTocResizerDirective } from '@ulde/viewer/ulde-viewer-toc-resizer.directive';
 import { isBrowser } from '@ulde/tools';
 import { UldeViewerThemeToggle } from './theme-toggle';
@@ -61,13 +61,13 @@ export class UldeViewer implements
 
   $currentPageId = signal<string | null>(null);
 
-  $prevPageId = signal<string | null>(null);
+  $lastVisitedPageId = signal<string | null>(null);
 
   //TOC
   $viewerTocResizer = signal<HTMLElement | null>(null);
 
-  private $toc = signal<ULDETocNode[]>([]);
-  readonly $tocTree = computed<ULDETocNode[]>(() =>
+  private $toc = signal<ULDETocNode[] | null>(null);
+  readonly $tocTree = computed<ULDETocNode[] | null>(() =>
     this.$toc()
   );
 
@@ -97,11 +97,12 @@ export class UldeViewer implements
     public rendererService: ULDERendererService,
     private scrollSpy: UldeScrollspyService,
     private pageRestore: UldePageRestorationService,
-    private overlayService: UldeOverlayService,
   ) {
 
     // 🔥1 React to $inputPageId
     effect(() => {
+
+      if (!this.$inputPageId()) return;
 
       /** debug */
       this.debugCounter++;
@@ -117,39 +118,40 @@ export class UldeViewer implements
       }
       /** debug */
 
+      if (!this.$inputPageId()) return;
+
       console.log(
         `Log: [UldeViewer]🔥1 effect()`,
         `\n\tBegin: react to $inputPageId`
       );
 
-      this.reactTo$InputPageId();
+      const debugMsg = `Log: [UldeViewer & UldeRendererService]\n🔥1 effect()\n\tEnd: react to $inputPageId`;
 
-      console.log(
-        `Log: [UldeViewer]🔥1 effect()`,
-        `\n\tEnd: react to $inputPageId`
-      );
+      this.reactTo$InputPageId(debugMsg);
 
     });
 
     // 🔥2 react to $interpageLinkPageId
     effect(() => {
 
+      if (!this.$interpageLinkPageId()) return;
+
       console.log(
         `Log: [UldeViewer]🔥2 effect()`,
         `\n\tBegin: react to $interpageLinkPageId`
       );
 
-      this.reactTo$interpageLinkPageId();
+      const debugMsg = `Log: [UldeViewer & UldeRendererService]\n🔥2 effect()\n\tEnd: react to $interpageLinkPageId`;
 
-      console.log(
-        `Log: [UldeViewer]🔥2 effect()`,
-        `\n\tEnd: react to $interpageLinkPageId`
-      );
+
+      this.reactTo$interpageLinkPageId(debugMsg);
 
     });
 
     // 🔥3 react to TOC auto-expand behavior(VS Code)
     effect(() => {
+
+      if (!this.$toc() || !this.$tocTree()) return;
 
       console.log(
         `Log: [UldeViewer]🔥3 effect()`,
@@ -191,7 +193,6 @@ export class UldeViewer implements
       this.hostContainerRef.nativeElement
     );
 
-
     this.scrollSpy.disconnect();
 
     this.handleKeydown = (e: Event): void => { };
@@ -202,15 +203,15 @@ export class UldeViewer implements
 
   }
 
-  private reactTo$InputPageId() {
+  private reactTo$InputPageId(debugMsg?: string) {
 
     const pageId = this.$inputPageId();
     if (!pageId) return;
 
     this.$currentPageId.set(pageId);
 
-    this.$prevPageId.set(
-      this.pageRestore.getPrevPageId()
+    this.$lastVisitedPageId.set(
+      this.pageRestore.lastVisitedPageId
     );
 
     if (!isBrowser()) return;
@@ -225,12 +226,13 @@ export class UldeViewer implements
       this.viewerTocOverlayRef.nativeElement,
       this.$currentRendererState,
       this.$interpageLinkPageId,
-      this.$toc
+      this.$toc,
+      debugMsg,
     );
 
   }
 
-  private reactTo$interpageLinkPageId() {
+  private reactTo$interpageLinkPageId(debugMsg?: string) {
 
     const pageId = this.$interpageLinkPageId();
     if (!pageId) return;
@@ -239,8 +241,8 @@ export class UldeViewer implements
 
     this.pageRestore.swapPage(pageId);
 
-    this.$prevPageId.set(
-      this.pageRestore.getPrevPageId()
+    this.$lastVisitedPageId.set(
+      this.pageRestore.lastVisitedPageId
     );
 
     if (!isBrowser()) return;
@@ -255,7 +257,8 @@ export class UldeViewer implements
       this.viewerTocOverlayRef.nativeElement,
       this.$currentRendererState,
       this.$interpageLinkPageId,
-      this.$toc
+      this.$toc,
+      debugMsg
     );
 
   }
@@ -265,7 +268,8 @@ export class UldeViewer implements
     const active = this.$activeHeading();
     const tocTree = this.$tocTree();
 
-    if (!tocTree.length) return;
+    // if (!tocTree.length) return;
+    if (!tocTree) return;
 
     if (!active) {
       // First load → expand everything
@@ -277,11 +281,11 @@ export class UldeViewer implements
 
   }
 
-  previousPage() {
+  lastVisitedPage() {
     // console.log(`[UldeViewer] onBackToPrevPage 1`);
 
-    // prevPageId becomes newPageId
-    const newPageId = this.$prevPageId();
+    // lastVisitedPageId becomes newPageId
+    const newPageId = this.$lastVisitedPageId();
     if (!newPageId) {
       // to be coded for error handling
       return;

@@ -1,0 +1,46 @@
+// src/ulde/styles/_base.scss
+
+
+/* This file defines the global look of ULDE pages */
+
+:root {
+    /* Core semantic tokens */
+  --font-family: 'Segoe UI', Roboto, sans-serif;
+  // --font-family: "Times New Roman", Times, serif;
+  --bg-color: #ffffff;
+  --text-color: #222222;
+  --accent-color: #0078d4;
+  --border-color: #e0e0e0;
+  --muted-color: #666666;
+
+  --section-spacing: 2rem;
+  --heading-spacing: 1.2rem;
+  --paragraph-spacing: 0.75rem;
+
+  --demo-bg-color: #f5f7fa;
+  --demo-border-color: #d0d7e0;
+
+  --ulde-diagnostic-info: #0078d4;
+  --ulde-diagnostic-warn: #e6a100;
+  --ulde-diagnostic-error: #d83b01;
+
+  --link-color: blue;
+  --link-hover-color: darkblue;
+
+  /* Table */
+  --table-bg-even: #f9f9f9;
+  --table-bg-odd: #ffffff;
+  --table-border: #333;
+  --table-header-bg: #e0e0e0;
+
+  /*Theme toggle*/
+  --toggle-track-bg: #e0e0e0;
+  --toggle-thumb-bg: #ffffff;
+
+  /* Devtools alias layer */
+  --ap-bg: var(--bg-color);
+  --ap-fg: var(--text-color);
+  --ap-border: var(--table-border);
+  --ap-header-bg: var(--table-header-bg);
+  --ap-hover: rgba(0, 0, 0, 0.05);
+}

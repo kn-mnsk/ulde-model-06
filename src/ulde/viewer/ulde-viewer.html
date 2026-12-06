@@ -9,8 +9,8 @@
         <p>Markdown Documentation System - ULDE Model 06</p>
       </div>
       <div class="header-button-container">
-        <button (click)="previousPage()" [title]=`${$prevPageId()}`>
-          <strong>←</strong> Previous Page
+        <button (click)="lastVisitedPage()" [title]=`${$lastVisitedPageId()}`>
+          <strong>←</strong> Last Visited Page
         </button>
         <button (click)="indexPage()" title="docs/index">
           Index Page<strong>→</strong>

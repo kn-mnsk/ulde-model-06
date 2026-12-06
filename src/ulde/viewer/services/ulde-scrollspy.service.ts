@@ -184,7 +184,6 @@ export class UldeScrollspyService {
 
     this.activeSectionId = undefined;
 
-
     this.anchorObserver?.disconnect();
 
     this.anchorObserver = undefined;
@@ -195,7 +194,6 @@ export class UldeScrollspyService {
 
   private onSectionIntersection(
     entries: IntersectionObserverEntry[],
-    // pageId: string,
     ctx: ULDEExecutionContext
   ): void {
 
@@ -431,7 +429,7 @@ export class UldeScrollspyService {
   scrollTo(
     hostContainer: HTMLElement,
     slug: string,
-    tree: ULDETocNode[]
+    tree: ULDETocNode[] | null
   ): void {
 
     const el =
@@ -443,7 +441,7 @@ export class UldeScrollspyService {
     //   `\n\t elected element=`, el
     // );
 
-    if (!el) return;
+    if (!tree || !el) return;
 
 
     queueMicrotask(() => {
@@ -568,7 +566,6 @@ export class UldeScrollspyService {
    */
   private onScroll(
     e: Event,
-    // host: HTMLElement,
     pageId: string,
   ): void {
 

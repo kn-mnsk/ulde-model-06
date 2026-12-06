@@ -54,26 +54,12 @@ export class UldeInterPageLinkPlugin implements
         e.preventDefault();
 
         const href = a.getAttribute('href')!;
-        const toPageId = href.replace('#pageId:', '');
-
-        const curPageId = ctx.page.pageId;
-
-        const rect = a.getBoundingClientRect();
-        const containerRect = markdownHost.getBoundingClientRect();
-        const curPagePosition = Number((rect.top - containerRect.top).toFixed(2)); // anchor position
-
-        // console.log(
-        //   `Log: [UldeInternalLinkPlugin]`,
-        //   `\n\tInterPage destination pageId=`, toPageId,
-        //   `\n\tanchoPos=`, anchorPos
-        // );
+        const newPageId = href.replace('#pageId:', '');
 
         const InterPageLinkEvent =
           new CustomEvent('ulde:interpagelink', {
             detail: {
-              newPageId: toPageId,
-              currPageId: curPageId,
-              cuurPageScrollTop: curPagePosition,
+              newPageId: newPageId,
             },
             bubbles: true
           });

@@ -2,25 +2,16 @@
 
 import { Injectable } from '@angular/core';
 
-import { ThemeName } from '@ulde/viewer/services/ulde-theme.service';
+import { ThemeName } from '@ulde/viewer/services';
 import { isBrowser } from '@ulde/tools';
 
 
 // Session State
-export type ULDESessionSelector =
-  | 'app-root'
-  | 'ulde-viewer';
-
 export interface ULDESessionState {
-  selector?: ULDESessionSelector;
 
-  pageId: string | null;
-  prevPageId: string | null;
+  pageId: string;
 
-  scrollTop: number;
-  prevScrollTop: number;
-
-  refreshed: boolean;
+  lastVisitedPageId: string // i.e., prevPageId
 
   docTheme: string;
 
@@ -28,13 +19,11 @@ export interface ULDESessionState {
    * key: pageId
    * value: history
    */
-  pageHistories?: Record<
+  pageHistories: Record<
     string,
     ULDEPagePosition
   >;
 
-  // for future
-  lastVisitedPgeId?: string // last visited pageId
 
 }
 
@@ -49,12 +38,9 @@ const ULDE_SESSION_STATE_KEY = 'UldeSessionState';
 export const ULDE_DEFAULT_PAGE_ID = 'docs/index';
 
 export const ULDE_SESSION_STATE_DEFAULT: ULDESessionState = {
-  selector: 'ulde-viewer',
+  // selector: 'ulde-viewer',
   pageId: ULDE_DEFAULT_PAGE_ID,
-  prevPageId: ULDE_DEFAULT_PAGE_ID,
-  scrollTop: 0,
-  prevScrollTop: 0,
-  refreshed: false,
+  lastVisitedPageId: ULDE_DEFAULT_PAGE_ID,
   docTheme: 'dark',
   pageHistories: {
     'docs/index': {
@@ -95,15 +81,16 @@ export class UldeSessionstateManageService {
         JSON.parse(raw) as Partial<ULDESessionState>;
 
       return {
-        selector: parsed.selector ?? 'ulde-viewer',
-        pageId: parsed.pageId ?? null,
-        prevPageId: parsed.prevPageId ?? null,
-        scrollTop: parsed.scrollTop ?? 0,
-        prevScrollTop: parsed.prevScrollTop ?? 0,
-        refreshed: parsed.refreshed ?? false,
+        pageId: parsed.pageId ?? ULDE_DEFAULT_PAGE_ID,
+        lastVisitedPageId: parsed.lastVisitedPageId ?? ULDE_DEFAULT_PAGE_ID,
         docTheme: parsed.docTheme ?? 'dark',
-        pageHistories: parsed.pageHistories ?? undefined
+        pageHistories: parsed.pageHistories ?? {
+          'docs/index': {
+            scrollTop: 0
+          }
+        }
       };
+
     } catch {
       return ULDE_SESSION_STATE_DEFAULT;
     }
@@ -161,17 +148,6 @@ export class UldeSessionstateManageService {
 
   }
 
-  getPageId()
-    : { pageId: string | null, prevPageId: string | null } {
-
-    const pageIdPair: { pageId: string | null, prevPageId: string | null }
-      = this.readSessionState(isBrowser())
-
-    return pageIdPair;
-
-  };
-
-
   getState()
     : ULDESessionState {
 
@@ -221,17 +197,6 @@ export class UldeSessionstateManageService {
       scrollTop: 0
     };
 
-    // // preserve current
-    // const prevPageId = state.pageId;
-    // const prevScrollTop = state.scrollTop;
-
-    // update
-    // state.pageId = pageId;
-    // state.scrollTop = scrollTop;
-    // state.prevPageId = prevPageId;
-    // state.prevScrollTop = prevScrollTop;
-
-    // record state.pageHistories
     state.pageHistories[pageId].scrollTop = scrollTop;
 
     // update
@@ -258,42 +223,35 @@ export class UldeSessionstateManageService {
   }
 
   /**
-   * swap pageId and scrollTo for prevPageId and prevScrollTop respectively, and
-   * Set newPageId to pageId, recover scrollTop from pagePosition
+   * swap pageId  for lastVisitedPageId, and
+   * Set newPageId to pageId
    * @param newpageId
    */
   swapPage(newPageId: string): void {
 
     const state = this.readSessionState(isBrowser());
 
-    // in case of undefined
-    state.pageHistories ??= {};
-    state.pageHistories[newPageId] ??= {
-      scrollTop: 0
-    };
+    // console.log(`Log: [${this.title}]`,
+    //   `\n\tswapPage()`,
+    //   '\n\tbefore=', state,
+    // );
 
-    // recover and set
-    const recovered = {
+    const swapped = {
       pageId: newPageId,
-      prevPageId: state.pageId ?? '',
-      scrollTop: state.pageHistories[newPageId].scrollTop,
-      prevScrollTop: state.scrollTop ?? '',
-      pageHistories: state.pageHistories
+      lastVisitedPageId: state.pageId ?? '',
     };
 
-    console.log(`Log: [${this.title}]`,
-      `\n\tswapPage()`,
-      '\n\tswapped=', recovered,
-    );
+    const newState = { ...state, ...swapped };
 
-    const newState = { ...state, ...recovered };
-
+    // console.log(`Log: [${this.title}]`,
+    //   `\n\tswapPage()`,
+    //   '\n\tafter=', newState,
+    // );
 
     this.writeSessionState(
       newState,
       isBrowser(),
 
-      // `[${this.title}] swapPage() \n\t${JSON.stringify(newState)}'`
     )
 
   }
@@ -313,7 +271,6 @@ export class UldeSessionstateManageService {
         isBrowser()
       );
 
-    // partial.scrollTop
 
     sessionState.pageHistories ??= {};
 
@@ -369,7 +326,6 @@ export class UldeSessionstateManageService {
     return pageHistories?.[pageId];
 
   }
-
 
 }
 
