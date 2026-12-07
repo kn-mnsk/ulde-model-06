@@ -1,0 +1,58 @@
+// src/ulde/styles/viewer/_markdown-table.scss
+
+
+/* ---------------------------------------------------------
+   Markdown Tables (Theme‑Aware)
+--------------------------------------------------------- */
+
+.markdown-host .markdown-table {
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 1rem;
+  border-radius: 6px;
+  overflow-wrap: break-word;
+
+  thead {
+    tr {
+      background-color: var(--table-header-bg);
+      color: var(--text-color);
+
+      td {
+        border: 0.2rem solid var(--table-border);
+        padding: 0.4rem 0.6rem;
+      }
+    }
+  }
+
+  tbody {
+
+    tr {
+
+      &:nth-child(even) {
+        background-color: var(--table-bg-even);
+        border: solid 1px var(--table-border);
+      }
+
+      &:nth-child(odd) {
+        background-color: var(--table-bg-odd);
+        border: solid 1px var(--table-border);
+      }
+
+      td {
+        border: 0.2rem solid var(--table-border);
+        padding: 0.4rem 0.6rem;
+      }
+    }
+
+  }
+
+}
+
+/* ---------------------------------------------------------
+   Inline Highlight (scroll‑to)
+--------------------------------------------------------- */
+.markdown-host .inline-highlight {
+  background-color: rgba(255, 208, 0, 0.5);
+  transition: background-color 0.7s ease-in-out;
+}
+

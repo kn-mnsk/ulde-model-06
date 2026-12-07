@@ -134,34 +134,6 @@ export function renderUldeAstToHtml(nodes: ULDEAstNode[]): string {
         break;
       }
 
-      // case 'externalLink': {
-      //   // console.log(`Log: [AstRenderer] externalLink \nnode=`, node);
-
-      //   const href = escapeHtml(node.href);
-      //   const title = node.title
-      //     ? ` title="${escapeHtml(node.title)}"`
-      //     : ` title="External Sit On New Tab"`;
-
-      //   // force new tab
-      //   const target = ' target="_blank"';
-      //   // const target = node.target
-      //   //   ? ` target="${escapeHtml(node.target)}"`
-      //   //   : ' target="_blank"';
-
-      //   // for the security to force "nonopener nonreferrer"'
-      //   const rel = ' rel="noopener noreferrer"';
-      //   // const rel = node.rel
-      //   //   ? ` rel="${escapeHtml(node.rel)}"`
-      //   //   : ' rel="nonopener nonreferrer"'
-
-      //   buf.push(`<a href="${href}"${title}${target}${rel}>`);
-      //   node.children?.forEach(renderNode);
-      //   // buf.push(escapeHtml(node.text));
-      //   buf.push(`</a>`);
-
-      //   break;
-      // }
-
       case 'image': {
         const src = escapeHtml(node.src ?? '');
         const alt = escapeHtml(node.alt ?? '');
@@ -200,6 +172,8 @@ export function renderUldeAstToHtml(nodes: ULDEAstNode[]): string {
       // ---------------------------------------------------------
       // ULDE custom nodes (minimal handling)
       // ---------------------------------------------------------
+
+      // for future
       case 'admonition': {
         const kind = node.kind ?? 'info';
         const title = node.title ?? '';
@@ -213,6 +187,7 @@ export function renderUldeAstToHtml(nodes: ULDEAstNode[]): string {
         break;
       }
 
+      // for future
       case 'uldeBlock': {
         const name = node.name ?? 'block';
         buf.push(`<div class="ulde-block ulde-block-${escapeHtml(name)}">`);
@@ -221,6 +196,7 @@ export function renderUldeAstToHtml(nodes: ULDEAstNode[]): string {
         break;
       }
 
+      // for future
       case 'demo': {
         const id = node.id ?? '';
         buf.push(`
@@ -249,8 +225,8 @@ export function renderUldeAstToHtml(nodes: ULDEAstNode[]): string {
       }
 
       case 'section': {
-
         const id = node.id ?? '';
+
         // const depth = (node.depth)?.toString() ?? '';
         buf.push(`<section id="section-${escapeHtml(id)}" data-section-id="section-${escapeHtml(id)}">`);
         node.children?.forEach(renderNode);
@@ -258,6 +234,7 @@ export function renderUldeAstToHtml(nodes: ULDEAstNode[]): string {
         break;
       }
 
+      // for future
       case 'diagnostic': {
         const level = node.level ?? 'info';
         const message = escapeHtml(node.message ?? '');
@@ -280,6 +257,21 @@ export function renderUldeAstToHtml(nodes: ULDEAstNode[]): string {
       }
 
       case 'table': {
+        const id = node.id ?? '';
+
+        if (id === 'thead_open') {
+          buf.push('<thead class="markdown-table-head">')
+          node.children?.forEach(renderNode);
+          buf.push('</thead>')
+          break;
+        }
+        if (id === 'tbody_open') {
+          buf.push('<tbody class="markdown-table-body">')
+          node.children?.forEach(renderNode);
+          buf.push('</tbody>')
+          break;
+        }
+
         buf.push('<table class="markdown-table">')
         node.children?.forEach(renderNode);
         buf.push('</table>')
@@ -319,12 +311,3 @@ export function renderUldeAstToHtml(nodes: ULDEAstNode[]): string {
 
   return html;
 }
-
-// function escapeHtml(s: string): string {
-//   return s
-//     .replace(/&/g, '&amp;')
-//     .replace(/</g, '&lt;')
-//     .replace(/>/g, '&gt;')
-//     .replace(/"/g, '&quot;')
-//     .replace(/'/g, '&#39;');
-// }
