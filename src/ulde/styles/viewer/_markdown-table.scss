@@ -5,29 +5,54 @@
    Markdown Tables (Theme‑Aware)
 --------------------------------------------------------- */
 
-.markdown-host table {
+.markdown-host .markdown-table {
   border-collapse: collapse;
   margin: 1rem 0;
   font-size: 1rem;
   border-radius: 6px;
+  overflow-wrap: break-word;
+
   // overflow: hidden;
+  thead th {
+    background-color: red;//var(--table-header-bg);
+    color: var(--text-color);
+    // border: solid 1rem red;
+  }
+
+  td {
+    border: 0.2rem solid var(--table-border);
+    padding: 0.4rem 0.6rem;
+  }
+
+  tr:nth-child(even) {
+    background-color: var(--table-bg-even);
+    // border-bottom: solid 1px var(--table-border);
+    border: solid 1px var(--table-border);
+  }
+
+  tr:nth-child(odd) {
+    background-color: var(--table-bg-odd);
+    // border-bottom: solid 1px var(--table-border);
+    border: solid 1px var(--table-border);
+  }
+
 }
 
-.markdown-host th {
-  background: var(--table-header-bg);
-  color: var(--text-color);
-}
+// .markdown-host th {
+//   background: var(--table-header-bg);
+//   color: var(--text-color);
+// }
 
-.markdown-host th,
-.markdown-host td {
-  border: 1px solid var(--table-border);
-  padding: 0.4rem 0.6rem;
-}
+// .markdown-host th,
+// .markdown-host td {
+//   border: 1px solid var(--table-border);
+//   padding: 0.4rem 0.6rem;
+// }
 
-.markdown-host tr:nth-child(even) {
-  background: var(--table-bg-even);
-}
+// .markdown-host tr:nth-child(even) {
+//   background: var(--table-bg-even);
+// }
 
-.markdown-host tr:nth-child(odd) {
-  background: var(--table-bg-odd);
-}
+// .markdown-host tr:nth-child(odd) {
+//   background: var(--table-bg-odd);
+// }
