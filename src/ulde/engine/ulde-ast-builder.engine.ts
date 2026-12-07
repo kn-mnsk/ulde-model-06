@@ -91,63 +91,63 @@ export function buildUldeAst(tokens: Token[]): ULDEAstNode[] {
         break;
 
       // Tables
-      case 'table_open':
+      case 'table_open': {
         open({ type: 'table' });
         break;
+      }
 
-      case 'table_close':
+      case 'table_close': {
         close();
         break;
+      }
 
-      // case 'thead_open':
-      // case 'tbody_open':
-      //   // treat as section-like containers if needed
-      //   open({ type: 'section', id: t.type });
-      //   open({ type: 'section', id: t.type });
-      //   break;
+      case 'thead_open':
+      case 'tbody_open': {
+        // treat as table, but diffretiate table from id in ulde-ast-renderer.engine.ts
+        open({ type: 'table', id: t.type });
+        break;
+      }
 
-      // case 'thead_close':
-      // case 'tbody_close':
-      //   close();
-      //   break;
+      case 'thead_close':
+      case 'tbody_close': {
+        close();
+        break;
+      }
 
-      case 'tr_open':
+      case 'tr_open': {
         open({ type: 'tableRow' });
         break;
+      }
 
-      case 'tr_close':
+      case 'tr_close': {
         close();
         break;
+      }
 
       case 'th_open':
-      case 'td_open':
+      case 'td_open': {
         open({ type: 'tableCell' });
         break;
+      }
 
       case 'th_close':
-      case 'td_close':
+      case 'td_close': {
         close();
         break;
-
-      // // table -revised
-
-      // case 'table':
-      //   for (const child of t.children ||[]){
-
-      //   }
-      //   break;
+      }
 
       // Code blocks (fence)
-      case 'fence':
+      case 'fence': {
         push({
           type: 'code',
           lang: t.info || undefined,
           value: t.content,
         });
         break;
+      }
 
       // Inline tokens
-      case 'inline':
+      case 'inline': {
 
         for (const child of t.children || []) {
 
@@ -172,25 +172,30 @@ export function buildUldeAst(tokens: Token[]): ULDEAstNode[] {
               break;
             }
 
-            case 'html_inline':
+            case 'html_inline': {
               // reserved for future ULDEHtmlNode
               break;
+            }
 
-            case 'strong_open':
+            case 'strong_open': {
               open({ type: 'strong' });
               break;
+            }
 
-            case 'strong_close':
+            case 'strong_close': {
               close();
               break;
+            }
 
-            case 'em_open':
+            case 'em_open': {
               open({ type: 'emphasis' });
               break;
+            }
 
-            case 'em_close':
+            case 'em_close': {
               close();
               break;
+            }
 
             case 'link_open': {
 
@@ -218,31 +223,40 @@ export function buildUldeAst(tokens: Token[]): ULDEAstNode[] {
               break;
             }
 
-            case 'link_close':
+            case 'link_close': {
               close();
               break;
 
-            case 'code_inline':
+            }
+            case 'code_inline': {
               push({
                 type: 'inlineCode',
                 value: child.content,
               });
               break;
 
+            }
             case 'softbreak':
-            case 'hardbreak':
+            case 'hardbreak': {
               push({ type: 'break' });
               break;
-          }
-        }
-        break;
+            }
 
+          }
+
+        }
+
+        break;
+      }
       // Default: ignore or log
-      default:
+      default: {
         // you can optionally push a meta node for unknown tokens
         push({ type: 'meta', meta: { tokenType: t.type } });
         break;
+      }
+
     }
+    
   }
 
   return root;

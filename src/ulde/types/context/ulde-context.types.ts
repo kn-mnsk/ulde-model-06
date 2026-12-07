@@ -237,6 +237,7 @@ export interface ULDEListItemNode extends ULDEAstNodeBase {
 
 export interface ULDETableNode extends ULDEAstNodeBase {
   type: 'table';
+  id?: string;
 }
 
 export interface ULDETableRowNode extends ULDEAstNodeBase {
