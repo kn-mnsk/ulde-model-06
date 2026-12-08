@@ -1,6 +1,12 @@
 // src/ulde/viewer/theme-toggle/theme-toggle.ts
 
-import { Component, signal } from '@angular/core';
+import { Component, signal, output } from '@angular/core';
+
+import type { InternalHelpers } from 'mermaid';
+import mermaid from 'mermaid';
+
+import { mermaidConfigDarkTheme, mermaidConfigLightTheme } from '@ulde/plugins';
+
 import { UldeThemeService, defaultThemeName } from '@ulde/viewer';
 import type { ThemeName } from '@ulde/viewer';
 
@@ -12,6 +18,8 @@ import type { ThemeName } from '@ulde/viewer';
 })
 export class UldeViewerThemeToggle {
 
+  $onThemeChanged = output<string>();
+
   constructor(
     private themeService: UldeThemeService
   ) { }
@@ -22,48 +30,18 @@ export class UldeViewerThemeToggle {
   toggle() {
     this.$themeName.update((v: ThemeName) => (v === 'dark') ? 'light' : 'dark');
 
-    this.updateMermaidTheme(this.$themeName());
-
     this.themeService.toggleTheme(this.$themeName());
 
+    this.updateMermaidTheme(this.$themeName());
   }
 
   private updateMermaidTheme(theme: string): void {
 
-    const mermaidStyles = document.querySelectorAll('svg > style');
-    if (mermaidStyles.length < 1) return;
+    const mermaidExist = document.querySelector('code.language-mermaid > svg');
+    if (!mermaidExist) return;
 
-    const newTheme = theme === 'dark' ? 'neo-dark' : 'neo';
-
-    let styles: string[] = [];
-
-    switch (newTheme) {
-      case 'neo-dark': {
-        mermaidStyles.forEach(s => {
-          const replaced = s.innerHTML.replace(
-            /\[data-look='([^"]+)'\]/g, "[data-look='neo-dark']");
-          s.innerHTML = replaced;
-        });
-        break;
-      }
-
-      case 'neo': {
-        mermaidStyles.forEach(s => {
-          const replaced = s.innerHTML.replace(
-            /\[data-look='([^"]+)'\]/g, "[data-look='neo']");
-          s.innerHTML = replaced;
-        });
-        break;
-      }
-
-    }
-
-    //  const parsed = JSON.parse(styles);
-
-    // console.log(`Log: [UldeViewerThemeToggle]`,
-    //   `\n\tupdateMermaidTheme()`,
-    //   `\n\tmermaidStyles=`, styles[0],
-    // );
+    // only when mermaid object exist
+    this.$onThemeChanged.emit(theme);
 
   }
 

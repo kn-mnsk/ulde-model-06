@@ -40,6 +40,8 @@ export class UldeViewer implements
   viewerContainerRef!: ElementRef<HTMLElement>;
 
   // Aside - TOC
+  @ViewChild('tocContainer', { static: true })
+  tocContainerRef!: ElementRef<HTMLElement>;
   @ViewChild('viewerToc', { static: true })
   viewerTocRef!: ElementRef<HTMLElement>;
   @ViewChild('viewerTocOverlay', { static: true })
@@ -75,6 +77,9 @@ export class UldeViewer implements
     this.scrollSpy.$activeHeading()
   );
 
+  // theme
+  $onThemeChanged = input<string | null>(null);
+
   // devtools
   $visibilityDevtools = signal<'visible' | 'hidden'>('hidden');
 
@@ -102,23 +107,30 @@ export class UldeViewer implements
     // 🔥1 React to $inputPageId
     effect(() => {
 
-      if (!this.$inputPageId()) return;
+      const pageId = this.$inputPageId();
+      if (!pageId) return;
 
+      /** debug for loop*/
+      // this.debugCounter++;
+
+      // console.log(
+      //   `[UldeViewer]🔥1 effect()`,
+      //   `\n\tdebug count=`, this.debugCounter
+      // );
+
+      // if (this.debugCounter > 20) {
+      //   debugger;
+      //   throw new Error('Loop detected');
+      // }
       /** debug */
-      this.debugCounter++;
 
-      console.log(
-        `[UldeViewer]🔥1 effect()`,
-        `\n\tdebug count=`, this.debugCounter
+      this.$currentPageId.set(pageId);
+
+      this.$lastVisitedPageId.set(
+        this.pageRestore.lastVisitedPageId
       );
 
-      if (this.debugCounter > 20) {
-        debugger;
-        throw new Error('Loop detected');
-      }
-      /** debug */
-
-      if (!this.$inputPageId()) return;
+      if (!isBrowser()) return;
 
       console.log(
         `Log: [UldeViewer]🔥1 effect()`,
@@ -127,14 +139,25 @@ export class UldeViewer implements
 
       const debugMsg = `Log: [UldeViewer & UldeRendererService]\n🔥1 effect()\n\tEnd: react to $inputPageId`;
 
-      this.reactTo$InputPageId(debugMsg);
+      this.loadAndRender(pageId, debugMsg);
 
     });
 
     // 🔥2 react to $interpageLinkPageId
     effect(() => {
 
-      if (!this.$interpageLinkPageId()) return;
+      const pageId = this.$interpageLinkPageId();
+      if (!pageId) return;
+
+      this.$currentPageId.set(pageId);
+
+      this.pageRestore.swapPage(pageId);
+
+      this.$lastVisitedPageId.set(
+        this.pageRestore.lastVisitedPageId
+      );
+
+      if (!isBrowser()) return;
 
       console.log(
         `Log: [UldeViewer]🔥2 effect()`,
@@ -144,26 +167,37 @@ export class UldeViewer implements
       const debugMsg = `Log: [UldeViewer & UldeRendererService]\n🔥2 effect()\n\tEnd: react to $interpageLinkPageId`;
 
 
-      this.reactTo$interpageLinkPageId(debugMsg);
+      this.loadAndRender(pageId, debugMsg);
 
     });
 
     // 🔥3 react to TOC auto-expand behavior(VS Code)
     effect(() => {
 
-      if (!this.$toc() || !this.$tocTree()) return;
 
-      console.log(
-        `Log: [UldeViewer]🔥3 effect()`,
-        `\n\tBegin: react to TOC auto-expand behaviors`
-      );
+      const active = this.$activeHeading();
+      const tocTree = this.$tocTree();
 
-      this.reactToTOCAutoExpand();
+      // if (!tocTree.length) return;
+      if (!tocTree) return;
 
-      console.log(
-        `Log: [UldeViewer]🔥3 effect()`,
-        `\n\tEnd: react to TOC auto-expand behaviors`
-      );
+      if (!active) {
+        // First load → expand everything
+        tocTree.forEach(n => n.collapsed = false);
+        return;
+      }
+
+      // console.log(
+      //   `Log: [UldeViewer]🔥3 effect()`,
+      //   `\n\tBegin: react to TOC auto-expand behaviors`
+      // );
+
+      this.rendererService.updateTocCollapseState(tocTree, active);
+
+      // console.log(
+      //   `Log: [UldeViewer]🔥3 effect()`,
+      //   `\n\tEnd: react to TOC auto-expand behaviors`
+      // );
 
     });
 
@@ -203,85 +237,19 @@ export class UldeViewer implements
 
   }
 
-  private reactTo$InputPageId(debugMsg?: string) {
+  private reloadCurrentPageId(): void {
 
-    const pageId = this.$inputPageId();
-    if (!pageId) return;
+    const currentPageId = this.$currentPageId();
+    if (!currentPageId) return;
 
-    this.$currentPageId.set(pageId);
+    this.loadAndRender(
+      currentPageId,
 
-    this.$lastVisitedPageId.set(
-      this.pageRestore.lastVisitedPageId
-    );
-
-    if (!isBrowser()) return;
-
-    this.rendererService.loadAndRender(
-      pageId,
-      this.hostContainerRef.nativeElement,
-      this.markdownHostOverlayRef.nativeElement,
-      this.hostRef.nativeElement,
-      this.viewerTocRef.nativeElement,
-      this.$viewerTocResizer,
-      this.viewerTocOverlayRef.nativeElement,
-      this.$currentRendererState,
-      this.$interpageLinkPageId,
-      this.$toc,
-      debugMsg,
     );
 
   }
 
-  private reactTo$interpageLinkPageId(debugMsg?: string) {
-
-    const pageId = this.$interpageLinkPageId();
-    if (!pageId) return;
-
-    this.$currentPageId.set(pageId);
-
-    this.pageRestore.swapPage(pageId);
-
-    this.$lastVisitedPageId.set(
-      this.pageRestore.lastVisitedPageId
-    );
-
-    if (!isBrowser()) return;
-
-    this.rendererService.loadAndRender(
-      pageId,
-      this.hostContainerRef.nativeElement,
-      this.markdownHostOverlayRef.nativeElement,
-      this.hostRef.nativeElement,
-      this.viewerTocRef.nativeElement,
-      this.$viewerTocResizer,
-      this.viewerTocOverlayRef.nativeElement,
-      this.$currentRendererState,
-      this.$interpageLinkPageId,
-      this.$toc,
-      debugMsg
-    );
-
-  }
-
-  private reactToTOCAutoExpand() {
-
-    const active = this.$activeHeading();
-    const tocTree = this.$tocTree();
-
-    // if (!tocTree.length) return;
-    if (!tocTree) return;
-
-    if (!active) {
-      // First load → expand everything
-      tocTree.forEach(n => n.collapsed = false);
-      return;
-    }
-
-    this.rendererService.updateTocCollapseState(tocTree, active);
-
-  }
-
-  lastVisitedPage() {
+  lastVisitedPage(): void {
     // console.log(`[UldeViewer] onBackToPrevPage 1`);
 
     // lastVisitedPageId becomes newPageId
@@ -328,6 +296,27 @@ export class UldeViewer implements
 
   };
 
+
+  private loadAndRender(pageId: string, debugMsg?: string): void {
+
+    this.rendererService.loadAndRender(
+      pageId,
+      this.hostContainerRef.nativeElement,
+      this.markdownHostOverlayRef.nativeElement,
+      this.hostRef.nativeElement,
+      this.tocContainerRef.nativeElement,
+      this.$viewerTocResizer,
+      this.viewerTocOverlayRef.nativeElement,
+      this.$currentRendererState,
+      this.$interpageLinkPageId,
+      this.$toc,
+      debugMsg
+    );
+
+    // this.$viewerTocResizer.set(this.viewerTocRef.nativeElement);
+
+  }
+
   isParentActive(node: ULDETocNode)
     : boolean {
 
@@ -352,5 +341,13 @@ export class UldeViewer implements
     return this.scrollSpy.scrollPercent;
 
   }
+
+  onThemeChanged(theme: string): void {
+
+    // console.log(`onThemeChanged`, theme);
+    this.reloadCurrentPageId();
+
+  }
+
 
 }

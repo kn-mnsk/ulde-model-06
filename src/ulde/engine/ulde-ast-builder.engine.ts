@@ -101,14 +101,21 @@ export function buildUldeAst(tokens: Token[]): ULDEAstNode[] {
         break;
       }
 
-      case 'thead_open':
-      case 'tbody_open': {
-        // treat as table, but diffretiate table from id in ulde-ast-renderer.engine.ts
-        open({ type: 'table', id: t.type });
+      case 'thead_open': {
+        open({ type: 'tableHead' });
         break;
       }
 
-      case 'thead_close':
+      case 'thead_close': {
+        close();
+        break;
+      }
+
+      case 'tbody_open': {
+        open({ type: 'tableBody' });
+        break;
+      }
+
       case 'tbody_close': {
         close();
         break;
@@ -256,7 +263,7 @@ export function buildUldeAst(tokens: Token[]): ULDEAstNode[] {
       }
 
     }
-    
+
   }
 
   return root;

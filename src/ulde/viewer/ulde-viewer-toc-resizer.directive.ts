@@ -7,14 +7,14 @@ import { Directive, ElementRef, HostListener, input, Renderer2 } from '@angular/
 })
 export class UldeViewerTocResizerDirective {
 
-  // The TOC container whose width we will modify
+  // The TOC container of which width are to be modified
   $viewerTocResizer = input<HTMLElement | null>(null);
-  // @Input('dvTocResizer') tocContainer!: HTMLElement;
+
   private resizer!: HTMLElement | null;
   private toc!: ParentNode | null;
   private isResizing = false;
-  private minWidth = 150;
-  private maxWidth = 500;
+  private minWidth = 200;
+  private maxWidth = 350;
 
   constructor(
     // private el: ElementRef<HTMLElement>,
@@ -26,11 +26,20 @@ export class UldeViewerTocResizerDirective {
   // -------------------------------
   @HostListener('mousedown', ['$event'])
   onMouseDown(event: MouseEvent) {
-    // this.resizer = this.el.nativeElement;
+
     this.resizer = this.$viewerTocResizer();
-    this.toc = this.resizer?.parentElement as HTMLElement;
+
+    if (!this.resizer) return;
+
+    this.toc = this.resizer.parentElement as HTMLElement;
 
     this.isResizing = true;
+
+    console.log(
+      `[Resizer]`,
+      `\n\tresizer=`, this.resizer,
+      `\n\ttoc=`, this.toc,
+    )
 
     this.renderer.setStyle(this.toc, 'cursor', 'e-resize');
     this.renderer.setStyle(this.resizer, 'background', '#4a87f8');
@@ -39,7 +48,7 @@ export class UldeViewerTocResizerDirective {
     event.preventDefault();
   }
 
-   // -------------------------------
+  // -------------------------------
   // Resize as mouse moves
   // (document-level listener)
   // -------------------------------
@@ -48,8 +57,11 @@ export class UldeViewerTocResizerDirective {
 
     if (!this.isResizing) return;
 
-    const newWidth = event.clientX;
+    // const newWidth = event.clientX;
+    const newWidth = event.offsetX;
     if (newWidth > this.minWidth && newWidth < this.maxWidth) {
+
+      console.log('[Resizer]  newWidth=', newWidth);
 
       this.renderer.setStyle(this.toc, 'width', `${newWidth}px`);
 
