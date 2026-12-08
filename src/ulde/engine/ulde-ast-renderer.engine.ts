@@ -257,24 +257,23 @@ export function renderUldeAstToHtml(nodes: ULDEAstNode[]): string {
       }
 
       case 'table': {
-        const id = node.id ?? '';
-
-        if (id === 'thead_open') {
-          buf.push('<thead class="markdown-table-head">')
-          node.children?.forEach(renderNode);
-          buf.push('</thead>')
-          break;
-        }
-        if (id === 'tbody_open') {
-          buf.push('<tbody class="markdown-table-body">')
-          node.children?.forEach(renderNode);
-          buf.push('</tbody>')
-          break;
-        }
-
         buf.push('<table class="markdown-table">')
         node.children?.forEach(renderNode);
         buf.push('</table>')
+        break;
+      }
+
+      case 'tableHead': {
+        buf.push('<thead class="markdown-table-head">')
+        node.children?.forEach(renderNode);
+        buf.push('</thead>')
+        break;
+      }
+
+      case 'tableBody': {
+        buf.push('<tbody class="markdown-table-body">')
+        node.children?.forEach(renderNode);
+        buf.push('</tbody>')
         break;
       }
 

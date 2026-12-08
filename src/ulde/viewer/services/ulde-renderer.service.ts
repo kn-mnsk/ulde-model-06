@@ -116,7 +116,9 @@ export class ULDERendererService {
       this.overlayService.hide(viewerTocOverlay);
       this.overlayService.hide(hostOverlay);
 
-      console.log(debugMsg);
+      if (debugMsg) {
+        console.log(debugMsg);
+      }
 
     });
 

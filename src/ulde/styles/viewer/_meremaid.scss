@@ -1,11 +1,13 @@
 // src/ulde/styles/viewer/_mermaid.scss
 
-.mermaid-container {
+pre.mermaid-container {
   position: relative;
   // display: flex;
   border: 2px solid var(--table-border);
-  background: var(--bg-color);
-  transition: background-color 0.4s ease, border-color 0.4s ease;
+  background-color: var(--bg-color);
+  transition:
+    background-color 0.4s ease,
+    border-color 0.4s ease;
   margin-bottom: 1rem;
   // align-content: center;
 
@@ -15,23 +17,21 @@ code.language-mermaid svg {
   width: fit-content;
   height: fit-content;
   padding: 1rem;
-  background: var(--bg-color);
+  background-color: var(--bg-color);
   border: 1px solid var(--ap-border);
-  transition: background-color 0.4s ease;
-  z-index: 900;
+  transition: background-color 0.4s ease border-color 0.4s ease;
+  z-index: var(--z-base);
   margin: 1rem;
 }
 
-.mermaid-container .mermaid-button-container {
+pre.mermaid-container .mermaid-button-container {
   position: relative;
   display: block;
   align-items: flex-end;
   margin: 0.2rem;
-  z-index: 1000;
+  z-index: var(--z-tooltip);
   margin-bottom: 50px;
-  transition: background-color 0.3s ease;
-  // z-index: 1000;
-  /* Ensure it stays on top */
+
 }
 
 .mermaid-reset-button,
@@ -49,19 +49,13 @@ code.language-mermaid svg {
 [data-theme="light"] .mermaid-reset-button:hover,
 [data-theme="light"] .mermaid-zoomin-button:hover,
 [data-theme="light"] .mermaid-zoomout-button:hover {
-  // position: relative;
-  background-color: red;
-  color: var(--text-color);
   transform: scale(1.2);
-  transition: transform 0.2s ease-in-out;
+  transition: transform 0.5s ease-in-out;
 }
 
 [data-theme="dark"] .mermaid-reset-button:hover,
 [data-theme="dark"] .mermaid-zoomin-button:hover,
 [data-theme="dark"] .mermaid-zoomout-button:hover {
-  // position: relative;
-  background-color: rgb(126, 238, 122);
-  color: var(--text-color);
   transform: scale(1.2);
-  transition: transform 0.2s ease-in-out;
+  transition: transform 0.5s ease-in-out;
 }

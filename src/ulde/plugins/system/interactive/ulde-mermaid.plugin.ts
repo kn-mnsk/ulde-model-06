@@ -16,10 +16,12 @@ import mermaid from 'mermaid';
    Mermaid Theme Configs
 --------------------------------------------------------- */
 
-const mermaidConfigDarkTheme: MermaidConfig = {
+// const mermaidConfigDarkTheme: MermaidConfig = {
+export const mermaidConfigDarkTheme: MermaidConfig = {
   startOnLoad: false,
   securityLevel: 'strict',
-  theme: 'dark',
+  theme: 'neo-dark',
+  look: 'neo',
   themeVariables: {
     fontSize: '18px',
     fontFamily: 'Trebuchet MS, Verdana, Arial, Sans-Serif',
@@ -41,10 +43,12 @@ const mermaidConfigDarkTheme: MermaidConfig = {
   sequence: { noteFontSize: '20px' }
 };
 
-const mermaidConfigLightTheme: MermaidConfig = {
+// const mermaidConfigLightTheme: MermaidConfig = {
+export const mermaidConfigLightTheme: MermaidConfig = {
   startOnLoad: false,
   securityLevel: 'strict',
-  theme: 'default',
+  theme: 'neo',
+  look: 'neo',
   themeVariables: {
     fontSize: '16px',
     fontFamily: 'Trebuchet MS, Verdana, Arial, Sans-Serif',
@@ -241,16 +245,14 @@ export class UldeMermaidPlugin implements ULDEPluginInstance {
           this.handleEventUnhandle
         );
 
-        // Initialize Mermaid AFTER nodes exist
-
         mermaid.initialize(
-          {
-            ...(docTheme === 'dark' ?
-              mermaidConfigDarkTheme :
-              mermaidConfigLightTheme
-            ),
-          }
+          (docTheme === 'dark' ?
+            mermaidConfigDarkTheme :
+            mermaidConfigLightTheme
+          ),
         );
+
+
 
         // Run Mermaid
         mermaid.run(

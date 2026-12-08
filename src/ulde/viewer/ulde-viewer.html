@@ -4,7 +4,7 @@
   <div class="ulde-viewer-marrkdown-container">
 
     <header class="ulde-viewer-header">
-      <ulde-viewer-theme-toggle></ulde-viewer-theme-toggle>
+      <ulde-viewer-theme-toggle ($onThemeChanged)="onThemeChanged($event)"></ulde-viewer-theme-toggle>
       <div class="header-title">
         <p>Markdown Documentation System - ULDE Model 06</p>
       </div>
@@ -24,29 +24,30 @@
       <aside class="ulde-viewer-toc" #viewerToc>
 
         <!-- Resizer (layout-level, not inside scroll container) -->
-        <div uldeViewerTocResizerDirective [$viewerTocResizer]="$viewerTocResizer()"
-          class="viewer-toc-resizer">
+        <div uldeViewerTocResizerDirective [$viewerTocResizer]="$viewerTocResizer()" class="viewer-toc-resizer">
         </div>
 
-        <!-- Title -->
-        <div class="toc-title">
-          <p><strong>Page: {{ `${$currentPageId()}` }}</strong></p>
-          <p [style.padding-left.px]="7">Table of Contents</p>
-        </div>
+        <div #tocContainer class="toc-container">
+          <!-- Title -->
+          <div class="toc-title">
+            <p><strong>Page: {{ `${$currentPageId()}` }}</strong></p>
+            <p [style.padding-left.px]="7">Table of Contents</p>
+          </div>
 
 
-        <!-- OVERLAY (layout-level, above scroll container) -->
-        <div #viewerTocOverlay class="ulde-viewer-toc-overlay hidden"></div>
-        <!-- SCROLL CONTAINER -->
-        <div class="toc-host-container">
+          <!-- OVERLAY (layout-level, above scroll container) -->
+          <div #viewerTocOverlay class="ulde-viewer-toc-overlay hidden"></div>
+          <!-- SCROLL CONTAINER -->
+          <div class="toc-host-container">
 
-          <!-- RENDER CONTAINER -->
-          <ul class="toc-host">
-            @for (node of $tocTree(); track node.entry.id) {
-            <ng-container *ngTemplateOutlet="tocNode; context: { $implicit: node }">
-            </ng-container>
-            }
-          </ul>
+            <!-- RENDER CONTAINER -->
+            <ul class="toc-host">
+              @for (node of $tocTree(); track node.entry.id) {
+              <ng-container *ngTemplateOutlet="tocNode; context: { $implicit: node }">
+              </ng-container>
+              }
+            </ul>
+          </div>
         </div>
 
       </aside>
