@@ -88,8 +88,8 @@ export class UldeMermaidPlugin implements ULDEPluginInstance {
 
   private panZoomHandlers: PanzoomHandler[] = [];
 
-  private handleEventError!: (e: any) => void;
-  private handleEventUnhandle!: (e: any) => void;
+  // private handleEventError!: (e: any) => void;
+  // private handleEventUnhandle!: (e: any) => void;
 
   pluginKind: ULDEPluginKind = 'interactive';
   pluginName = "UldeMermaidPlugin";
@@ -155,128 +155,133 @@ export class UldeMermaidPlugin implements ULDEPluginInstance {
     // console.log(`Log: [UldeMermaidPlugin] container`, container);
 
 
-    requestAnimationFrame(() => {
+    // requestAnimationFrame(() => {
 
-      const mermaidNodes: NodeListOf<HTMLElement> =
-        container.querySelectorAll<HTMLElement>(
-          'pre code.language-mermaid'
-        );
+    const mermaidNodes: NodeListOf<HTMLElement> =
+      container.querySelectorAll<HTMLElement>(
+        'pre code.language-mermaid'
+      );
 
-      if (mermaidNodes.length < 1) {
-        diagnostics.push(
-          {
-            level: "info",
-            lifecyclePhase: ctx.lifecyclePhase,
-            message: `marmaidNodes: length=${mermaidNodes.length} in  \nselector 'code.language-mermaid' not found in this pageId(${ctx.page.pageId})`,
-            pluginKind: this.pluginKind,
-            pluginName: this.pluginName
-          }
-        );
-      };
+    if (mermaidNodes.length < 1) {
+      diagnostics.push(
+        {
+          level: "info",
+          lifecyclePhase: ctx.lifecyclePhase,
+          message: `marmaidNodes: length=${mermaidNodes.length} in  \nselector 'code.language-mermaid' not found in this pageId(${ctx.page.pageId})`,
+          pluginKind: this.pluginKind,
+          pluginName: this.pluginName
+        }
+      );
+    };
 
-      try {
-        // Patch Mermaid internal async error handler → log to debug panel
-        mermaid.parseError = (err: any, hash: any) => {
+    try {
+      // Patch Mermaid internal async error handler → log to debug panel
 
-          diagnostics.push(
-            {
-              level: "error",
-              lifecyclePhase: ctx.lifecyclePhase,
-              message: `[Mermaid internal error]\n${err?.message || err}\nHash: ${hash ?? 'n/a'}`,
-              pluginKind: this.pluginKind,
-              pluginName: this.pluginName
-            }
-          );
-        };
+      // mermaid.parseError = (err: any, hash: any) => {
 
-        // Also catch global Mermaid-related errors
-        this.handleEventError = (event: any) => {
+      //   diagnostics.push(
+      //     {
+      //       level: "error",
+      //       lifecyclePhase: ctx.lifecyclePhase,
+      //       message: `[Mermaid internal error]\n${err?.message || err}\nHash: ${hash ?? 'n/a'}`,
+      //       pluginKind: this.pluginKind,
+      //       pluginName: this.pluginName
+      //     }
+      //   );
+      // };
 
-          const error =
-            event.error;
+      // // Also catch global Mermaid-related errors
+      // this.handleEventError = (event: any) => {
 
-          if (
-            error &&
-            typeof error.stack === 'string' &&
-            error.stack.includes('mermaid')
-          ) {
-            diagnostics.push(
-              {
-                level: "error",
-                lifecyclePhase: ctx.lifecyclePhase,
-                message: `[Window error]\n${error.message}`,
-                pluginKind: this.pluginKind,
-                pluginName: this.pluginName
-              }
-            );
-          }
-        };
+      //   const error =
+      //     event.error;
 
-        window.addEventListener(
-          'error',
-          this.handleEventError
-        );
+      //   if (
+      //     error &&
+      //     typeof error.stack === 'string' &&
+      //     error.stack.includes('mermaid')
+      //   ) {
+      //     diagnostics.push(
+      //       {
+      //         level: "error",
+      //         lifecyclePhase: ctx.lifecyclePhase,
+      //         message: `[Window error]\n${error.message}`,
+      //         pluginKind: this.pluginKind,
+      //         pluginName: this.pluginName
+      //       }
+      //     );
+      //   }
+      // };
 
-        this.handleEventUnhandle = (event: any) => {
+      // window.addEventListener(
+      //   'error',
+      //   this.handleEventError
+      // );
 
-          const reason: any =
-            event.reason;
+      // this.handleEventUnhandle = (event: any) => {
 
-          if (
-            reason &&
-            typeof reason.stack === 'string' &&
-            reason.stack.includes()
-          ) {
+      //   const reason: any =
+      //     event.reason;
 
-            diagnostics.push(
-              {
-                level: "error",
-                lifecyclePhase: ctx.lifecyclePhase,
-                message: `[Unhandled Promise Rejection]\n${reason.message}`,
-                pluginKind: this.pluginKind,
-                pluginName: this.pluginName
-              }
-            );
-          }
-        };
+      //   if (
+      //     reason &&
+      //     typeof reason.stack === 'string' &&
+      //     reason.stack.includes()
+      //   ) {
 
-        window.addEventListener(
-          'unhandledrejection',
-          this.handleEventUnhandle
-        );
+      //     diagnostics.push(
+      //       {
+      //         level: "error",
+      //         lifecyclePhase: ctx.lifecyclePhase,
+      //         message: `[Unhandled Promise Rejection]\n${reason.message}`,
+      //         pluginKind: this.pluginKind,
+      //         pluginName: this.pluginName
+      //       }
+      //     );
+      //   }
+      // };
 
-        mermaid.initialize(
-          (docTheme === 'dark' ?
-            mermaidConfigDarkTheme :
-            mermaidConfigLightTheme
-          ),
-        );
+      // window.addEventListener(
+      //   'unhandledrejection',
+      //   this.handleEventUnhandle
+      // );
 
 
+      mermaid.initialize(
+        (docTheme === 'dark' ?
+          mermaidConfigDarkTheme :
+          mermaidConfigLightTheme
+        ),
+      );
 
-        // Run Mermaid
-        mermaid.run(
-          {
-            nodes: mermaidNodes,
-            postRenderCallback: postRenderCB
-          }
-        );
 
-      } catch (err: any) {
-        // Only log to debug panel, not console
 
-        diagnostics.push(
-          {
-            level: "error",
-            lifecyclePhase: ctx.lifecyclePhase,
-            message: `[ULDE Mermaid Browser Plugin caught error]\n${err?.message || String(err)}`,
-            pluginKind: this.pluginKind,
-            pluginName: this.pluginName
-          }
-        );
-      }
+      // Run Mermaid
+      console.log(`Log: [UldeMermaidPlugin] mermaid run() Start`);
+      mermaid.run(
+        {
+          nodes: mermaidNodes,
+          postRenderCallback: postRenderCB
+        }
+      ).then(() => {
+        console.log(`Log: [UldeMermaidPlugin] mermaid run() End`);
+      });
+
+    } catch (err: any) {
+      // Only log to debug panel, not console
+
+      diagnostics.push(
+        {
+          level: "error",
+          lifecyclePhase: ctx.lifecyclePhase,
+          message: `[ULDE Mermaid Browser Plugin caught error]\n${err?.message || String(err)}`,
+          pluginKind: this.pluginKind,
+          pluginName: this.pluginName
+        }
+      );
     }
-    );
+
+    // });
 
   };
 
@@ -305,15 +310,15 @@ export class UldeMermaidPlugin implements ULDEPluginInstance {
     this.resetHandlers = [];
     this.panZoomHandlers = [];
 
-    window.removeEventListener(
-      'error',
-      this.handleEventError
-    );
+    // window.removeEventListener(
+    //   'error',
+    //   this.handleEventError
+    // );
 
-    window.removeEventListener(
-      'unhandledrejection',
-      this.handleEventUnhandle
-    );
+    // window.removeEventListener(
+    //   'unhandledrejection',
+    //   this.handleEventUnhandle
+    // );
     // console.log(`Log: [UldeMermaidPlugin] destroy() start`);
   }
 

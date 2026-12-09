@@ -10,7 +10,7 @@
 
 import { Injectable, WritableSignal } from '@angular/core';
 
-import { UldeNavigationRuntimeService, UldeScrollspyService, UldePageRestorationService, UldeOverlayService } from '@ulde/viewer/services';
+import { UldeNavigationRuntimeService, UldeScrollspyService, UldePageRestorationService } from '@ulde/viewer/services';
 import { ULDELifecycleService } from '@ulde/core';
 
 import { ULDETocNode } from '@ulde/types/context';
@@ -27,7 +27,6 @@ export class ULDERendererService {
     private navigationRuntimeService: UldeNavigationRuntimeService,
     private scrollSpy: UldeScrollspyService,
     public pageRestore: UldePageRestorationService,
-    private overlayService: UldeOverlayService,
     private lifeCycleService: ULDELifecycleService,
   ) { }
 
@@ -38,111 +37,89 @@ export class ULDERendererService {
    * @param pageId
    * @param host
    */
-  loadAndRender(
+  async loadAndRender(
     pageId: string,
     hostContainer: HTMLElement,
-    hostOverlay: HTMLElement,
     host: HTMLElement,
-    viewerToc: HTMLElement,
-    viewerTocResizerSignal: WritableSignal<HTMLElement | null>,
-    viewerTocOverlay: HTMLElement,
+    hostRefSignal:  WritableSignal<HTMLElement | null>,
     currRendererStateSignal: WritableSignal<ULDERendererState | null>,
     interpageLinkPageIdSignal: WritableSignal<string | null>,
     tocSignal: WritableSignal<ULDETocNode[] | null>,
     debugMsg?: string,
-  ) {
+  ): Promise<void> {
 
-    this.lifeCycleService.executeLifecycle(pageId, host).then(rendererState => {
+    const rendererState = await this.lifeCycleService.executeLifecycle(pageId, host);
 
-      // console.log(
-      //   `[UldeViewer]`,
-      //   `\n\teffect()`,
-      //   `\n\trendererState=`, rendererState
-      // );
+    // console.log(
+    //   `[UldeViewer]`,
+    //   `\n\teffect()`,
+    //   `\n\trendererState=`, rendererState
+    // );
 
-      const executionContext = rendererState?.executionContext;
+    const executionContext = rendererState?.executionContext;
 
-      if (
-        !rendererState ||
-        !executionContext
-      ) {
-        // to be coded for error handling
-        return;
-      }
+    if (
+      !rendererState ||
+      !executionContext
+    ) {
+      // to be coded for error handling
+      return;
+    }
 
-      currRendererStateSignal.set(rendererState);
+    currRendererStateSignal.set(rendererState);
 
-      // overlay on
-      this.overlayService.show(viewerTocOverlay);
-      this.overlayService.show(hostOverlay);
+    // scrollspy setting through intersetionobserver
+    this.scrollSpy.disconnect();
+    this.scrollSpy.observe(
+      hostContainer,
+      executionContext
+    );
 
-      // scrollspy setting through intersetionobserver
-      this.scrollSpy.disconnect();
-      this.scrollSpy.observe(
-        hostContainer,
-        executionContext
-      );
+    //setting intrapage link to hight linked anchor
+    this.navigationRuntimeService.bind(
+      host,
+      interpageLinkPageIdSignal
+    );
 
-      // this.scrollTracking(
-      //   pageId,
-      //   hostContainer,
-      //   this.$tocTree()
-      //   // this.$toc()
-      // );
+    // restore scrolltop of page
+    this.pageRestore.restorePagelPosition(
+      host,
+      pageId);
 
-      //setting intrapage link to hight linked anchor
-      this.navigationRuntimeService.bind(
-        host,
-        interpageLinkPageIdSignal
-      );
+    // set TOC
+    tocSignal.set(executionContext.artifacts.toc);
 
-      // restore scrolltop of page
-      this.pageRestore.restorePagelPosition(
-        host,
-        pageId);
+    // scroll tracking
+    this.scrollSpy.scrollTracking(
+      pageId,
+      hostContainer,
+    );
 
-      // set TOC
-      tocSignal.set(executionContext.artifacts.toc);
+    if (debugMsg) {
+      console.log(debugMsg);
+    }
 
-      this.scrollSpy.scrollTracking(
-        pageId,
-        hostContainer,
-      );
+}
 
-      // Toc layout rezizer setting
-      viewerTocResizerSignal.set(viewerToc);
+// VS Code auto-expand logic
+updateTocCollapseState(
+  tree: ULDETocNode[],
+  activeSlug: string | null
+): void {
 
-      // overlay off
-      this.overlayService.hide(viewerTocOverlay);
-      this.overlayService.hide(hostOverlay);
+  const visit = (node: ULDETocNode): boolean => {
 
-      if (debugMsg) {
-        console.log(debugMsg);
-      }
+    const isSelfActive = node.entry.id === activeSlug;
 
-    });
+    const children = node.children as ULDETocNode[] ?? [];
+    const hasActiveDesc = children.some(child => visit(child)) ?? false;
 
-  }
+    node.collapsed = !(isSelfActive || hasActiveDesc);
 
-  // VS Code auto-expand logic
-  updateTocCollapseState(
-    tree: ULDETocNode[],
-    activeSlug: string | null
-  ): void {
+    return isSelfActive || hasActiveDesc;
+  };
 
-    const visit = (node: ULDETocNode): boolean => {
-
-      const isSelfActive = node.entry.id === activeSlug;
-
-      const children = node.children as ULDETocNode[] ?? [];
-      const hasActiveDesc = children.some(child => visit(child)) ?? false;
-
-      node.collapsed = !(isSelfActive || hasActiveDesc);
-
-      return isSelfActive || hasActiveDesc;
-    };
-
-    tree.forEach(root => visit(root));
-  }
+  tree.forEach(root => visit(root));
+}
 
 }
