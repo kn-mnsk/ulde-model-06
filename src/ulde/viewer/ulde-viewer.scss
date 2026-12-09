@@ -58,19 +58,34 @@
   position: fixed;
   // overflow: hidden;
   height: 100vh;
+  // color: var(--text-color);
+  font-family: var(--font-family);
+
+  background-color: var(--bg-color);
+  border-color: var(--border-color);
+  color: var(--text-color);
+  // background-color: var(--bg-color);
+
+  transition:
+    background-color 0.8s ease-in-out,
+    color 0.8s ease-in-out,
+    border-color 0.8s ease-in-out;
 }
 
 .ulde-viewer-container {
   position: relative;
   flex: 1;
-
-  background: var(--bg-color);
+  // font-family: var(--font-family);
+  // background: var(--bg-color);
+  // // color: var(--text-color);
+  border-color: var(--border-color);
   color: var(--text-color);
+  background-color: var(--bg-color);
 
-  transition:
-    background-color 0.4s ease,
-    color 0.8s ease,
-    border-color 0.4s ease;
+  // transition:
+  //   background-color 0.8s ease-in-out,
+  //   color 0.8s ease-in-out,
+  //   border-color 0.8s ease-in-out;
 
 }
 
@@ -83,27 +98,29 @@
 
 
 .ulde-viewer-header {
-  // position: relative;
+  position: relative;
   display: flex;
   // flex: 1;
+  // color: var(--text-color);
   flex-direction: row;
   align-items: center;
   height: 10vh;
   // padding: 5px 5px;
 
-  .header-title {
-    display: inline-table;
-    flex-direction: column;
-    padding-top: 10px;
-    padding-bottom: 10px;
-    width: 60%;
-    color: var(--text-color);
-  }
+  // .header-title {
+  //   display: inline-table;
+  //   flex-direction: column;
+  //   padding-top: 10px;
+  //   padding-bottom: 10px;
+  //   width: 60%;
+  // }
 
   .header-button-container {
-    // position: relative;
+    position: position;
     display: flex;
     flex-direction: column;
+    padding-left: 3rem;
+    // right: 0;
     align-content: center;
     width: fit-content;
 
@@ -111,14 +128,17 @@
       text-align: center;
       border-radius: 10px;
       margin-top: 3px;
-      margin-bottom: 3px;
+      // margin-bottom: 3px;
+      border-color: var(--border-color);
+      color: var(--text-color);
+      background-color: var(--bg-color);
       transition:
-        all 0.8s ease-in-out;
+        color 0.8s ease-in-out;
 
       &:hover {
         // color:burlywood;
-        background-color: burlywood;
-        scale: 1.1;
+        color: var(--link-hover-color);
+        // scale: 1.1;
       }
     }
   }
@@ -132,8 +152,9 @@
   // padding: 10px 10px;
   height: 85vh; //calc(100vh - 120px);
   overflow: hidden;
-  background: var(--bg-color);
-  transition: background-color 0.4s ease;
+  margin: 0px;
+  // background: var(--bg-color);
+  // transition: background-color 0.4s ease;
 
 }
 
@@ -151,7 +172,6 @@ aside.ulde-viewer-toc {
   // height: 90%;
   height: auto;
   overflow: hidden;
-
 
   /* wrapper scrolls now */
   font-size: 13px;
@@ -184,15 +204,6 @@ aside.ulde-viewer-toc {
 
 }
 
-.toc-container {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  z-index: Var(--z-base);
-}
-
 /* ---------------------------------------------------------
    Resizer (must stay above everything)
 --------------------------------------------------------- */
@@ -214,7 +225,8 @@ aside.ulde-viewer-toc {
   }
 }
 
-.ulde-viewer-toc-overlay {
+
+.viewer-toc-overlay {
   position: absolute;
   inset: 0;
   background: var(--bg-color);
@@ -234,13 +246,12 @@ aside.ulde-viewer-toc {
 
 }
 
-
 /*toc scroll container*/
 .toc-host-container {
-  // position: relative;
+  position: relative;
   z-index: var(--z-scroll-content);
   /* anchor for overlay */
-  overflow-y: auto;
+  overflow: auto;
   height: 90%; //calc(90vh - 200px);//calc(85vh - 160px);
   padding-right: 6px;
 
@@ -256,7 +267,7 @@ aside.ulde-viewer-toc {
   list-style: none;
   padding-left: 5px;
   margin: 0;
-  z-index: var(--z-base);
+  // z-index: var(--z-base);
 
 }
 
@@ -276,11 +287,11 @@ aside.ulde-viewer-toc {
 .toc-item.active {
   position: relative;
   font-weight: bold;
-  color: #0078d4;
+  color: var(--accent-color); //#0078d4;
   animation: tocActiveFade 0.25s ease-out;
 
   a {
-    color: #0078d4;
+    color: var(--accent-color); //#0078d4;
   }
 
   &::before {
@@ -290,14 +301,14 @@ aside.ulde-viewer-toc {
     top: 0;
     bottom: 0;
     width: 3px;
-    background: #0078d4;
+    background: var(accent-color); //#0078d4;
     border-radius: 2px;
   }
 }
 
 /* Parent of active heading */
 .toc-item.parent-active {
-  background: rgba(0, 120, 212, 0.08);
+  background: var(--ap-hoveer); // rgba(0, 120, 212, 0.08);
   border-radius: 4px;
   transition: background 0.25s ease;
 }
@@ -336,7 +347,6 @@ aside.ulde-viewer-toc {
 // Viewer Main
 main.ulde-viewer-main {
   position: relative;
-
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -352,24 +362,23 @@ main.ulde-viewer-main {
     background-color 0.4s ease,
     color 0.4s ease;
 
+}
 
-  /* progress bar*/
-  .markdown-progress-bar {
-    // display: flex;
-    // flex-direction: column;
+/* progress bar*/
+.markdown-progress-bar {
+  // display: flex;
+  // flex-direction: column;
 
-    // flex: 1;
-    position: relative;
-    width: 100%;
-    height: 1.0vh;
-    background: var(--ap-border);
+  // flex: 1;
+  position: relative;
+  width: 100%;
+  height: 1.0vh;
+  background: var(--ap-border);
 
-    .progress-bar_fill {
-      height: 100%;
-      background: var(--accent-color);
-      // transition: width 0.1s ease-out;
-    }
-
+  .progress-bar_fill {
+    height: 100%;
+    background: var(--accent-color);
+    // transition: width 0.1s ease-out;
   }
 }
 
@@ -410,10 +419,10 @@ main.ulde-viewer-main {
 
 /*markdown host*/
 .markdown-host {
-  font-family: var(--font-family);
+  // font-family: var(--font-family);
   // font-family: "Times New Roman", Times, serif;
   position: relative;
-  z-index: var(--z-base);
+  // z-index: var(--z-base);
   flex: 1;
   padding: 10px 10px;
   width: 100%;
@@ -446,7 +455,7 @@ main.ulde-viewer-main {
   color: var(--text-color);
 
   // font-family: var(--font-family);
-  font-family: "Times New Roman", Times, serif;
+  // font-family: "Times New Roman", Times, serif;
   border-radius: 8px 8px 8px 8px;
   padding: 12px;
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);

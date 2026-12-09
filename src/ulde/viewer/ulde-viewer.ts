@@ -8,12 +8,12 @@
  */
 
 import { NgTemplateOutlet, } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, computed, effect, input, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, computed, effect, input, signal, Signal } from '@angular/core';
 
 import { ULDEDevtools } from '@ulde/devtools';
 import { ULDEDevtoolsSnapshot, ULDETocNode } from '@ulde/types';
 import type { ULDERendererState } from '@ulde/types/renderer';
-import { ULDERendererService, UldePageRestorationService, UldeScrollspyService } from '@ulde/viewer/services';
+import { ULDERendererService, UldePageRestorationService, UldeScrollspyService, UldeOverlayService } from '@ulde/viewer/services';
 import { UldeViewerTocResizerDirective } from '@ulde/viewer/ulde-viewer-toc-resizer.directive';
 import { isBrowser } from '@ulde/tools';
 import { UldeViewerThemeToggle } from './theme-toggle';
@@ -92,6 +92,9 @@ export class UldeViewer implements
 
   private debugCounter: number = 0;
 
+  private $isAllMermaidsProcessed!: Signal<boolean>;
+  private $host = signal<HTMLElement | null>(null);
+
   // graph handling - future use
   $contentId = signal<{ pageId: string, graphId: string }>({
     pageId: 'docs/index',
@@ -102,6 +105,7 @@ export class UldeViewer implements
     public rendererService: ULDERendererService,
     private scrollSpy: UldeScrollspyService,
     private pageRestore: UldePageRestorationService,
+    private overlayService: UldeOverlayService,
   ) {
 
     // 🔥1 React to $inputPageId
@@ -207,6 +211,28 @@ export class UldeViewer implements
 
     if (!isBrowser()) return;
 
+    this.$isAllMermaidsProcessed = computed(() => {
+      const mermaidNodes: NodeListOf<HTMLElement> =
+        this.hostRef.nativeElement.querySelectorAll<HTMLElement>(
+          'pre code.language-mermaid'
+        );
+
+      let allProcessed: number[] = []
+      mermaidNodes.forEach(el => {
+        const processed = el.dataset['processed'] === 'true' ? 1 : 0
+        allProcessed.push(processed);
+      })
+
+
+      console.log(`[UldeViewer] allProcessd = `, allProcessed);
+      let result: number = 1;
+
+      allProcessed.forEach(b => {
+        result *= b;
+      });
+      return result === 1 ? true : false;
+    });
+
     // event listner to open devtools
     document.removeEventListener(
       'keydown',
@@ -299,21 +325,39 @@ export class UldeViewer implements
 
   private loadAndRender(pageId: string, debugMsg?: string): void {
 
+    // overlay on
+    this.overlayService.show(this.hostRef.nativeElement,);
+    this.overlayService.show(this.viewerTocOverlayRef.nativeElement);
+
     this.rendererService.loadAndRender(
       pageId,
       this.hostContainerRef.nativeElement,
-      this.markdownHostOverlayRef.nativeElement,
       this.hostRef.nativeElement,
-      this.tocContainerRef.nativeElement,
-      this.$viewerTocResizer,
-      this.viewerTocOverlayRef.nativeElement,
+      this.$host,
       this.$currentRendererState,
       this.$interpageLinkPageId,
       this.$toc,
       debugMsg
-    );
+    ).then(() => {
 
-    // this.$viewerTocResizer.set(this.viewerTocRef.nativeElement);
+      // overlay off
+      if (this.$isAllMermaidsProcessed()) {
+        this.overlayService.hide(this.viewerTocOverlayRef.nativeElement);
+        this.overlayService.hide(this.hostRef.nativeElement,);
+      }
+      // // Fade-out after next paint
+      // requestAnimationFrame(() => {
+      //   requestAnimationFrame(() => {
+      //     queueMicrotask(() => {
+      //       this.overlayService.hide(this.viewerTocOverlayRef.nativeElement);
+      //       this.overlayService.hide(this.hostRef.nativeElement,);
+      //     });
+      //   });
+      // });
+
+    });
+
+
 
   }
 

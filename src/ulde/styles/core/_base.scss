@@ -42,5 +42,5 @@
   --ap-fg: var(--text-color);
   --ap-border: var(--table-border);
   --ap-header-bg: var(--table-header-bg);
-  --ap-hover: rgba(0, 0, 0, 0.05);
+  --ap-hover: var(--accent-color);//rgba(0, 0, 0, 0.05);
 }
