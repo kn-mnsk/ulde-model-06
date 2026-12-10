@@ -1,24 +1,5 @@
 // src/ulde/viewer/ulde-viewer.scss
 
-/* Import ulde-viwer styles */
-// @use './styles/theme/variables';
-// @use './styles/ulde-viewer-components.scss';
-// @use './styles/ulde-viewer-diagnostics.scss';
-// @use './styles/ulde-viewer-theme-light.scss';
-// @use './styles/ulde-viewer-theme-dark.scss';
-// window {
-//   overflow: hidden;
-// }
-
-// :host {
-//   display: flex;
-//   flex: 1;
-//   min-height: 0;
-//   flex-direction: column;
-//   height: 100vh;
-//   // overflow: hidden;
-// }
-
 @keyframes borderActiveFfadeOut {
   0% {
     // opacity: 1;
@@ -56,15 +37,12 @@
 
 :root {
   position: fixed;
-  // overflow: hidden;
   height: 100vh;
-  // color: var(--text-color);
   font-family: var(--font-family);
 
   background-color: var(--bg-color);
   border-color: var(--border-color);
   color: var(--text-color);
-  // background-color: var(--bg-color);
 
   transition:
     background-color 0.8s ease-in-out,
@@ -75,17 +53,9 @@
 .ulde-viewer-container {
   position: relative;
   flex: 1;
-  // font-family: var(--font-family);
-  // background: var(--bg-color);
-  // // color: var(--text-color);
   border-color: var(--border-color);
   color: var(--text-color);
   background-color: var(--bg-color);
-
-  // transition:
-  //   background-color 0.8s ease-in-out,
-  //   color 0.8s ease-in-out,
-  //   border-color 0.8s ease-in-out;
 
 }
 
@@ -93,27 +63,15 @@
   display: flex;
   flex: 1;
 
-  // width: auto;
 }
 
 
 .ulde-viewer-header {
   position: relative;
   display: flex;
-  // flex: 1;
-  // color: var(--text-color);
   flex-direction: row;
   align-items: center;
   height: 10vh;
-  // padding: 5px 5px;
-
-  // .header-title {
-  //   display: inline-table;
-  //   flex-direction: column;
-  //   padding-top: 10px;
-  //   padding-bottom: 10px;
-  //   width: 60%;
-  // }
 
   .header-button-container {
     position: position;
@@ -127,18 +85,18 @@
     button {
       text-align: center;
       border-radius: 10px;
-      margin-top: 3px;
+      margin-top: 5px;
       // margin-bottom: 3px;
-      border-color: var(--border-color);
+      border: solid 2px var(--border-color);
       color: var(--text-color);
       background-color: var(--bg-color);
       transition:
-        color 0.8s ease-in-out;
+        all 0.8s ease-in-out;
 
       &:hover {
-        // color:burlywood;
         color: var(--link-hover-color);
-        // scale: 1.1;
+        border: solid 2px var(--link-hover-color);
+        scale: 1.05;
       }
     }
   }
@@ -148,13 +106,9 @@
 .ulde-viewer-body {
   position: relative;
   display: flex;
-  // flex: 1;
-  // padding: 10px 10px;
-  height: 85vh; //calc(100vh - 120px);
+  height: 85vh;
   overflow: hidden;
   margin: 0px;
-  // background: var(--bg-color);
-  // transition: background-color 0.4s ease;
 
 }
 
@@ -162,15 +116,12 @@
 aside.ulde-viewer-toc {
   /* anchor for resizer + overlay */
   position: relative;
-  // display: flex;
   z-index: var(--z-base);
   width: 250px;
   min-width: 200px;
   max-width: 350px;
   padding-left: 5px;
   padding-right: 5px;
-  // height: 90%;
-  height: auto;
   overflow: hidden;
 
   /* wrapper scrolls now */
@@ -210,7 +161,6 @@ aside.ulde-viewer-toc {
 .viewer-toc-resizer {
   position: absolute;
   z-index: var(--z-control);
-  // z-index: var(--z-base);
   top: 0;
   right: 0;
   bottom: 0;
@@ -252,7 +202,7 @@ aside.ulde-viewer-toc {
   z-index: var(--z-scroll-content);
   /* anchor for overlay */
   overflow: auto;
-  height: 90%; //calc(90vh - 200px);//calc(85vh - 160px);
+  height: 82%; //calc(90vh - 200px);//calc(85vh - 160px);
   padding-right: 6px;
 
   // z-index: 1;
@@ -267,7 +217,6 @@ aside.ulde-viewer-toc {
   list-style: none;
   padding-left: 5px;
   margin: 0;
-  // z-index: var(--z-base);
 
 }
 
@@ -358,6 +307,7 @@ main.ulde-viewer-main {
   color: var(--text-color);
 
   min-width: 0; // new
+  min-height: 0; // new
   transition:
     background-color 0.4s ease,
     color 0.4s ease;
@@ -366,10 +316,6 @@ main.ulde-viewer-main {
 
 /* progress bar*/
 .markdown-progress-bar {
-  // display: flex;
-  // flex-direction: column;
-
-  // flex: 1;
   position: relative;
   width: 100%;
   height: 1.0vh;
@@ -378,7 +324,6 @@ main.ulde-viewer-main {
   .progress-bar_fill {
     height: 100%;
     background: var(--accent-color);
-    // transition: width 0.1s ease-out;
   }
 }
 
@@ -419,10 +364,7 @@ main.ulde-viewer-main {
 
 /*markdown host*/
 .markdown-host {
-  // font-family: var(--font-family);
-  // font-family: "Times New Roman", Times, serif;
   position: relative;
-  // z-index: var(--z-base);
   flex: 1;
   padding: 10px 10px;
   width: 100%;
@@ -454,8 +396,6 @@ main.ulde-viewer-main {
   background: var(--bg-color);
   color: var(--text-color);
 
-  // font-family: var(--font-family);
-  // font-family: "Times New Roman", Times, serif;
   border-radius: 8px 8px 8px 8px;
   padding: 12px;
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);

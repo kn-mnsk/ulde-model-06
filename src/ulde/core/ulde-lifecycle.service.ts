@@ -1,6 +1,6 @@
 // src/ulde/core/ulde-lifecycle.service.ts
 
-import { Injectable } from '@angular/core';
+import { Injectable, WritableSignal } from '@angular/core';
 
 import { ULDEPluginRegistryService, ULDERuntimeService } from '@ulde/core';
 import { ULDEExecutionContext, ULDEPageContext } from '@ulde/types/context';
@@ -76,11 +76,12 @@ export class ULDELifecycleService {
    * Full lifecycle execution for a page
    * @param pageId
    * @param host
+   * @param areAllPluginsCompletedSignal
    * @returns
    */
   async executeLifecycle(
     pageId: string,
-    host: HTMLElement
+    host: HTMLElement,
   ): Promise<ULDERendererState | undefined> {
 
     // Build ULDEPageContext Object
@@ -160,7 +161,7 @@ export class ULDELifecycleService {
     // console.log(
     // `Log: [ULDELifecycleService]`,
     // `\n\trendercontex (after buildFinalContext())=\n\t`,
-    // executionContext.render
+    // executionContext.render.html
     // );
 
     // generate host DOM here for later lifecycle phases
