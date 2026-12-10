@@ -2,11 +2,6 @@
 
 import { Component, signal, output } from '@angular/core';
 
-import type { InternalHelpers } from 'mermaid';
-import mermaid from 'mermaid';
-
-import { mermaidConfigDarkTheme, mermaidConfigLightTheme } from '@ulde/plugins';
-
 import { UldeThemeService, defaultThemeName } from '@ulde/viewer';
 import type { ThemeName } from '@ulde/viewer';
 
@@ -42,6 +37,18 @@ export class UldeViewerThemeToggle {
 
     // only when mermaid object exist
     this.$onThemeChanged.emit(theme);
+
+  }
+
+  onThemeTitle(): string {
+
+    return (this.$themeName() === 'dark') ? 'Toggle 🌙→☀️' : 'Toggle ☀️→🌙';
+
+  }
+
+  isThemaDark(): boolean {
+
+    return this.$themeName() === 'dark' ? true : false;
 
   }
 

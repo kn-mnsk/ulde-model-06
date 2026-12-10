@@ -1,14 +1,16 @@
-# 1. ULDE Implementation Plan - Part 6
+# §1. Vector and Tensor
+- [Table of Contents](#pageId:docs/VectorTensorAnalysis/index)
+
+# §2. ULDE Implementation Plan - Part 6
 - [Folder Structure and Codebase](#pageId:docs/ulde-implementation-part-6-plan)
 - [Coding Specifications](#pageId:docs/ulde-implementation-part-6-plan)
 
 
-# 2. TEST file
+# §3. TEST file
 - [Katex test file](#pageId:docs/test/test.katex)
 - [Stacking Order](#pageId:docs/supplements/doc-stackingorder-0100)
 
 - __Table__
-
 
 Concept	|queueMicrotask()	|Signals 
 ---------|-----------------|--------
@@ -20,8 +22,7 @@ Propagation	|❌ No	|✅ Yes
 Runs before paint	|Yes	|Usually (via microtasks)
 Similarity	|Timing	|Timing + scheduling
 
-
-# 3. Angular README
+# §4. Angular README
 **This project was generated using <a href="https://github.com/angular/angular-cli">Angular CLI version 21.0.0.</a>&nbsp; ...**
 
 - [details](#pageId:docs/angular-readme "pageId: docs/angular-readme")

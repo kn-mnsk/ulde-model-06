@@ -41,19 +41,23 @@ export class ULDERendererService {
     pageId: string,
     hostContainer: HTMLElement,
     host: HTMLElement,
-    hostRefSignal:  WritableSignal<HTMLElement | null>,
     currRendererStateSignal: WritableSignal<ULDERendererState | null>,
     interpageLinkPageIdSignal: WritableSignal<string | null>,
     tocSignal: WritableSignal<ULDETocNode[] | null>,
     debugMsg?: string,
   ): Promise<void> {
 
-    const rendererState = await this.lifeCycleService.executeLifecycle(pageId, host);
+    const rendererState = await this.lifeCycleService.executeLifecycle(
+      pageId,
+      host,
+    );
 
     // console.log(
-    //   `[UldeViewer]`,
-    //   `\n\teffect()`,
-    //   `\n\trendererState=`, rendererState
+    //   `[loadAndRender]`,
+    //   `\n\tloadAndRender()`,
+    //   `\n\trendererState=`, rendererState,
+    //   `\n\tmarkdown host=`, host,
+
     // );
 
     const executionContext = rendererState?.executionContext;
@@ -99,27 +103,28 @@ export class ULDERendererService {
       console.log(debugMsg);
     }
 
-}
 
-// VS Code auto-expand logic
-updateTocCollapseState(
-  tree: ULDETocNode[],
-  activeSlug: string | null
-): void {
+  }
 
-  const visit = (node: ULDETocNode): boolean => {
+  // VS Code auto-expand logic
+  updateTocCollapseState(
+    tree: ULDETocNode[],
+    activeSlug: string | null
+  ): void {
 
-    const isSelfActive = node.entry.id === activeSlug;
+    const visit = (node: ULDETocNode): boolean => {
 
-    const children = node.children as ULDETocNode[] ?? [];
-    const hasActiveDesc = children.some(child => visit(child)) ?? false;
+      const isSelfActive = node.entry.id === activeSlug;
 
-    node.collapsed = !(isSelfActive || hasActiveDesc);
+      const children = node.children as ULDETocNode[] ?? [];
+      const hasActiveDesc = children.some(child => visit(child)) ?? false;
 
-    return isSelfActive || hasActiveDesc;
-  };
+      node.collapsed = !(isSelfActive || hasActiveDesc);
 
-  tree.forEach(root => visit(root));
-}
+      return isSelfActive || hasActiveDesc;
+    };
+
+    tree.forEach(root => visit(root));
+  }
 
 }

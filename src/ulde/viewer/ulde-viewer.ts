@@ -35,23 +35,17 @@ export class UldeViewer implements
   AfterViewInit,
   OnDestroy {
 
-  // Viewer Container
-  @ViewChild('uldeViewerContainer', { static: true })
-  viewerContainerRef!: ElementRef<HTMLElement>;
-
   // Aside - TOC
-  @ViewChild('tocContainer', { static: true })
-  tocContainerRef!: ElementRef<HTMLElement>;
-  @ViewChild('viewerToc', { static: true })
-  viewerTocRef!: ElementRef<HTMLElement>;
   @ViewChild('viewerTocOverlay', { static: true })
-  viewerTocOverlayRef!: ElementRef<HTMLElement>;
+  tocOverlayRef!: ElementRef<HTMLElement>;
+  @ViewChild('viewerToc', { static: true })
+  tocRef!: ElementRef<HTMLElement>;
 
   // Main - Markdown
   @ViewChild('markdownHostContainer', { static: true })
   hostContainerRef!: ElementRef<HTMLElement>;
   @ViewChild('markdownHostOverlay', { static: true })
-  markdownHostOverlayRef!: ElementRef<HTMLElement>;
+  hostOverlayRef!: ElementRef<HTMLElement>;
   @ViewChild('markdownHost', { static: true })
   hostRef!: ElementRef<HTMLElement>;
 
@@ -91,9 +85,6 @@ export class UldeViewer implements
   private handleKeydown!: (e: KeyboardEvent) => void;
 
   private debugCounter: number = 0;
-
-  private $isAllMermaidsProcessed!: Signal<boolean>;
-  private $host = signal<HTMLElement | null>(null);
 
   // graph handling - future use
   $contentId = signal<{ pageId: string, graphId: string }>({
@@ -170,7 +161,6 @@ export class UldeViewer implements
 
       const debugMsg = `Log: [UldeViewer & UldeRendererService]\n🔥2 effect()\n\tEnd: react to $interpageLinkPageId`;
 
-
       this.loadAndRender(pageId, debugMsg);
 
     });
@@ -182,7 +172,6 @@ export class UldeViewer implements
       const active = this.$activeHeading();
       const tocTree = this.$tocTree();
 
-      // if (!tocTree.length) return;
       if (!tocTree) return;
 
       if (!active) {
@@ -211,29 +200,6 @@ export class UldeViewer implements
 
     if (!isBrowser()) return;
 
-    this.$isAllMermaidsProcessed = computed(() => {
-      const mermaidNodes: NodeListOf<HTMLElement> =
-        this.hostRef.nativeElement.querySelectorAll<HTMLElement>(
-          'pre code.language-mermaid'
-        );
-
-      let allProcessed: number[] = []
-      mermaidNodes.forEach(el => {
-        const processed = el.dataset['processed'] === 'true' ? 1 : 0
-        allProcessed.push(processed);
-      })
-
-
-      console.log(`[UldeViewer] allProcessd = `, allProcessed);
-      let result: number = 1;
-
-      allProcessed.forEach(b => {
-        result *= b;
-      });
-      return result === 1 ? true : false;
-    });
-
-    // event listner to open devtools
     document.removeEventListener(
       'keydown',
       this.handleKeydown
@@ -323,41 +289,33 @@ export class UldeViewer implements
   };
 
 
-  private loadAndRender(pageId: string, debugMsg?: string): void {
+  private async loadAndRender
+    (pageId: string,
+      debugMsg?: string
+    ): Promise<void> {
 
     // overlay on
-    this.overlayService.show(this.hostRef.nativeElement,);
-    this.overlayService.show(this.viewerTocOverlayRef.nativeElement);
+    this.overlayService.show(this.hostOverlayRef.nativeElement,);
+    this.overlayService.show(this.tocOverlayRef.nativeElement);
 
-    this.rendererService.loadAndRender(
+    await this.rendererService.loadAndRender(
       pageId,
       this.hostContainerRef.nativeElement,
       this.hostRef.nativeElement,
-      this.$host,
       this.$currentRendererState,
       this.$interpageLinkPageId,
       this.$toc,
       debugMsg
-    ).then(() => {
+    );
 
-      // overlay off
-      if (this.$isAllMermaidsProcessed()) {
-        this.overlayService.hide(this.viewerTocOverlayRef.nativeElement);
-        this.overlayService.hide(this.hostRef.nativeElement,);
-      }
-      // // Fade-out after next paint
-      // requestAnimationFrame(() => {
-      //   requestAnimationFrame(() => {
-      //     queueMicrotask(() => {
-      //       this.overlayService.hide(this.viewerTocOverlayRef.nativeElement);
-      //       this.overlayService.hide(this.hostRef.nativeElement,);
-      //     });
-      //   });
-      // });
+    this.overlayService.hide(this.tocOverlayRef.nativeElement);
+    this.overlayService.hide(this.hostOverlayRef.nativeElement);
 
-    });
-
-
+    // console.log(
+    //   `[UldeViewer]`,
+    //   `\n\tloadAndRender()`,
+    //   `\n\tmarkdown host=`, this.hostRef.nativeElement,
+    // );
 
   }
 

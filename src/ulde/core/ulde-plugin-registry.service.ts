@@ -10,7 +10,6 @@ import { ULDEExecutionContext } from '@ulde/types';
 @Injectable({ providedIn: 'root' })
 export class ULDEPluginRegistryService {
 
-
   /**
    * All instantiated plugins (run‑based instances).
    * Legacy plugins are wrapped using ULDEPluginHookAdapter.
@@ -38,12 +37,6 @@ export class ULDEPluginRegistryService {
   private instantiateFromFactory(factory: ULDEPluginFactory): ULDEPluginInstance {
     const raw = factory();
 
-    // Legacy plugin: has "hooks"
-    // if ((raw as ULDEPlugin).hooks) {
-    //   return new ULDEPluginHookAdapter(raw as ULDEPlugin);
-    // }
-
-    // New plugin: already run‑based
     return raw as ULDEPluginInstance;
   }
 
@@ -52,17 +45,13 @@ export class ULDEPluginRegistryService {
    */
   async runPhase(executionCtx: ULDEExecutionContext): Promise<void> {
 
-    // const { diagnostics } = executionCtx.artifacts;
     const phase = executionCtx.lifecyclePhase;
     const factories = ULDE_PLUGIN_REGISTRY[phase] || [];
 
     for (const factory of factories) {
       const raw: ULDEPluginInstance = factory();
-      // const raw: ULDEPlugin | ULDEPluginInstance = factory();
+
       const plugin = raw as ULDEPluginInstance;
-      // const plugin = ('hooks' in raw) ?
-      //   new ULDEPluginHookAdapter(raw as ULDEPlugin)
-      //   : (raw as ULDEPluginInstance);
 
       if (!plugin) continue;
 
@@ -71,7 +60,7 @@ export class ULDEPluginRegistryService {
       try {
 
         await plugin.run(executionCtx);
-        // await plugin.destroy?.(); // did not exist before
+
       } catch (err) {
         this.devtoolsService.addDiagnostic({
           level: 'error',
@@ -98,7 +87,6 @@ export class ULDEPluginRegistryService {
    * Destroy all plugins (called at end of lifecycle).
    */
   async destroyAll() {
-    // const { diagnostics } = executionCtx.artifacts;
 
     for (const plugin of this.instances) {
       if (!plugin.destroy) continue;

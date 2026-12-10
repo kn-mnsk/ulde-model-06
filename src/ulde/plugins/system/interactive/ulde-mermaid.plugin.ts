@@ -9,7 +9,6 @@ import Panzoom from '@panzoom/panzoom';
 import { UldeThemeService } from "@ulde/viewer";
 import type { MermaidConfig } from 'mermaid';
 import mermaid from 'mermaid';
-// import { readSessionState } from '@ulde/configurator';
 
 
 /* ---------------------------------------------------------
@@ -88,9 +87,6 @@ export class UldeMermaidPlugin implements ULDEPluginInstance {
 
   private panZoomHandlers: PanzoomHandler[] = [];
 
-  // private handleEventError!: (e: any) => void;
-  // private handleEventUnhandle!: (e: any) => void;
-
   pluginKind: ULDEPluginKind = 'interactive';
   pluginName = "UldeMermaidPlugin";
   description = "render mermaid graph";
@@ -126,10 +122,6 @@ export class UldeMermaidPlugin implements ULDEPluginInstance {
     const docTheme =
       this.themeService.currentTheme ?? 'light';
 
-    // let container!: HTMLElement | null;
-    // let mermaidNodes!: NodeListOf<HTMLElement>;
-
-
     const container: HTMLElement | null =
       document.querySelector<HTMLElement>(
         '.markdown-host'
@@ -149,13 +141,9 @@ export class UldeMermaidPlugin implements ULDEPluginInstance {
     }
 
 
-    const postRenderCB =
-      this.genPostRenderCB(container);
+    const postRenderCB = this.genPostRenderCB(container);
 
     // console.log(`Log: [UldeMermaidPlugin] container`, container);
-
-
-    // requestAnimationFrame(() => {
 
     const mermaidNodes: NodeListOf<HTMLElement> =
       container.querySelectorAll<HTMLElement>(
@@ -175,77 +163,6 @@ export class UldeMermaidPlugin implements ULDEPluginInstance {
     };
 
     try {
-      // Patch Mermaid internal async error handler → log to debug panel
-
-      // mermaid.parseError = (err: any, hash: any) => {
-
-      //   diagnostics.push(
-      //     {
-      //       level: "error",
-      //       lifecyclePhase: ctx.lifecyclePhase,
-      //       message: `[Mermaid internal error]\n${err?.message || err}\nHash: ${hash ?? 'n/a'}`,
-      //       pluginKind: this.pluginKind,
-      //       pluginName: this.pluginName
-      //     }
-      //   );
-      // };
-
-      // // Also catch global Mermaid-related errors
-      // this.handleEventError = (event: any) => {
-
-      //   const error =
-      //     event.error;
-
-      //   if (
-      //     error &&
-      //     typeof error.stack === 'string' &&
-      //     error.stack.includes('mermaid')
-      //   ) {
-      //     diagnostics.push(
-      //       {
-      //         level: "error",
-      //         lifecyclePhase: ctx.lifecyclePhase,
-      //         message: `[Window error]\n${error.message}`,
-      //         pluginKind: this.pluginKind,
-      //         pluginName: this.pluginName
-      //       }
-      //     );
-      //   }
-      // };
-
-      // window.addEventListener(
-      //   'error',
-      //   this.handleEventError
-      // );
-
-      // this.handleEventUnhandle = (event: any) => {
-
-      //   const reason: any =
-      //     event.reason;
-
-      //   if (
-      //     reason &&
-      //     typeof reason.stack === 'string' &&
-      //     reason.stack.includes()
-      //   ) {
-
-      //     diagnostics.push(
-      //       {
-      //         level: "error",
-      //         lifecyclePhase: ctx.lifecyclePhase,
-      //         message: `[Unhandled Promise Rejection]\n${reason.message}`,
-      //         pluginKind: this.pluginKind,
-      //         pluginName: this.pluginName
-      //       }
-      //     );
-      //   }
-      // };
-
-      // window.addEventListener(
-      //   'unhandledrejection',
-      //   this.handleEventUnhandle
-      // );
-
 
       mermaid.initialize(
         (docTheme === 'dark' ?
@@ -257,14 +174,18 @@ export class UldeMermaidPlugin implements ULDEPluginInstance {
 
 
       // Run Mermaid
-      console.log(`Log: [UldeMermaidPlugin] mermaid run() Start`);
-      mermaid.run(
+      /**
+       * ensure to use await, otherwise overlay of tocHOst and markdownHost are hidden before the mermaid rendering is completed
+       */
+
+      // console.log(`Log: [UldeMermaidPlugin] mermaid run() Start`);
+      await mermaid.run(
         {
           nodes: mermaidNodes,
           postRenderCallback: postRenderCB
         }
       ).then(() => {
-        console.log(`Log: [UldeMermaidPlugin] mermaid run() End`);
+        // console.log(`Log: [UldeMermaidPlugin] mermaid run() End`);
       });
 
     } catch (err: any) {
@@ -310,16 +231,6 @@ export class UldeMermaidPlugin implements ULDEPluginInstance {
     this.resetHandlers = [];
     this.panZoomHandlers = [];
 
-    // window.removeEventListener(
-    //   'error',
-    //   this.handleEventError
-    // );
-
-    // window.removeEventListener(
-    //   'unhandledrejection',
-    //   this.handleEventUnhandle
-    // );
-    // console.log(`Log: [UldeMermaidPlugin] destroy() start`);
   }
 
 
@@ -487,8 +398,10 @@ export class UldeMermaidPlugin implements ULDEPluginInstance {
 
       pre.insertBefore(buttonContainer, codeNode);
 
-
-      // console.log(`Log: [UldeMermaidBrowserPlugin] final pr=`, pre);
+      // console.log(`Log: [UldeMermaidBrowserPlugin]`,
+      //   `\n\tmermaid rendered id =`, svgId,
+      //   `\n\tpeocessed=`, code?.dataset['processed'],
+      // );
 
     };
   };
