@@ -1,6 +1,7 @@
 // src/ulde/core/ulde-lifecycle.service.ts
 
-import { Injectable, WritableSignal } from '@angular/core';
+import { Injectable, inject, } from '@angular/core';
+// import { Router, RedirectCommand } from '@angular/router';
 
 import { ULDEPluginRegistryService, ULDERuntimeService } from '@ulde/core';
 import { ULDEExecutionContext, ULDEPageContext } from '@ulde/types/context';
@@ -13,6 +14,8 @@ import { ULDERendererState } from '@ulde/types';
 
 @Injectable({ providedIn: 'root' })
 export class ULDELifecycleService {
+
+  // private router = inject(Router);
 
   constructor(
     private devtoolsService: ULDEDevtoolsService,
@@ -31,7 +34,10 @@ export class ULDELifecycleService {
     const markdown =
       await this.contentEngine.loadPage(pageId);
 
-    if (!markdown) return;
+    if (!markdown) {
+      console.log(`[ULDELifeCycleService] markdown undefined`);
+      return;
+    }
 
     return {
       pageId: pageId,
@@ -86,8 +92,12 @@ export class ULDELifecycleService {
 
     // Build ULDEPageContext Object
     const pageContext = await this.buildPageContext(pageId);
+
+
+
+    // console.log(`[UldeLifeCycleService] pagecontext`)
     if (pageContext === undefined) {
-      // to be coded for error
+      throw Error;
       return;
     }
 
@@ -205,6 +215,8 @@ export class ULDELifecycleService {
     };
 
     return rendererState;
+
   }
+
 }
 

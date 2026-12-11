@@ -24,17 +24,25 @@ export class ContentEngineService {
 
   async loadPage(pageId: string): Promise<string | undefined> {
 
+    // const url = `assets/${pageId}.md`;
+    const url = `assets/`;
 
-    const url = `assets/${pageId}.md`;
 
     try {
+???
+      const response = await fetch(url);
+      console.log(response.status);
+      if (response.ok) {
+        throw new Error;
+      }
 
-      const raw = await fetchWithRetry<string | undefined>(url, this.router);
+      const raw = response.text();
+
       return raw;
 
     } catch (err) {
-      console.error("Final fetch error:", err);
-      return undefined;
+      await this.router.navigateByUrl('/PageError');
+      throw new Error(`fetch: ${url}`);
     }
 
   }
