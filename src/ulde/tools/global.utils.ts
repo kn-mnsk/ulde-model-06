@@ -189,17 +189,7 @@ export async function fetchWithRetry<T>(
 
       if (!response.ok) {
 
-        await router.navigate(['/PageNotFound']);
-
-
-        // for reference only
-        //   someHostElement.innerHTML = `
-        //   <div class="page-not-found">
-        //     <h1>Page not found</h1>
-        //     <p><strong>Invalid URL: ${url}</strong></p>
-        //   </div>
-        // `;
-
+        await router.navigate(['/PageError']);
 
         throw new Error(
           `HTTP error! Status: ${response.status}`
@@ -226,7 +216,7 @@ export async function fetchWithRetry<T>(
           `All ${retries} attempts failed.`
         );
 
-        await router.navigate(['/PageNotFound']);
+        await router.navigate(['/PageError']);
 
         throw error;
       }

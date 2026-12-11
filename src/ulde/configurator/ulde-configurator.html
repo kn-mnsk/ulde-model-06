@@ -1,12 +1,16 @@
 <!-- src/ulde/configurator/ulde-configurator.html -->
 
+  <router-outlet />
+<!-- <router-outlet></router-outlet> -->
 <diV class="ulde-configurator-container" #configuratorContainer>
-
+  <!-- <router-outlet /> -->
   <!-- menu to select either viewer or editor -->
   <div class="ulde-menu" [class.visible]="false"></div>
-
+  <!--
   <ulde-viewer [$inputPageId]="$pageId()" [class.visible]="true">
-  </ulde-viewer>
+  </ulde-viewer> -->
+
+  <ulde-viewer [class.visible]="true"> </ulde-viewer>
 
   <!-- comment out for the time being: To be implemented-->
   <!--
@@ -14,5 +18,6 @@
   </ulde-editor>
   -->
 
-
 </diV>
+
+  <!-- <router-outlet /> -->

@@ -47,62 +47,65 @@ export class ULDERendererService {
     debugMsg?: string,
   ): Promise<void> {
 
-    const rendererState = await this.lifeCycleService.executeLifecycle(
+    this.lifeCycleService.executeLifecycle(
       pageId,
       host,
-    );
+    ).then((rendererState) => {
 
-    // console.log(
-    //   `[loadAndRender]`,
-    //   `\n\tloadAndRender()`,
-    //   `\n\trendererState=`, rendererState,
-    //   `\n\tmarkdown host=`, host,
 
-    // );
+      // console.log(
+      //   `[loadAndRender]`,
+      //   `\n\tloadAndRender()`,
+      //   `\n\trendererState=`, rendererState,
+      //   `\n\tmarkdown host=`, host,
 
-    const executionContext = rendererState?.executionContext;
+      // );
 
-    if (
-      !rendererState ||
-      !executionContext
-    ) {
-      // to be coded for error handling
-      return;
-    }
+      const executionContext = rendererState?.executionContext;
 
-    currRendererStateSignal.set(rendererState);
+      if (
+        !rendererState ||
+        !executionContext
+      ) {
+        console.log(`[ULDERrenderService]`)
+        // to be coded for error handling
+        return;
+      }
 
-    // scrollspy setting through intersetionobserver
-    this.scrollSpy.disconnect();
-    this.scrollSpy.observe(
-      hostContainer,
-      executionContext
-    );
+      currRendererStateSignal.set(rendererState);
 
-    //setting intrapage link to hight linked anchor
-    this.navigationRuntimeService.bind(
-      host,
-      interpageLinkPageIdSignal
-    );
+      // scrollspy setting through intersetionobserver
+      this.scrollSpy.disconnect();
+      this.scrollSpy.observe(
+        hostContainer,
+        executionContext
+      );
 
-    // restore scrolltop of page
-    this.pageRestore.restorePagelPosition(
-      host,
-      pageId);
+      //setting intrapage link to hight linked anchor
+      this.navigationRuntimeService.bind(
+        host,
+        interpageLinkPageIdSignal
+      );
 
-    // set TOC
-    tocSignal.set(executionContext.artifacts.toc);
+      // restore scrolltop of page
+      this.pageRestore.restorePagelPosition(
+        host,
+        pageId);
 
-    // scroll tracking
-    this.scrollSpy.scrollTracking(
-      pageId,
-      hostContainer,
-    );
+      // set TOC
+      tocSignal.set(executionContext.artifacts.toc);
 
-    if (debugMsg) {
-      console.log(debugMsg);
-    }
+      // scroll tracking
+      this.scrollSpy.scrollTracking(
+        pageId,
+        hostContainer,
+      );
 
+      if (debugMsg) {
+        console.log(debugMsg);
+      }
+
+    });
 
   }
 

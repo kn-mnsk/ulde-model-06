@@ -17,6 +17,7 @@ import { ULDERendererService, UldePageRestorationService, UldeScrollspyService, 
 import { UldeViewerTocResizerDirective } from '@ulde/viewer/ulde-viewer-toc-resizer.directive';
 import { isBrowser } from '@ulde/tools';
 import { UldeViewerThemeToggle } from './theme-toggle';
+import { RouterOutlet } from '@angular/router';
 
 
 @Component({
@@ -26,7 +27,8 @@ import { UldeViewerThemeToggle } from './theme-toggle';
     UldeViewerTocResizerDirective,
     ULDEDevtools,
     NgTemplateOutlet,
-    UldeViewerThemeToggle
+    UldeViewerThemeToggle,
+    // RouterOutlet
   ],
   templateUrl: 'ulde-viewer.html',
   styleUrl: 'ulde-viewer.scss',
@@ -49,7 +51,8 @@ export class UldeViewer implements
   @ViewChild('markdownHost', { static: true })
   hostRef!: ElementRef<HTMLElement>;
 
-  $inputPageId = input<string | null>(null);
+  // $inputPageId = input<string | null>(null);
+  $initialPageId = signal<string | null>(null);
 
   private $currentRendererState = signal<ULDERendererState | null>(null);
 
@@ -99,10 +102,17 @@ export class UldeViewer implements
     private overlayService: UldeOverlayService,
   ) {
 
+    const initialLoadPageId = this.pageRestore.currentPageId;
+
+    this.$initialPageId.set(initialLoadPageId);
+
     // 🔥1 React to $inputPageId
     effect(() => {
 
-      const pageId = this.$inputPageId();
+      if (!isBrowser()) return;
+
+      // const pageId = this.$inputPageId();
+      const pageId = this.$initialPageId();
       if (!pageId) return;
 
       /** debug for loop*/
@@ -125,11 +135,11 @@ export class UldeViewer implements
         this.pageRestore.lastVisitedPageId
       );
 
-      if (!isBrowser()) return;
 
       console.log(
         `Log: [UldeViewer]🔥1 effect()`,
-        `\n\tBegin: react to $inputPageId`
+        `\n\tBegin: react to $inputPageId`,
+        `\n\tpageId=`, pageId,
       );
 
       const debugMsg = `Log: [UldeViewer & UldeRendererService]\n🔥1 effect()\n\tEnd: react to $inputPageId`;
@@ -180,17 +190,17 @@ export class UldeViewer implements
         return;
       }
 
-      // console.log(
-      //   `Log: [UldeViewer]🔥3 effect()`,
-      //   `\n\tBegin: react to TOC auto-expand behaviors`
-      // );
+      console.log(
+        `Log: [UldeViewer]🔥3 effect()`,
+        `\n\tBegin: react to TOC auto-expand behaviors`
+      );
 
       this.rendererService.updateTocCollapseState(tocTree, active);
 
-      // console.log(
-      //   `Log: [UldeViewer]🔥3 effect()`,
-      //   `\n\tEnd: react to TOC auto-expand behaviors`
-      // );
+      console.log(
+        `Log: [UldeViewer]🔥3 effect()`,
+        `\n\tEnd: react to TOC auto-expand behaviors`
+      );
 
     });
 
@@ -289,16 +299,16 @@ export class UldeViewer implements
   };
 
 
-  private async loadAndRender
+  private loadAndRender
     (pageId: string,
       debugMsg?: string
-    ): Promise<void> {
+    ): void {
 
     // overlay on
     this.overlayService.show(this.hostOverlayRef.nativeElement,);
     this.overlayService.show(this.tocOverlayRef.nativeElement);
 
-    await this.rendererService.loadAndRender(
+    this.rendererService.loadAndRender(
       pageId,
       this.hostContainerRef.nativeElement,
       this.hostRef.nativeElement,
@@ -306,16 +316,17 @@ export class UldeViewer implements
       this.$interpageLinkPageId,
       this.$toc,
       debugMsg
-    );
+    ).then(() => {
+      this.overlayService.hide(this.tocOverlayRef.nativeElement);
+      this.overlayService.hide(this.hostOverlayRef.nativeElement);
 
-    this.overlayService.hide(this.tocOverlayRef.nativeElement);
-    this.overlayService.hide(this.hostOverlayRef.nativeElement);
+      // console.log(
+      //   `[UldeViewer]`,
+      //   `\n\tloadAndRender()`,
+      //   `\n\tmarkdown host=`, this.hostRef.nativeElement,
+      // );
 
-    // console.log(
-    //   `[UldeViewer]`,
-    //   `\n\tloadAndRender()`,
-    //   `\n\tmarkdown host=`, this.hostRef.nativeElement,
-    // );
+    });
 
   }
 
