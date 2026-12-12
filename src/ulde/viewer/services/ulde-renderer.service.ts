@@ -45,7 +45,7 @@ export class ULDERendererService {
     interpageLinkPageIdSignal: WritableSignal<string | null>,
     tocSignal: WritableSignal<ULDETocNode[] | null>,
     debugMsg?: string,
-  ): Promise<void> {
+  ): Promise<void | undefined> {
 
     this.lifeCycleService.executeLifecycle(
       pageId,
@@ -67,9 +67,12 @@ export class ULDERendererService {
         !rendererState ||
         !executionContext
       ) {
-        console.log(`[ULDERrenderService]`)
+        console.log(
+          `[ULDERrenderService] undefined`,
+          `\n\tdebugMsg sent from loadAndRender()=\n\t`, debugMsg
+        );
         // to be coded for error handling
-        return;
+        return undefined;
       }
 
       currRendererStateSignal.set(rendererState);
@@ -87,6 +90,12 @@ export class ULDERendererService {
         interpageLinkPageIdSignal
       );
 
+        // scroll tracking
+      this.scrollSpy.scrollTracking(
+        pageId,
+        hostContainer,
+      );
+      
       // restore scrolltop of page
       this.pageRestore.restorePagelPosition(
         host,
@@ -95,11 +104,7 @@ export class ULDERendererService {
       // set TOC
       tocSignal.set(executionContext.artifacts.toc);
 
-      // scroll tracking
-      this.scrollSpy.scrollTracking(
-        pageId,
-        hostContainer,
-      );
+
 
       if (debugMsg) {
         console.log(debugMsg);

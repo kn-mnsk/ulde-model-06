@@ -1,18 +1,17 @@
 // src/app/app.routes.ts
 
 import type { Routes } from '@angular/router';
-import { App } from './app';
-import { PageNotFound } from '../ulde/errorhandling/page-not-found/page-not-found';
-import {Error} from '../ulde/errorhandling/page-error/error';
+// import { App } from './app';
+import { PageNotFound, Error } from '@ulde/errorhandling';
 
 
 export const routes: Routes = [
   {
     path: 'home',
-    component: App,
-    // loadComponent: () =>
-    //   import('./app')
-    //     .then(m => m.App)
+    // component: App,
+    loadComponent: () =>
+      import('./app')
+        .then(m => m.App)
   },
   {
     path: 'PageNotFound',
@@ -22,6 +21,7 @@ export const routes: Routes = [
     path: 'PageError',
     title: 'PageError',
     component: Error,
+  
   },
   {
     path: '',

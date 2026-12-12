@@ -1,16 +1,15 @@
 <!-- src/ulde/configurator/ulde-configurator.html -->
 
-  <router-outlet />
+  <!-- <router-outlet name="page-error" /> -->
 <!-- <router-outlet></router-outlet> -->
+ <!-- <router-outlet /> -->
 <diV class="ulde-configurator-container" #configuratorContainer>
-  <!-- <router-outlet /> -->
+  <router-outlet />
   <!-- menu to select either viewer or editor -->
-  <div class="ulde-menu" [class.visible]="false"></div>
-  <!--
-  <ulde-viewer [$inputPageId]="$pageId()" [class.visible]="true">
-  </ulde-viewer> -->
+  <!-- <div class="ulde-menu" [class.visible]="false"></div> -->
 
-  <ulde-viewer [class.visible]="true"> </ulde-viewer>
+  <ulde-viewer [$inputRestoredPageId]="restorePageId()" [class.visible]="true">
+  </ulde-viewer>
 
   <!-- comment out for the time being: To be implemented-->
   <!--
@@ -20,4 +19,4 @@
 
 </diV>
 
-  <!-- <router-outlet /> -->
+<!-- <router-outlet /> -->

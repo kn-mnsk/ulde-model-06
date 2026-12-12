@@ -40,7 +40,7 @@ export class UldeConfigurator implements AfterViewInit {
   configuratorRef!: ElementRef<HTMLElement>;
 
   constructor(
-    // private pageRestore: UldePageRestorationService,
+    private pageRestore: UldePageRestorationService,
   ) { }
 
   ngAfterViewInit() {
@@ -54,6 +54,12 @@ export class UldeConfigurator implements AfterViewInit {
 
     // this.$pageId.set(currentPageId);
 
+  }
+
+
+  restorePageId(): string | null{
+
+    return this.pageRestore.currentPageId;
   }
 
 }
