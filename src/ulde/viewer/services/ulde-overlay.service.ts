@@ -22,21 +22,30 @@ export class UldeOverlayService {
   hide(el: HTMLElement | undefined) {
     if (!el) return;
 
+    el.classList.remove('visible');
+    el.classList.add('hidden');
+
+    console.log(
+      `[UldeOverlayService] hide()`,
+      '\n\tvisible -> hidden',
+      `\n\tclassname =`, el.className,
+    );
+
     // Fade-out after next paint
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        queueMicrotask(() => {
-          el.classList.remove('visible');
-          el.classList.add('hidden');
+    // requestAnimationFrame(() => {
+    //   requestAnimationFrame(() => {
+    //     queueMicrotask(() => {
+    //       el.classList.remove('visible');
+    //       el.classList.add('hidden');
 
-          console.log(
-            `[UldeOverlayService] hide()`,
-            '\n\tvisible -> hidden',
-            `\n\tclassname =`, el.className,
-          );
+    //       console.log(
+    //         `[UldeOverlayService] hide()`,
+    //         '\n\tvisible -> hidden',
+    //         `\n\tclassname =`, el.className,
+    //       );
 
-        });
-      });
-    });
+    //     });
+    //   });
+    // });
   }
 }

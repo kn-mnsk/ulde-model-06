@@ -3,7 +3,7 @@
 import { Injectable } from '@angular/core';
 
 import { Router } from '@angular/router';
-import { fetchWithRetry } from '@ulde/tools';
+import { fetchWithRetry, isBrowser } from '@ulde/tools';
 
 
 import MarkdownIt from 'markdown-it';
@@ -22,27 +22,57 @@ export class ContentEngineService {
     private router: Router,
   ) { }
 
-  async loadPage(pageId: string): Promise<string | undefined> {
+  async loadPage(
+    pageId: string
+  ): Promise<string | undefined> {
 
-    // const url = `assets/${pageId}.md`;
-    const url = `assets/`;
+    if (!isBrowser()) return undefined;
+
+    // I const url = `assets/${pageId}.md`;
+    const url = '/assets/does-not-exist.md';
 
 
     try {
-???
       const response = await fetch(url);
-      console.log(response.status);
-      if (response.ok) {
+      // // await this.router.navigateByUrl('/PageError');
+      // if (!response.ok) {
+      //   console.warn(response.ok);
+      //   return undefined;
+      // }
+
+      const raw = await response.text();
+
+      if (raw.startsWith('<!DOCTYPE html')) {
+        console.error('Received HTML instead of Markdown');
         throw new Error;
       }
-
-      const raw = response.text();
 
       return raw;
 
     } catch (err) {
-      await this.router.navigateByUrl('/PageError');
-      throw new Error(`fetch: ${url}`);
+      // await this.router.navigateByUrl('/PageError');
+      console.error(`fetch: ${url}`, err);
+
+
+      console.log(
+        'Before navigation',
+        this.router.url
+      );
+
+      const ok =
+        await this.router.navigateByUrl('/PageError');
+
+      console.log(
+        'Navigation result',
+        ok
+      );
+
+      console.log(
+        'After navigation',
+        this.router.url
+      );
+
+      return undefined;
     }
 
   }

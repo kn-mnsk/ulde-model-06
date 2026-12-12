@@ -7,8 +7,8 @@
  *
  */
 
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, computed, effect, input, signal, Signal, OnInit } from '@angular/core';
 import { NgTemplateOutlet, } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, computed, effect, input, signal, Signal } from '@angular/core';
 
 import { ULDEDevtools } from '@ulde/devtools';
 import { ULDEDevtoolsSnapshot, ULDETocNode } from '@ulde/types';
@@ -35,6 +35,7 @@ import { RouterOutlet } from '@angular/router';
 })
 export class UldeViewer implements
   AfterViewInit,
+  OnInit,
   OnDestroy {
 
   // Aside - TOC
@@ -51,8 +52,8 @@ export class UldeViewer implements
   @ViewChild('markdownHost', { static: true })
   hostRef!: ElementRef<HTMLElement>;
 
-  // $inputPageId = input<string | null>(null);
-  $initialPageId = signal<string | null>(null);
+  $inputRestoredPageId = input<string | null>(null);
+  // $initialPageId = signal<string | null>(null);
 
   private $currentRendererState = signal<ULDERendererState | null>(null);
 
@@ -102,32 +103,36 @@ export class UldeViewer implements
     private overlayService: UldeOverlayService,
   ) {
 
-    const initialLoadPageId = this.pageRestore.currentPageId;
-
-    this.$initialPageId.set(initialLoadPageId);
-
     // 🔥1 React to $inputPageId
     effect(() => {
 
-      if (!isBrowser()) return;
+      /** debug for loop*/
+      this.debugCounter++;
 
-      // const pageId = this.$inputPageId();
-      const pageId = this.$initialPageId();
+      console.log(
+        `[UldeViewer]🔥1 effect()`,
+        `\n\tdebug count=`, this.debugCounter
+      );
+
+      if (this.debugCounter > 20) {
+        debugger;
+        throw new Error('Loop detected');
+      }
+      /** debug */
+
+      // const pageId = this.$initialPageId();
+      const pageId = this.$inputRestoredPageId();
       if (!pageId) return;
 
-      /** debug for loop*/
-      // this.debugCounter++;
 
-      // console.log(
-      //   `[UldeViewer]🔥1 effect()`,
-      //   `\n\tdebug count=`, this.debugCounter
-      // );
+      if (!isBrowser()) return;
 
-      // if (this.debugCounter > 20) {
-      //   debugger;
-      //   throw new Error('Loop detected');
-      // }
-      /** debug */
+
+      // const pageId = this.$inputPageId();
+      // const pageId = this.$initialPageId();
+      // if (!pageId) return;
+
+
 
       this.$currentPageId.set(pageId);
 
@@ -140,9 +145,18 @@ export class UldeViewer implements
         `Log: [UldeViewer]🔥1 effect()`,
         `\n\tBegin: react to $inputPageId`,
         `\n\tpageId=`, pageId,
+        `\n\tdebug count=`, this.debugCounter,
+        `\n\tisBorwser()=`, isBrowser(),
       );
 
-      const debugMsg = `Log: [UldeViewer & UldeRendererService]\n🔥1 effect()\n\tEnd: react to $inputPageId`;
+      const debugMsg = (
+        `Log: [UldeViewer & UldeRendererService]\n\t🔥1 effect()` +
+        `\n\tEnd: react to $inputPageId` +
+        `\n\tpageId=${pageId}` +
+        `\n\tdebug count=${this.debugCounter}` +
+        `\n\tisBorwser()=${isBrowser()}`
+      );
+
 
       this.loadAndRender(pageId, debugMsg);
 
@@ -206,9 +220,17 @@ export class UldeViewer implements
 
   }
 
+  ngOnInit(): void {
+
+  }
+
   ngAfterViewInit(): void {
 
     if (!isBrowser()) return;
+
+
+    // const initialLoadPageId = this.pageRestore.currentPageId;
+    // this.$initialPageId.set(initialLoadPageId);
 
     document.removeEventListener(
       'keydown',

@@ -36,7 +36,7 @@ export class ULDELifecycleService {
 
     if (!markdown) {
       console.log(`[ULDELifeCycleService] markdown undefined`);
-      return;
+      return undefined;
     }
 
     return {
@@ -97,7 +97,8 @@ export class ULDELifecycleService {
 
     // console.log(`[UldeLifeCycleService] pagecontext`)
     if (pageContext === undefined) {
-      throw Error;
+      return undefined;
+      // throw Error;
       return;
     }
 
