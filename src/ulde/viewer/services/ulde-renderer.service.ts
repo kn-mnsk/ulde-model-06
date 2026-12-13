@@ -90,12 +90,12 @@ export class ULDERendererService {
         interpageLinkPageIdSignal
       );
 
-        // scroll tracking
+      // scroll tracking
       this.scrollSpy.scrollTracking(
         pageId,
         hostContainer,
       );
-      
+
       // restore scrolltop of page
       this.pageRestore.restorePagelPosition(
         host,
@@ -107,7 +107,16 @@ export class ULDERendererService {
 
 
       if (debugMsg) {
-        console.log(debugMsg);
+        // const endtime = new Intl.DateTimeFormat('ja-Jp', {
+        //   dateStyle: "short",
+        //   timeStyle: "long",
+        //   timeZone: "Japan",
+        // }).format(
+        //   Date.now()
+        // );
+        const endtime =(new Date()).toISOString();
+        const msg = debugMsg + `\n\tend time=${endtime}`;
+        console.log(msg);
       }
 
     });

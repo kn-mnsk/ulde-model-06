@@ -8,4 +8,10 @@ import { Component } from '@angular/core';
 })
 export class Error {
 
+  title = history.state.title ?? `Error`;
+
+  message = history.state.message ?? `Unknown Error`;
+
+  url = history.state.url ?? 'unknown';
+
 }

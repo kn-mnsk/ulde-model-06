@@ -33,6 +33,7 @@ export class ULDELifecycleService {
     // load markdown file
     const markdown =
       await this.contentEngine.loadPage(pageId);
+      // await this.contentEngine.load(pageId);
 
     if (!markdown) {
       console.log(`[ULDELifeCycleService] markdown undefined`);

@@ -28,50 +28,57 @@ export class ContentEngineService {
 
     if (!isBrowser()) return undefined;
 
-    // I const url = `assets/${pageId}.md`;
-    const url = '/assets/does-not-exist.md';
-
+     const url = `assets/${pageId}.md`;
+    // const url = '/assets/does-not-exist.md';
 
     try {
+
       const response = await fetch(url);
-      // // await this.router.navigateByUrl('/PageError');
-      // if (!response.ok) {
-      //   console.warn(response.ok);
-      //   return undefined;
-      // }
 
       const raw = await response.text();
 
       if (raw.startsWith('<!DOCTYPE html')) {
-        console.error('Received HTML instead of Markdown');
-        throw new Error;
+
+        console.log(
+          'Before navigation',
+          this.router.url
+        );
+
+        const ok = await this.router.navigate(
+          ['/PageError'],
+          {
+            state: {
+              title: `[ContentEngineService] loadPage() error`,
+              message: `Failed to load markdown file: ${pageId}`,
+              url: `Fetch url: ${url}`
+            }
+          }
+        );
+
+        // const ok = await this.router.navigate(
+        //   [{ outlets: { pageerror: ['PageError']}}]
+        // );
+
+        console.log(
+          'Navigation result',
+          ok
+        );
+
+        throw new Error('Received HTML instead of Markdown');
       }
 
       return raw;
 
     } catch (err) {
-      // await this.router.navigateByUrl('/PageError');
+
       console.error(`fetch: ${url}`, err);
-
-
-      console.log(
-        'Before navigation',
-        this.router.url
-      );
-
-      const ok =
-        await this.router.navigateByUrl('/PageError');
-
-      console.log(
-        'Navigation result',
-        ok
-      );
 
       console.log(
         'After navigation',
         this.router.url
       );
 
+      // throw new Error('Received HTML instead of Markdown');
       return undefined;
     }
 
@@ -88,6 +95,8 @@ export class ContentEngineService {
 
 
     const url = `assets/${pageId}.md`;
+    // const url = '/assets/does-not-exist.md';
+
 
     try {
       const response = await fetch(url);
