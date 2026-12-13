@@ -13,8 +13,8 @@
 
  */
 
-import { AfterViewInit, Component, ElementRef, signal, ViewChild } from '@angular/core';
-import {RouterOutlet} from '@angular/router';
+import { AfterViewInit, Component, ElementRef, signal, ViewChild, computed } from '@angular/core';
+import {Router, RouterOutlet} from '@angular/router';
 import { UldePageRestorationService, UldeViewer } from '@ulde/viewer';
 import { isBrowser } from '@ulde/tools';
 
@@ -23,7 +23,7 @@ import { isBrowser } from '@ulde/tools';
   standalone: true,
   imports: [
     UldeViewer,
-    RouterOutlet
+    // RouterOutlet
   ],
   templateUrl: 'ulde-configurator.html',
   styleUrl: 'ulde-configurator.scss',
@@ -33,6 +33,8 @@ export class UldeConfigurator implements AfterViewInit {
   component = 'UldeConfigurator';
   // $pageId = signal<string | null>(null);
 
+  // $url = computed<string>(() => this.router.url);
+
   // $theme = signal<string>('dark');
   $visibility = signal<'visible' | 'hidden'>('hidden');
 
@@ -40,12 +42,13 @@ export class UldeConfigurator implements AfterViewInit {
   configuratorRef!: ElementRef<HTMLElement>;
 
   constructor(
-    private pageRestore: UldePageRestorationService,
+    // private router: Router,
+    // private pageRestore: UldePageRestorationService,
   ) { }
 
   ngAfterViewInit() {
 
-    // if (!isBrowser()) return;
+    if (!isBrowser()) return;
 
     // const currentPageId =
     //   this.pageRestore.currentPageId;
@@ -57,9 +60,9 @@ export class UldeConfigurator implements AfterViewInit {
   }
 
 
-  restorePageId(): string | null{
+  // restorePageId(): string | null{
 
-    return this.pageRestore.currentPageId;
-  }
+  //   return this.pageRestore.currentPageId;
+  // }
 
 }

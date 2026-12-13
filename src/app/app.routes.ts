@@ -8,10 +8,13 @@ import { PageNotFound, Error } from '@ulde/errorhandling';
 export const routes: Routes = [
   {
     path: 'home',
-    // component: App,
-    loadComponent: () =>
-      import('./app')
-        .then(m => m.App)
+    // // component: App,
+    // loadComponent: () =>
+    //   import('./app')
+    //     .then(m => m.App)
+     loadComponent: () =>
+      import('@ulde/configurator')
+        .then(m => m.UldeConfigurator)
   },
   {
     path: 'PageNotFound',
@@ -21,7 +24,6 @@ export const routes: Routes = [
     path: 'PageError',
     title: 'PageError',
     component: Error,
-  
   },
   {
     path: '',

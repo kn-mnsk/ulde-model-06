@@ -1,8 +1,10 @@
-// :host {
-//   display: flex;
-//   flex: 1;
-//   min-height: 0;
-// }
+:host {
+  // display: flex;
+  // flex: 1;
+  min-height: 0;
+  background: var(--bg-color);
+  color: var(-text-color);
+}
 
 .ulde-configurator-container {
   position: relative;

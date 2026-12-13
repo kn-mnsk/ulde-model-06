@@ -52,8 +52,8 @@ export class UldeViewer implements
   @ViewChild('markdownHost', { static: true })
   hostRef!: ElementRef<HTMLElement>;
 
-  $inputRestoredPageId = input<string | null>(null);
-  // $initialPageId = signal<string | null>(null);
+  // $inputRestoredPageId = input<string | null>(null);
+  $initialPageId = signal<string | null>(null);
 
   private $currentRendererState = signal<ULDERendererState | null>(null);
 
@@ -120,8 +120,8 @@ export class UldeViewer implements
       }
       /** debug */
 
-      // const pageId = this.$initialPageId();
-      const pageId = this.$inputRestoredPageId();
+      const pageId = this.$initialPageId();
+      // const pageId = this.$inputRestoredPageId();
       if (!pageId) return;
 
 
@@ -140,6 +140,13 @@ export class UldeViewer implements
         this.pageRestore.lastVisitedPageId
       );
 
+      // const start = new Intl.DateTimeFormat('ja-Jp', {
+      //   dateStyle: "short",
+      //   timeStyle: "long",
+      //   timeZone: "Japan",
+      // }).format(Date.now());
+
+      const start = (new Date()).toISOString();
 
       console.log(
         `Log: [UldeViewer]🔥1 effect()`,
@@ -147,6 +154,7 @@ export class UldeViewer implements
         `\n\tpageId=`, pageId,
         `\n\tdebug count=`, this.debugCounter,
         `\n\tisBorwser()=`, isBrowser(),
+        `\n\tstart time`, start,
       );
 
       const debugMsg = (
@@ -154,7 +162,8 @@ export class UldeViewer implements
         `\n\tEnd: react to $inputPageId` +
         `\n\tpageId=${pageId}` +
         `\n\tdebug count=${this.debugCounter}` +
-        `\n\tisBorwser()=${isBrowser()}`
+        `\n\tisBorwser()=${isBrowser()}` +
+        `\n\tstart time=${start}`
       );
 
 
@@ -222,15 +231,17 @@ export class UldeViewer implements
 
   ngOnInit(): void {
 
+    // const initialLoadPageId = this.pageRestore.currentPageId;
+    // this.$initialPageId.set(initialLoadPageId);
+
   }
 
   ngAfterViewInit(): void {
 
     if (!isBrowser()) return;
 
-
-    // const initialLoadPageId = this.pageRestore.currentPageId;
-    // this.$initialPageId.set(initialLoadPageId);
+    const initialLoadPageId = this.pageRestore.currentPageId;
+    this.$initialPageId.set(initialLoadPageId);
 
     document.removeEventListener(
       'keydown',
@@ -265,6 +276,8 @@ export class UldeViewer implements
 
     const currentPageId = this.$currentPageId();
     if (!currentPageId) return;
+
+    // console.log(`[UldeViewer] reloadCurrentPageId()`);
 
     this.loadAndRender(
       currentPageId,
@@ -321,16 +334,36 @@ export class UldeViewer implements
   };
 
 
-  private loadAndRender
+  private async loadAndRender
     (pageId: string,
       debugMsg?: string
-    ): void {
+    ): Promise<void> {
 
     // overlay on
     this.overlayService.show(this.hostOverlayRef.nativeElement,);
     this.overlayService.show(this.tocOverlayRef.nativeElement);
 
-    this.rendererService.loadAndRender(
+    // this.rendererService.loadAndRender(
+    //   pageId,
+    //   this.hostContainerRef.nativeElement,
+    //   this.hostRef.nativeElement,
+    //   this.$currentRendererState,
+    //   this.$interpageLinkPageId,
+    //   this.$toc,
+    //   debugMsg
+    // ).then(() => {
+    //   this.overlayService.hide(this.tocOverlayRef.nativeElement);
+    //   this.overlayService.hide(this.hostOverlayRef.nativeElement);
+
+    //   // console.log(
+    //   //   `[UldeViewer]`,
+    //   //   `\n\tloadAndRender()`,
+    //   //   `\n\tmarkdown host=`, this.hostRef.nativeElement,
+    //   // );
+
+    // });
+
+    await this.rendererService.loadAndRender(
       pageId,
       this.hostContainerRef.nativeElement,
       this.hostRef.nativeElement,
@@ -338,17 +371,18 @@ export class UldeViewer implements
       this.$interpageLinkPageId,
       this.$toc,
       debugMsg
-    ).then(() => {
-      this.overlayService.hide(this.tocOverlayRef.nativeElement);
-      this.overlayService.hide(this.hostOverlayRef.nativeElement);
+    );
 
-      // console.log(
-      //   `[UldeViewer]`,
-      //   `\n\tloadAndRender()`,
-      //   `\n\tmarkdown host=`, this.hostRef.nativeElement,
-      // );
+    this.overlayService.hide(this.tocOverlayRef.nativeElement);
+    this.overlayService.hide(this.hostOverlayRef.nativeElement);
 
-    });
+    // console.log(
+    //   `[UldeViewer]`,
+    //   `\n\tloadAndRender()`,
+    //   `\n\tmarkdown host=`, this.hostRef.nativeElement,
+    // );
+
+
 
   }
 

@@ -1,7 +1,13 @@
-.page-error{
- height: 680px;
+.page-error {
+  // position: absolute;
+  // inset: 0;
+  // pointer-events: none;
+
+  height: 100%;
   align-content: center;
   position: relative;
-  color: red;
+  color: var(--text-color);
   text-align: center;
+  background-color: var(--bg-color);
+  // z-index: var(--z-overlay)
 }

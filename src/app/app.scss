@@ -1,5 +1,8 @@
 
-app-root {
-  display: flex;
-  height: 100%;
+:host {
+  // display: flex;
+
+  min-height: 0;
+  background: var(--bg-color);
+  color: var(-text-color);
 }
