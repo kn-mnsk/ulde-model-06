@@ -26,6 +26,7 @@ import {
 } from '@ulde/plugins/system/ulde';
 
 import { ULDEPluginRegistryMap } from '@ulde/types/plugin';
+import { UldeGraphLinkPlugin } from '@ulde/plugins/system/navigation/ulde-graph-link.plugin';
 
 
 
@@ -65,6 +66,8 @@ export const ULDE_PLUGIN_REGISTRY: ULDEPluginRegistryMap = {
     () => new UldeKatexPlugin(),
 
     () => new UldeInterPageLinkPlugin(),
+
+    () => new UldeGraphLinkPlugin(),
 
   ],
 

@@ -15,6 +15,7 @@ import { ULDEDevtoolsSnapshot, ULDETocNode } from '@ulde/types';
 import type { ULDERendererState } from '@ulde/types/renderer';
 import { ULDERendererService, UldePageRestorationService, UldeScrollspyService, UldeOverlayService } from '@ulde/viewer/services';
 import { UldeViewerTocResizerDirective } from '@ulde/viewer/ulde-viewer-toc-resizer.directive';
+import { UldePopupGraphDirective } from '@ulde/viewer/ulde-popup-graph.directive';
 import { isBrowser } from '@ulde/tools';
 import { UldeViewerThemeToggle } from './theme-toggle';
 import { RouterOutlet } from '@angular/router';
@@ -28,6 +29,7 @@ import { RouterOutlet } from '@angular/router';
     ULDEDevtools,
     NgTemplateOutlet,
     UldeViewerThemeToggle,
+    UldePopupGraphDirective,
     // RouterOutlet
   ],
   templateUrl: 'ulde-viewer.html',
@@ -88,13 +90,20 @@ export class UldeViewer implements
   // event handler
   private handleKeydown!: (e: KeyboardEvent) => void;
 
+  // debug
   private debugCounter: number = 0;
+  private static nextId = 0;
+  private instanceId = ++UldeViewer.nextId
+
 
   // graph handling - future use
   $contentId = signal<{ pageId: string, graphId: string }>({
     pageId: 'docs/index',
     graphId: ''
   }); // initial value
+
+  $graphId = signal<string | null>(null);
+  $isPopupVisible = signal<boolean>(false);
 
   constructor(
     public rendererService: ULDERendererService,
@@ -103,8 +112,19 @@ export class UldeViewer implements
     private overlayService: UldeOverlayService,
   ) {
 
+    console.log(
+      `[UldeViewer] constructor`,
+      `\n\tinstanceId=`, this.instanceId,
+    );
+
     // 🔥1 React to $inputPageId
     effect(() => {
+
+      console.log(
+        '[UldeViewer] effect 🔥1',
+        `\n\tinstanceId=`, this.instanceId,
+        `\n\tinitialPageId=`, this.$initialPageId()
+      );
 
       /** debug for loop*/
       this.debugCounter++;
@@ -123,7 +143,6 @@ export class UldeViewer implements
       const pageId = this.$initialPageId();
       // const pageId = this.$inputRestoredPageId();
       if (!pageId) return;
-
 
       if (!isBrowser()) return;
 
@@ -150,7 +169,7 @@ export class UldeViewer implements
 
       console.log(
         `Log: [UldeViewer]🔥1 effect()`,
-        `\n\tBegin: react to $inputPageId`,
+        `\n\tBegin: react to $initialPageId`,
         `\n\tpageId=`, pageId,
         `\n\tdebug count=`, this.debugCounter,
         `\n\tisBorwser()=`, isBrowser(),
@@ -159,7 +178,7 @@ export class UldeViewer implements
 
       const debugMsg = (
         `Log: [UldeViewer & UldeRendererService]\n\t🔥1 effect()` +
-        `\n\tEnd: react to $inputPageId` +
+        `\n\tEnd: react to $initialPageId` +
         `\n\tpageId=${pageId}` +
         `\n\tdebug count=${this.debugCounter}` +
         `\n\tisBorwser()=${isBrowser()}` +
@@ -192,15 +211,34 @@ export class UldeViewer implements
         `\n\tBegin: react to $interpageLinkPageId`
       );
 
-      const debugMsg = `Log: [UldeViewer & UldeRendererService]\n🔥2 effect()\n\tEnd: react to $interpageLinkPageId`;
+      const debugMsg = `Log: [UldeViewer & UldeRendererService]🔥2 effect()` +
+        `\n\n\tEnd: react to $interpageLinkPageId`;
 
       this.loadAndRender(pageId, debugMsg);
 
     });
 
-    // 🔥3 react to TOC auto-expand behavior(VS Code)
+    // 🔥3 react to $graphId
     effect(() => {
 
+      const graphId = this.$graphId();
+      if (!this.$graphId) return;
+
+      if (!isBrowser()) return;
+
+      console.log(
+        `Log: [UldeViewer]🔥3 effect()`,
+        `\n\tBegin: react to $graphId`
+      );
+
+      this.$isPopupVisible.set(true);
+
+    });
+
+
+
+    // 🔥4 react to TOC auto-expand behavior(VS Code)
+    effect(() => {
 
       const active = this.$activeHeading();
       const tocTree = this.$tocTree();
@@ -213,17 +251,17 @@ export class UldeViewer implements
         return;
       }
 
-      console.log(
-        `Log: [UldeViewer]🔥3 effect()`,
-        `\n\tBegin: react to TOC auto-expand behaviors`
-      );
+      // console.log(
+      //   `Log: [UldeViewer]🔥4 effect()`,
+      //   `\n\tBegin: react to TOC auto-expand behaviors`
+      // );
 
       this.rendererService.updateTocCollapseState(tocTree, active);
 
-      console.log(
-        `Log: [UldeViewer]🔥3 effect()`,
-        `\n\tEnd: react to TOC auto-expand behaviors`
-      );
+      // console.log(
+      //   `Log: [UldeViewer]🔥4 effect()`,
+      //   `\n\tEnd: react to TOC auto-expand behaviors`
+      // );
 
     });
 
@@ -239,6 +277,11 @@ export class UldeViewer implements
   ngAfterViewInit(): void {
 
     if (!isBrowser()) return;
+
+    console.log(
+      '[UldeViewer] ngAfterViewInit',
+      `\n\tinstanceId=`, this.instanceId
+    );
 
     const initialLoadPageId = this.pageRestore.currentPageId;
     this.$initialPageId.set(initialLoadPageId);
@@ -369,6 +412,7 @@ export class UldeViewer implements
       this.hostRef.nativeElement,
       this.$currentRendererState,
       this.$interpageLinkPageId,
+      this.$graphId,
       this.$toc,
       debugMsg
     );
@@ -418,5 +462,13 @@ export class UldeViewer implements
 
   }
 
+
+  closePopupGraph() {
+    this.$isPopupVisible.set(false);
+    this.$graphId.set(null);
+    // restore host screen scrolling
+    document.body.style.overflow = '';
+
+  }
 
 }

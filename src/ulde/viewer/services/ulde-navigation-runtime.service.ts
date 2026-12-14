@@ -18,20 +18,24 @@ export class UldeNavigationRuntimeService {
 
   // output sigmal that emits pageId<string>
   $outputPageId = output<string>;
+
   emitPageId(pageId: string): void {
     this.$outputPageId().emit(pageId);
   }
 
-  constructor( ) { }
+  constructor() { }
 
   bind(
     host: HTMLElement,
-    pageIdSignal: WritableSignal<string | null>
+    pageIdSignal: WritableSignal<string | null>,
+    graphIdSignal: WritableSignal<string | null>,
   ): void {
 
     this.bindTocLinks(host);
 
     this.bindInterPageLink(host, pageIdSignal);
+
+    this.bindGraphLink(host, graphIdSignal);
 
   }
 
@@ -93,7 +97,33 @@ export class UldeNavigationRuntimeService {
 
         // );
 
-      });
+      }
+    );
+
+  }
+
+  private bindGraphLink(
+    host: HTMLElement,
+    graphLinkGraphIdSignal: WritableSignal<string | null>
+  ) {
+
+    host.addEventListener(
+      'ulde:graphlink',
+      (e: any) => {
+
+        const graphId = e.detail.graphId;
+
+        // set $graphLinkgraphId signal to invoke effect in ULDEViewer
+        graphLinkGraphIdSignal.set(graphId);
+
+        console.log(`Log: [UldeNavigationRuntimeService]`,
+          `\n\tbindGraphLink()`,
+          `\n\tgraphId=`, graphId,
+
+        );
+
+      }
+    );
 
   }
 
