@@ -43,6 +43,7 @@ export class ULDERendererService {
     host: HTMLElement,
     currRendererStateSignal: WritableSignal<ULDERendererState | null>,
     interpageLinkPageIdSignal: WritableSignal<string | null>,
+    graphLinkgraphIdSignal: WritableSignal<string | null>,
     tocSignal: WritableSignal<ULDETocNode[] | null>,
     debugMsg?: string,
   ): Promise<void | undefined> {
@@ -87,7 +88,8 @@ export class ULDERendererService {
       //setting intrapage link to hight linked anchor
       this.navigationRuntimeService.bind(
         host,
-        interpageLinkPageIdSignal
+        interpageLinkPageIdSignal,
+        graphLinkgraphIdSignal,
       );
 
       // scroll tracking

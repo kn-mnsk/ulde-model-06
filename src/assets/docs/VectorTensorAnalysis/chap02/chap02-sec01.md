@@ -9,7 +9,7 @@
 </div> -->
 [View Babylon - Simple Scene](#example:eg01)  
 [View Babylon - Simple Box](#example:eg02)  
-[View Babylon - Multiple Boxes](#example:eg03)  
+[View Babylon - Multiple Boxes](#graphId:graph/eg03/multiple-boxes)  
 [View Babylon - Shooting Boxes](#example:eg04)  
 [View Babylon - Cloth](#example:eg05)  
 [View Babylon - Soft Ball](#example:eg06)  
