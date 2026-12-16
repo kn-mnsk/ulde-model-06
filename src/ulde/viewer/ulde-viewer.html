@@ -105,14 +105,14 @@
 
 
 @if($isPopupVisible()){
-<ng-container>
+<!-- <ng-container> -->
   <div class="overlay">
     <div class="popup">
       <button class="button-close" (click)="closePopupGraph()">Close(X)</button>
       <div UldePopupGraphDirective [$graphId]="$graphId()" [$isVisible]="$isPopupVisible()"></div>
     </div>
   </div>
-</ng-container>
+<!-- </ng-container> -->
 } @else {}
 <!-- hidden for the time being: To be changed as Directive
 <div class="ulde-graph-viewer-container" draggable="true" [class.visible]="false">

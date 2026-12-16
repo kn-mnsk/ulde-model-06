@@ -36,11 +36,11 @@ export class MultipleBoxes implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit() { }
 
-  ngAfterViewInit() {
+  async ngAfterViewInit() {
     // Initialize BabylonJS engine only if the platform is the browser
     if (isPlatformBrowser(this.platformId)) {
 
-      this.initializeEngineAndScene();
+      await this.initializeEngineAndScene();
 
     }
   }
@@ -48,25 +48,35 @@ export class MultipleBoxes implements OnInit, AfterViewInit, OnDestroy {
   private async initializeEngineAndScene(): Promise<void> {
 
     await this.engineService.init(this.rendererCanvas.nativeElement, 1080, 720);
-    this.subscribeToHavokPhysics();
+    await this.subscribeToHavokPhysics();
+
+    console.log(`[MultipleBoxes] initializeEngineAndScene() ended`);
 
   }
 
-  private subscribeToHavokPhysics(): void {
+  private async subscribeToHavokPhysics(): Promise<void> {
 
     this.havokPhysicsSubscription = this.engineService.getHavokPhysicsObserbable().subscribe({
       next: hk => this.setupPhysics(hk),
-      error: (er) => console.error(`Error ${this.title} subscribeToHavokPhysics()`, JSON.stringify(er)),
+      error: (er) => {
+        console.error(
+          `Error ${this.title} subscribeToHavokPhysics()\n\t`,
+          JSON.stringify(er)
+        );
+      },
       complete: () => this.finalizeSceneSetup()
     });
 
   }
 
   private setupPhysics(hk: HavokPhysicsWithBindings): void {
+
+    console.log(`[MultipleBoxes] setupPhysics() begin`);
     const havokPlugin = new HavokPlugin(true, hk);
     // Enable physics in the scene with gravity
     this.engineService.getScene()?.enablePhysics(new Vector3(0, -9.8, 0), havokPlugin);
-    // console.log('HavokPhysics initialized:', hk);
+    console.log('HavokPhysics initialized:', hk);
+    console.log(`[MultipleBoxes] setupPhysics() end`);
   }
 
   private finalizeSceneSetup(): void {
@@ -74,6 +84,8 @@ export class MultipleBoxes implements OnInit, AfterViewInit, OnDestroy {
     if (!scene) return;
     this.createScene();
     this.engineService.startRenderLoop();
+
+    console.log(`[MultipleBoxes] finalizeSceneSetup() ended`);
   }
 
 

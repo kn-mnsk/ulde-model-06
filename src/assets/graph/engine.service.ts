@@ -22,7 +22,8 @@ export class EngineService {
 
   constructor(
     private ngZone: NgZone,
-    @Inject(PLATFORM_ID) private platformId: Object,) {
+    @Inject(PLATFORM_ID) private platformId: Object,
+  ) {
     if (isPlatformBrowser(this.platformId)) {
       // Initialize Observable
       this.pointerDownObservable = fromEvent<PointerEvent>(window, "ponterdown");
@@ -32,6 +33,7 @@ export class EngineService {
       // this.animateObservable = fromEvent<Event>(document, "DOMContentLoaded");
       this.havokPysicsObserbable = from(HavokPhysics({
         locateFile: (file) => `assets/havok/esm/${file}`
+        // locateFile: (file) => `../../../node_modules/@babylonjs/havok/lib/esm/${file}`
       }));
     }
   }
@@ -42,7 +44,7 @@ export class EngineService {
     this.canvas.width = width;
     this.canvas.height = height;
 
-    // console.log(`Debug EngineService init canvas`, this.canvas);
+    console.log(`Debug EngineService init canvas`, this.canvas);
 
     try {
       if (engineType === undefined) {
@@ -159,20 +161,20 @@ export class EngineService {
 
   }
 
-  // depricated
-  public startRenderLoopSignal(engine: Engine | WebGPUEngine | null, scene: Scene | null, isReadyToRenderSignal: Signal<boolean>): void {
+  // // depricated
+  // public startRenderLoopSignal(engine: Engine | WebGPUEngine | null, scene: Scene | null, isReadyToRenderSignal: Signal<boolean>): void {
 
-    if (engine === null || scene === null) return;
-    this.ngZone.runOutsideAngular(() => {
-      engine.runRenderLoop(() => {
-        if (isReadyToRenderSignal()) {
-          // console.log('Rendering frame...');
-          scene.render();
-        }
-      });
-    });
+  //   if (engine === null || scene === null) return;
+  //   this.ngZone.runOutsideAngular(() => {
+  //     engine.runRenderLoop(() => {
+  //       if (isReadyToRenderSignal()) {
+  //         // console.log('Rendering frame...');
+  //         scene.render();
+  //       }
+  //     });
+  //   });
 
-  }
+  // }
 
   startRenderLoop(): void {
     const engine = this.getEngine();
@@ -194,12 +196,12 @@ export class EngineService {
     const scene = this.getScene();
     if (engine === null || scene === null) return;
 
-      console.log('Starting render loop scene ready=', scene.isReady());
+    console.log('Starting render loop scene ready=', scene.isReady());
 
-      engine.runRenderLoop(() => {
-        //  console.log('Rendering frame...'); // debug
-        scene.render()
-      });
+    engine.runRenderLoop(() => {
+      //  console.log('Rendering frame...'); // debug
+      scene.render()
+    });
 
   }
   private toggleInspector(event: KeyboardEvent): void {
