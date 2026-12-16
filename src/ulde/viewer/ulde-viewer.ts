@@ -222,13 +222,14 @@ export class UldeViewer implements
     effect(() => {
 
       const graphId = this.$graphId();
-      if (!this.$graphId) return;
+      if (!graphId) return;
 
       if (!isBrowser()) return;
 
       console.log(
         `Log: [UldeViewer]🔥3 effect()`,
-        `\n\tBegin: react to $graphId`
+        `\n\tBegin: react to $graphId`,
+        `\n\tgraphId=`, graphId
       );
 
       this.$isPopupVisible.set(true);

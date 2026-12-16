@@ -2,21 +2,20 @@
 
 <!-- canvas: eg03 -->
 
+[index](#pageId:docs/VectorTensorAnalysis/index)
+
 ## Preview: Curvature Flow
-<!-- 
-<div class="canvas-trigger" data-scene="EG04">
-  <button>View Loxodrome</button>
-</div> -->
-[View Babylon - Simple Scene](#example:eg01)  
-[View Babylon - Simple Box](#example:eg02)  
+
+[View Babylon - Simple Scene](#graphId:graph/eg01/simple-scne) 
+[View Babylon - Simple Box](#graphId:graph/eg02/simple-box) 
 [View Babylon - Multiple Boxes](#graphId:graph/eg03/multiple-boxes)  
-[View Babylon - Shooting Boxes](#example:eg04)  
-[View Babylon - Cloth](#example:eg05)  
-[View Babylon - Soft Ball](#example:eg06)  
-[View Babylon - Simple Ball](#example:eg07)  
-[View Babylon - Centrifugal](#example:eg08)  
-[View Babylon - Rotating Disc](#example:eg09)  
-[View Babylon - Sphere Surface Curve](#example:eg10) 
+[View Babylon - Shooting Boxes](#graphId:graph/eg04/shooting-boxes)   
+[View Babylon - Cloth](#graphId:graph/eg04/cloth) 
+[View Babylon - Soft Ball](#graphId:graph/eg05/soft-ball)  
+[View Babylon - Simple Ball](#graphId:graph/eg07/simpe-ball)
+[View Babylon - Centrifugal](#graphId:graph/eg08/centrifugal)
+[View Babylon - Rotating Disc](#graphId:graph/eg08/rotaing-disc)
+[View Babylon - Sphere Surface Curve](#graphId:graph/eg08/sphere-surfacecurve)
 
 A sphere of radius a can be represented by the vector form: $\mathbf{r(\theta, \phi)} = a\space\sin(\theta)\cos(\phi)\mathbf{l_{1}} + a\space\cos(\theta)\mathbf{l_{2}} + a\space\sin(\theta) \sin(\phi)\mathbf{l_{3}},$ where a is the radius of the sphere and $\mathbf{l_{1}, l_{2}, l_{3}}$ is a triad of orthogonal unit n-tuples.  
 Then,  
@@ -47,10 +46,6 @@ $
 =-a\left(\sin(\theta)\cos(\phi)\mathbf{l_{1}} + \cos(\theta)\mathbf{l_{2}} + \sin(\theta)\sin(\phi)\mathbf{l_{3}}\right)
 $  
 
-|First Header | Second Header|
-|-------------|--------------|
-|Content Cell | Content Cell |
-|Content Cell | Content Cell |
 
 Ah yes, the good old Gaussian surface—Gauss’s Law’s best friend. Let’s dive in.
 

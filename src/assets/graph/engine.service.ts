@@ -1,10 +1,34 @@
-import { Injectable, Inject, NgZone, PLATFORM_ID, Signal } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
-import { Engine, Nullable, Scene, WebGPUEngine, Color4 } from '@babylonjs/core';
+import {
+  Injectable,
+  Inject,
+  NgZone,
+  PLATFORM_ID,
+  // Signal
+} from '@angular/core';
 
-import HavokPhysics, { HavokPhysicsWithBindings } from "@babylonjs/havok";
+import {
+  isPlatformBrowser
+} from '@angular/common';
 
-import { fromEvent, from, Observable, Subscription } from 'rxjs';
+import {
+  Engine,
+  Nullable,
+  Scene,
+  WebGPUEngine,
+  Color4
+} from '@babylonjs/core';
+
+import HavokPhysics, {
+  HavokPhysicsWithBindings,
+} from "@babylonjs/havok";
+
+import {
+  fromEvent,
+  from,
+  Observable,
+  Subscription
+} from 'rxjs';
+
 
 @Injectable({ providedIn: 'root' })
 export class EngineService {
@@ -13,7 +37,7 @@ export class EngineService {
   private scene: Scene | null = null;
   private canvas: HTMLCanvasElement | null = null;
 
-  private pointerDownObservable: Observable<PointerEvent> = {} as Observable<PointerEvent>;
+  private pointerDownObservable!: Observable<PointerEvent>;// = {} as Observable<PointerEvent>;
   private auxClickObservable: Observable<MouseEvent> = {} as Observable<MouseEvent>;
   private keyDwonObservable: Observable<KeyboardEvent> = {} as Observable<KeyboardEvent>;
   private resizeObservable: Observable<UIEvent> = {} as Observable<UIEvent>;
@@ -44,7 +68,7 @@ export class EngineService {
     this.canvas.width = width;
     this.canvas.height = height;
 
-    console.log(`Debug EngineService init canvas`, this.canvas);
+    // console.log(`Debug EngineService init canvas`, this.canvas);
 
     try {
       if (engineType === undefined) {
@@ -181,7 +205,7 @@ export class EngineService {
     const scene = this.getScene();
     if (engine === null || scene === null) return;
     this.ngZone.runOutsideAngular(() => {
-      console.log('Starting render loop scene ready=', scene.isReady());
+      // console.log('Starting render loop scene ready=', scene.isReady());
 
       engine.runRenderLoop(() => {
         //  console.log('Rendering frame...'); // debug
@@ -196,7 +220,7 @@ export class EngineService {
     const scene = this.getScene();
     if (engine === null || scene === null) return;
 
-    console.log('Starting render loop scene ready=', scene.isReady());
+    // console.log('Starting render loop scene ready=', scene.isReady());
 
     engine.runRenderLoop(() => {
       //  console.log('Rendering frame...'); // debug

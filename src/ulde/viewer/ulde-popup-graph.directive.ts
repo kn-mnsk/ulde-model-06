@@ -1,3 +1,5 @@
+// src/ulde/viewer/ulde-popup-graph.directives.ts
+
 import { Directive, input, ComponentRef, ViewContainerRef, effect } from '@angular/core';
 import { UldeSceneRegistryService } from '@ulde/viewer/services/ulde-scene-registry.service';
 
@@ -15,7 +17,7 @@ export class UldePopupGraphDirective {
   ) {
 
     effect(() => {
-      console.log(`Effect: Directive for ID=${this.$graphId()}`);
+      // console.log(`Effect: Directive for ID=${this.$graphId()}`);
 
       const id = this.$graphId();
       if (!id) return;
@@ -26,7 +28,7 @@ export class UldePopupGraphDirective {
         this.componentRef = null;
       }
 
-      console.log(`Effect: Directive for ID=${this.$graphId()}`);
+      // console.log(`Effect: Directive for ID=${this.$graphId()}`);
 
       this.sceneRegistry.inject(id, this.vcr);
 
