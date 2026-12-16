@@ -44,6 +44,7 @@ export function unslugifyA(
   const results =
     text.replace(
       /\/(\w+)\/(\w+)\/(\w+)/, (_, p1, p2, p3) => {
+
         const hiphenToSpace = (s: string) =>
           s.replace(/-/g, ' '); // replace - with space
 
@@ -63,7 +64,7 @@ export function unslugifyA(
 }
 
 /**
- * make the first character uppre case and the hyphen space for each path slug
+ * make the first character uppre case and the hyphen ' ' for each path slug
  * @param text
  * @returns
  */
@@ -74,6 +75,48 @@ export function unslugify(
   return (text.charAt(0).toUpperCase() + text.slice(1)).replace(/-/g, ' ');
 
 }
+
+
+export function unslugifyB(
+  text: string | null
+): string | null {
+
+  if (text == null) return null;
+
+  const list = text.split('-');
+  const results = (
+    list.map(e =>
+      e.charAt(0).toUpperCase() +
+      e.slice(1))
+  ).join('');
+
+  console.log(results);
+
+  // const results = list.toString();
+  // text.replace(
+  //   /\-(\w+)/g, (_, ...P) => {
+
+  //     const hiphenToSpace = (s: string) =>
+  //       s.replace(/-/g, ' '); // replace - with space
+
+  //     const cap = (s: string | null) => {
+  //       if (!s) return ' ';
+  //       const spaced = hiphenToSpace(s);
+
+  //       return (spaced.charAt(0).toUpperCase() + spaced.slice(1));
+  //     };
+
+  //     // P.forEach((p:string )=> cap(p));
+
+  //     return P.toString();
+
+  //   }
+  // );
+
+  return results;
+}
+
+
 
 
 //-----------------------------------------------------------------
@@ -275,3 +318,29 @@ export function escapeHtml(
     .replace(/'/g, '&#39;');
 
 }
+
+
+
+import fg from 'fast-glob';
+// import fs from 'fs';
+import path from 'path';
+async function loaderA(graphId: string): Promise<Object> {
+
+    const file = fg.sync(`src/assets/${graphId}.ts`, {}).join('');
+
+    const baseName = path.basename(path.dirname(file));
+
+    let componentName: string = "";
+    baseName.split("-").forEach(ele => {
+      componentName += ele.substring(0, 1).toUpperCase() + ele.substring(1);
+    });
+
+
+    const importPath = file.replace('src', '..\\..\\..\\').replace(/\\/g, '/').replace(".ts", "");
+
+
+    const results = `() => import('${importPath}').then(m => m.${componentName})`;
+
+    return Object(results);
+
+  }

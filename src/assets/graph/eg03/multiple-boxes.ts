@@ -50,7 +50,7 @@ export class MultipleBoxes implements OnInit, AfterViewInit, OnDestroy {
     await this.engineService.init(this.rendererCanvas.nativeElement, 1080, 720);
     await this.subscribeToHavokPhysics();
 
-    console.log(`[MultipleBoxes] initializeEngineAndScene() ended`);
+    // console.log(`[MultipleBoxes] initializeEngineAndScene() ended`);
 
   }
 
@@ -71,12 +71,12 @@ export class MultipleBoxes implements OnInit, AfterViewInit, OnDestroy {
 
   private setupPhysics(hk: HavokPhysicsWithBindings): void {
 
-    console.log(`[MultipleBoxes] setupPhysics() begin`);
+    // console.log(`[MultipleBoxes] setupPhysics() begin`);
     const havokPlugin = new HavokPlugin(true, hk);
     // Enable physics in the scene with gravity
     this.engineService.getScene()?.enablePhysics(new Vector3(0, -9.8, 0), havokPlugin);
-    console.log('HavokPhysics initialized:', hk);
-    console.log(`[MultipleBoxes] setupPhysics() end`);
+    // console.log('HavokPhysics initialized:', hk);
+    // console.log(`[MultipleBoxes] setupPhysics() end`);
   }
 
   private finalizeSceneSetup(): void {
@@ -85,7 +85,7 @@ export class MultipleBoxes implements OnInit, AfterViewInit, OnDestroy {
     this.createScene();
     this.engineService.startRenderLoop();
 
-    console.log(`[MultipleBoxes] finalizeSceneSetup() ended`);
+    // console.log(`[MultipleBoxes] finalizeSceneSetup() ended`);
   }
 
 

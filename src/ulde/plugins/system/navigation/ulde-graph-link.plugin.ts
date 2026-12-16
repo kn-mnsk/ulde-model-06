@@ -40,12 +40,12 @@ export class UldeGraphLinkPlugin implements
       'a[href^="#graphId:graph/"]'
     );
 
-    console.log(
-      `Log: [UldeGraphLinkPlugin]`,
-      `\n\graphLinks=`, graphLinks,
-      // `\n\tmarkdown host=`, markdownHost,
+    // console.log(
+    //   `Log: [UldeGraphLinkPlugin]`,
+    //   `\n\graphLinks=`, graphLinks,
+    //   // `\n\tmarkdown host=`, markdownHost,
 
-    );
+    // );
 
     graphLinks.forEach(a => {
       a.addEventListener('click', (e: Event) => {
@@ -54,12 +54,12 @@ export class UldeGraphLinkPlugin implements
 
         const href = a.getAttribute('href')!;
         const graphId = href.replace('#graphId:', '');
-        console.log(
-          `Log: [UldeGraphLinkPlugin] addeventlistner`,
-          `\n\graphId=`, graphId,
-          // `\n\tmarkdown host=`, markdownHost,
+        // console.log(
+        //   `Log: [UldeGraphLinkPlugin] addeventlistner`,
+        //   `\n\graphId=`, graphId,
+        //   // `\n\tmarkdown host=`, markdownHost,
 
-        );
+        // );
         const GraphLinkEvent =
           new CustomEvent('ulde:graphlink', {
             detail: {
