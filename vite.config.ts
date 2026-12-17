@@ -8,6 +8,7 @@ import { defineConfig } from "vite";
 export default defineConfig({
   resolve: {
     alias: {
+      "@ulde/assets": path.resolve(__dirname, "./src/ulde/assets"),
       "@ulde/configurator": path.resolve(__dirname, "./src/ulde/configurator"),
       "@ulde/core": path.resolve(__dirname, "./src/ulde/core"),
       "@ulde/devtools": path.resolve(__dirname, "./src/ulde/devtools"),

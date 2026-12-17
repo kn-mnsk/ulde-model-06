@@ -29,8 +29,7 @@
                 "glob": "**/*",
                 "input": "public"
               },
-              "src/assets",
-              "src/app"
+              "src/ulde/assets"
             ],
             "styles": [
               "src/styles.scss"

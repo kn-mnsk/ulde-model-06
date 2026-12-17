@@ -56,8 +56,8 @@ export class EngineService {
       this.resizeObservable = fromEvent<UIEvent>(window, "resize");
       // this.animateObservable = fromEvent<Event>(document, "DOMContentLoaded");
       this.havokPysicsObserbable = from(HavokPhysics({
-        locateFile: (file) => `assets/havok/esm/${file}`
-        // locateFile: (file) => `../../../node_modules/@babylonjs/havok/lib/esm/${file}`
+        locateFile: (file) => `ulde/assets/havok/esm/${file}`
+        // locateFile: (file) => `../../../node_modules/@babylonjs/havok/lib/esm/${file}`// no work! WHy?
       }));
     }
   }

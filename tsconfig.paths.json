@@ -3,6 +3,12 @@
 {
   "compilerOptions": {
     "paths": {
+      "@ulde/assets": [
+        "./src/ulde/assets/index"
+      ],
+      "@ulde/assets/*": [
+        "./src/ulde/assets/*"
+      ],
       "@ulde/configurator": [
         "./src/ulde/configurator/index"
       ],

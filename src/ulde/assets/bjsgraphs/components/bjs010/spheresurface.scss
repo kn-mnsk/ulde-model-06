@@ -1,0 +1,80 @@
+#startButton {
+  position: absolute;
+  top: 80px;
+  right: 10px;
+  z-index: 10; // insure button appears above canvas
+  padding: 10px 20px;
+  font-size: 16px;
+  background-color: #ff0000;
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+#toggleUpdateButton {
+  position: absolute;
+  top: 140px;
+  right: 10px;
+  z-index: 10; // insure button appears above canvas
+  padding: 10px 20px;
+  font-size: 16px;
+  background-color: #ff0000;
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+#clearButton {
+  position: absolute;
+  top: 200px;
+  right: 10px;
+  z-index: 10; // insure button appears above canvas
+  padding: 10px 20px;
+  font-size: 16px;
+  background-color: #ff0000;
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+
+#togglePhysicsButton {
+  position: absolute;
+  top: 280px;
+  right: 10px;
+  z-index: 10; // insure button appears above canvas
+  padding: 10px 20px;
+  font-size: 16px;
+  background-color: #ff0000;
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+#startButton:hover:hover, #toggleUpdateButton:hover, #clearButton:hover, #togglePhysicsButton:hover {
+  background-color: #b10505;
+}
+
+
+
+#physicsInfo {
+  position: absolute;
+  top: 70px;
+  left: 5px;
+  z-index: 10;
+  background-color: rgba(140, 203, 240, 0.3);
+  color: #f10909;
+  padding: 10px;
+  border-radius: 5px;
+}
+.tabbed-text {
+  padding-left: 0em; /* Adjust the value as needed */
+}

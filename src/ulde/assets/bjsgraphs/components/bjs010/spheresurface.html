@@ -1,0 +1,14 @@
+<!-- <p>spheresurface works!</p> -->
+
+<canvas class="renderCanvas" #rendererCanvas></canvas>
+<div id="physicsInfo">
+  <p class="tabbed-text" #physicsInfoText></p>
+</div>
+
+<button type="button" (click)="clickStartButton()" id="startButton">Start</button>
+
+<button type="button" (click)="clickToggleUpdateButton()" id="toggleUpdateButton">Suspend/Resume Update</button>
+
+<button type="button" (click)="clickClearButton()" id="clearButton">Clear</button>
+
+<button type="button" (click)="clickTogglePhysicsButton()" id="togglePhysicsButton">Suspend/Resume Physics</button>

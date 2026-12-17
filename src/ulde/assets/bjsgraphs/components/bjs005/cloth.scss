@@ -1,0 +1,54 @@
+// .canvasContainer {
+//   position: relative;
+// }
+
+// #rendererCanvas {
+//   width: 100%;
+//   height: 100%;
+// }
+
+#fireBallButton {
+  position: absolute;
+  top: 80px;
+  right: 10px;
+  z-index: 10; // insure button appears above canvas
+  padding: 10px 20px;
+  font-size: 16px;
+  background-color: #ff0000;
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+#clearBallsButton {
+  position: absolute;
+  top: 140px;
+  right: 10px;
+  z-index: 10; // insure button appears above canvas
+  padding: 10px 20px;
+  font-size: 16px;
+  background-color: #ff0000;
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+
+#fireBallButton:hover,  #clearBallsButton:hover  {
+  background-color: #cc0000;
+}
+
+#physicsInfo {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+  background-color: rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+  padding: 10px;
+  border-radius: 5px;
+}

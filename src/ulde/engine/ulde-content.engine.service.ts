@@ -28,8 +28,8 @@ export class ContentEngineService {
 
     if (!isBrowser()) return undefined;
 
-     const url = `assets/${pageId}.md`;
-    // const url = '/assets/does-not-exist.md';
+     const url = `ulde/assets/${pageId}.md`;
+    // const url = 'ulde/assets/does-not-exist.md';
 
     try {
 
