@@ -1,28 +1,27 @@
 import { Component, OnInit, AfterViewInit, Inject, PLATFORM_ID, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { Subscription } from 'rxjs';
 
 import { HavokPhysicsWithBindings } from "@babylonjs/havok";
+import { Subscription } from 'rxjs';
 
 import { ArcRotateCamera, Camera, DirectionalLight, MeshBuilder, Tools, Vector3, Texture, HavokPlugin, PhysicsAggregate, PhysicsShapeType, StandardMaterial, ShadowGenerator, Space, Color3, Material } from '@babylonjs/core';
 
-import { EngineService } from '../engine.service';
-import { BjsService } from '../bjs.service';
+import { EngineService, BjsService } from '../../services';
+
 
 @Component({
-  selector: 'app-multiple-boxes',
+  selector: 'app-simple-box',
   imports: [],
-  templateUrl: './multiple-boxes.html',
-  styleUrl: './multiple-boxes.scss'
+  templateUrl: './simple-box.html',
+  styleUrl: './simple-box.scss'
 })
-export class MultipleBoxes implements OnInit, AfterViewInit, OnDestroy {
+export class SimpleBox implements OnInit, AfterViewInit, OnDestroy {
 
-  exampleId = "eg03"
-  title = `${this.exampleId}: Multiple Boxes`;
+  exampleId = "eg02"
+  title = `${this.exampleId}: Simple Box`;
 
   @ViewChild('rendererCanvas', { static: true })
   public rendererCanvas: ElementRef<HTMLCanvasElement> = {} as ElementRef<HTMLCanvasElement>;
-
   private camera: ArcRotateCamera = {} as ArcRotateCamera;
   private light: DirectionalLight = {} as DirectionalLight;
 
@@ -31,52 +30,41 @@ export class MultipleBoxes implements OnInit, AfterViewInit, OnDestroy {
   constructor(
     private engineService: EngineService,
     private bjs: BjsService,
-    @Inject(PLATFORM_ID) private platformId: Object
+    @Inject(PLATFORM_ID) private platformId: Object,
   ) { }
 
   ngOnInit() { }
 
-  async ngAfterViewInit() {
+  ngAfterViewInit() {
     // Initialize BabylonJS engine only if the platform is the browser
-    if (isPlatformBrowser(this.platformId)) {
+    if (!isPlatformBrowser(this.platformId)) return;
 
-      await this.initializeEngineAndScene();
+    this.initializeEngineAndScene();
 
-    }
   }
 
   private async initializeEngineAndScene(): Promise<void> {
 
     await this.engineService.init(this.rendererCanvas.nativeElement, 1080, 720);
-    await this.subscribeToHavokPhysics();
-
-    // console.log(`[MultipleBoxes] initializeEngineAndScene() ended`);
+    this.subscribeToHavokPhysics();
 
   }
 
-  private async subscribeToHavokPhysics(): Promise<void> {
+  private subscribeToHavokPhysics(): void {
 
     this.havokPhysicsSubscription = this.engineService.getHavokPhysicsObserbable().subscribe({
       next: hk => this.setupPhysics(hk),
-      error: (er) => {
-        console.error(
-          `Error ${this.title} subscribeToHavokPhysics()\n\t`,
-          JSON.stringify(er)
-        );
-      },
+      error: (er) => console.error(`Error ${this.title} subscribeToHavokPhysics()`, JSON.stringify(er)),
       complete: () => this.finalizeSceneSetup()
     });
 
   }
 
   private setupPhysics(hk: HavokPhysicsWithBindings): void {
-
-    // console.log(`[MultipleBoxes] setupPhysics() begin`);
     const havokPlugin = new HavokPlugin(true, hk);
     // Enable physics in the scene with gravity
     this.engineService.getScene()?.enablePhysics(new Vector3(0, -9.8, 0), havokPlugin);
     // console.log('HavokPhysics initialized:', hk);
-    // console.log(`[MultipleBoxes] setupPhysics() end`);
   }
 
   private finalizeSceneSetup(): void {
@@ -84,19 +72,13 @@ export class MultipleBoxes implements OnInit, AfterViewInit, OnDestroy {
     if (!scene) return;
     this.createScene();
     this.engineService.startRenderLoop();
-
-    // console.log(`[MultipleBoxes] finalizeSceneSetup() ended`);
   }
-
 
   ngOnDestroy(): void {
 
     if (this.havokPhysicsSubscription) {
-      this.havokPhysicsSubscription?.unsubscribe();
+      this.havokPhysicsSubscription.unsubscribe();
     }
-
-    // this is specific to this : how to remove onAfterRenderObservable callbacks
-    this.engineService.getScene()?.onAfterRenderObservable.observers.forEach(o => this.engineService.getScene()?.onAfterRenderObservable.remove(o)); // does this work?
 
     this.engineService.dispose();
 
@@ -106,7 +88,7 @@ export class MultipleBoxes implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * https://playground.babylonjs.com/#8P4W9T
+   * https://playground.babylonjs.com/#KPZCU8
    * @param canvasRef
    */
   private createScene() {
@@ -121,68 +103,51 @@ export class MultipleBoxes implements OnInit, AfterViewInit, OnDestroy {
     this.light.autoCalcShadowZBounds = true;
     this.light.autoUpdateExtends = true;
 
-    this.camera = new ArcRotateCamera("ArcRotateCamera", Tools.ToRadians(60), Tools.ToRadians(80), 40, new Vector3(0, 0, 0), scene);
+    this.camera = new ArcRotateCamera("ArcRotateCamera", Tools.ToRadians(60), Tools.ToRadians(80), 30, new Vector3(0, 0, 0), scene);
     this.camera.attachControl(canvas, true);
     this.camera.lowerRadiusLimit = 1.0;
-    this.camera.upperRadiusLimit = 1000;
+    this.camera.upperRadiusLimit = 5000;
     this.camera.pinchDeltaPercentage = 0.01;
     this.camera.wheelDeltaPercentage = 0.01;
     this.camera.fov = Tools.ToRadians(45); // default
     this.camera.fovMode = Camera.FOVMODE_HORIZONTAL_FIXED;
 
-
     // Our built-in 'ground' shape.
-    const size = 15;
-    const ground = MeshBuilder.CreateGround("ground", { width: size, height: size, }, scene);
+    const groundSize = 12;
+    const ground = MeshBuilder.CreateGround("ground", { width: groundSize, height: groundSize, }, scene);
     const groundMat = new StandardMaterial("groundMat", scene);
     groundMat.diffuseColor = new Color3(0, 1, 1);
     groundMat.transparencyMode = Material.MATERIAL_ALPHATESTANDBLEND;
     groundMat.alpha = 0.3;
-    ground.material = groundMat;
+    ground.material = groundMat
     ground.receiveShadows = true;
+
+    //create our crate box
+    const box = MeshBuilder.CreateBox("box");
+    box.position.y = 2;
+
+    //make crate material
+    const boxMaterial = new StandardMaterial("Box Material", scene);
+    boxMaterial.diffuseTexture = new Texture("assets/physics/textures/babylonphysicstutorials/crate.jpg", scene);
+    box.material = boxMaterial;
 
     //make shadow generator
     var shadowGenerator = new ShadowGenerator(1024, this.light);
     shadowGenerator.useBlurExponentialShadowMap = true;
+    shadowGenerator.addShadowCaster(box);
     shadowGenerator.setDarkness(0.5);
 
-    // Create a static box shape from ground mesh
+    // Create a box shape and the associated body. Size will be determined automatically.
+    const boxAggregate = new PhysicsAggregate(box, PhysicsShapeType.BOX, { mass: 1, friction: 0.5, restitution: 0.5 }, scene);
+
+    // Create a static box shape.
     const groundAggregate = new PhysicsAggregate(ground, PhysicsShapeType.BOX, { mass: 0, friction: 0.5, restitution: 0.5 }, scene);
-
-    //create crate material and crate box
-    const boxMaterial = new StandardMaterial("Box Material", scene);
-    boxMaterial.diffuseTexture = new Texture("assets/physics/textures/babylonphysicstutorials/crate.jpg", scene);
-
-    const NUM_BOXES = 8;
-    const b = MeshBuilder.CreateBox("box");
-    b.material = boxMaterial;
-    b.isVisible = false;
-    const boxes: any[] = [];
-
-    for (let i = 0; i < NUM_BOXES; ++i) {
-      const box = b.createInstance("box" + i);
-      shadowGenerator.addShadowCaster(box);
-      boxes.push(box);
-      box.position.y = 10 + 2 * i;
-      //create crate physics object
-      new PhysicsAggregate(box, PhysicsShapeType.BOX, { mass: 1, friction: 0.5, restitution: 0.7 }, scene);
-
-    }
-
-    window.setTimeout(() => {
-      this.engineService.getScene()?.onAfterRenderObservable.add(() => {
-        for (var i = 0; i < NUM_BOXES; ++i) {
-          if (boxes[i].position.y < 0)
-            shadowGenerator.removeShadowCaster(boxes[i]);
-        }
-      }
-      )
-    }, 500);
 
     // World axis
     // this.bjs.worldAxis(this.scene, (size / 2) * 3 / 4, 0.05);
-    const world = this.bjs.Axes((size / 2) * 1.0, "Arial", 36, Space.WORLD, scene);
-
+    const world = this.bjs.Axes((groundSize / 2) * 1.0, "Arial", 36, Space.WORLD, scene);
   }
 
 }
+
+export default SimpleBox;

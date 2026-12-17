@@ -4,6 +4,7 @@ export * from "./ulde-navigation-runtime.service";
 export * from './ulde-overlay.service'
 export * from "./ulde-renderer.service";
 export * from "./ulde-page-restoration.service";
+export * from "./ulde-scene-registry.service";
 export * from "./ulde-scrollspy.service";
 export * from "./ulde-sessionstate-manage.service";
 export * from "./ulde-theme.service";

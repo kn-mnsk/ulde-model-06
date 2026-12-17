@@ -76,7 +76,12 @@ export function unslugify(
 
 }
 
-
+/**
+ *  Not Correct
+ * @param text
+ * @returns
+ * @depricated
+ */
 export function unslugifyB(
   text: string | null
 ): string | null {
