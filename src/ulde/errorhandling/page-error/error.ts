@@ -10,7 +10,9 @@ export class Error {
 
   title = history.state.title ?? `Error`;
 
-  message = history.state.message ?? `Unknown Error`;
+  message = history.state.message ?? `Unknown Message`;
+
+  error = history.state.error ?? `Unknown Error`;
 
   url = history.state.url ?? 'unknown';
 

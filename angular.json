@@ -29,6 +29,11 @@
                 "glob": "**/*",
                 "input": "public"
               },
+              {
+                "glob": "HavokPhysics.wasm",
+                "input": "node_modules/@babylonjs/havok/lib/esm/",
+                "output": "assets/"
+              },
               "src/ulde/assets"
             ],
             "styles": [

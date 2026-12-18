@@ -9,42 +9,35 @@
 [View Babylon - Simple Scene](#graphId:bjsgraphs/components/bjs001/simple-scene) 
 [View Babylon - Simple Box](#graphId:bjsgraphs/components/bjs002/simple-box) 
 [View Babylon - Multiple Boxes](#graphId:bjsgraphs/components/bjs003/multiple-boxes)  
-[View Babylon - Shooting Boxes](#graphId:bjsgraphs/components/bjs004shooting-boxes)   
+[View Babylon - Shooting Boxes](#graphId:bjsgraphs/components/bjs004/shooting-boxes)   
 [View Babylon - Cloth](#graphId:bjsgraphs/components/bjs005/cloth) 
-[View Babylon - Soft Ball](#graphId:bjsgraphs/components/bjs006/soft-ball)  
-[View Babylon - Simple Ball](#graphId:bjsgraphs/components/bjs007/simpe-ball)
+[View Babylon - Soft Ball](#graphId:bjsgraphs/components/bjs006/softball)  
+[View Babylon - Simple Ball](#graphId:bjsgraphs/components/bjs007/simpleball)
 [View Babylon - Centrifugal](#graphId:bjsgraphs/components/bjs008/centrifugal)
-[View Babylon - Rotating Disc](#graphId:bjsgraphs/components/bjs009/rotaing-disc)
-[View Babylon - Sphere Surface Curve](#graphId:bjsgraphs/components/bjs010/sphere-surfacecurve)
+[View Babylon - Rotating Disc](#graphId:bjsgraphs/components/bjs009/rotatingdisc)
+[View Babylon - Sphere Surface Curve](#graphId:bjsgraphs/components/bjs010/spheresurface)
 
-A sphere of radius a can be represented by the vector form: $\mathbf{r(\theta, \phi)} = a\space\sin(\theta)\cos(\phi)\mathbf{l_{1}} + a\space\cos(\theta)\mathbf{l_{2}} + a\space\sin(\theta) \sin(\phi)\mathbf{l_{3}},$ where a is the radius of the sphere and $\mathbf{l_{1}, l_{2}, l_{3}}$ is a triad of orthogonal unit n-tuples.  
+A sphere of radius $\textbf{\large a}$ can be represented by the vector form: $\mathbf{r(\theta, \phi)} = a\space\sin(\theta)\cos(\phi)\mathbf{l_{1}} + a\space\cos(\theta)\mathbf{l_{2}} + a\space\sin(\theta) \sin(\phi)\mathbf{l_{3}}$, where $\textbf{\large a}$ is the radius of the sphere and $\mathbf{l_{1}, l_{2}, l_{3}}$ is a triad of orthogonal unit n-tuples.  
 Then,  
-$\mathbf{t} = \frac{\mathrm{d}\mathbf{r}}{\mathrm{d}s}
-=\frac{\delta \mathbf{r}}{\delta  \theta}\frac{\mathrm{d}\theta}{\mathrm{d}s} + \frac{\delta \mathbf{r}}{\delta  \phi}\frac{\mathrm{d}\phi}{\mathrm{d}s}
-\space = a\left(\cos(\theta)cos(\phi)\frac{\mathrm{d}\theta}{\mathrm{d}s} - \sin(\theta)sin(\phi)\frac{\mathrm{d}\phi}{\mathrm{d}s}\right)\mathbf{l_{1}} -$
-$ a\space\sin(\theta)\frac{\mathrm{d}\theta}{\mathrm{d}s}\mathbf{l_{2}} + a\left(\cos(\theta)sin(\phi)\frac{\mathrm{d}\theta}{\mathrm{d}s} + \sin(\theta)cos(\phi)\frac{\mathrm{d}\phi}{\mathrm{d}s}\right)\mathbf{l_{3}}
-$  
 
-$
-\frac{\mathrm{d}\mathbf{t}}{\mathrm{d}s} = \frac{\mathrm{d^2}\mathbf{r}}{\mathrm{d}s^2}
-= \frac{\delta^{2}\mathbf{r}}{\delta\theta^{2}}\(\frac{\mathrm{d}\theta}{\mathrm{d}s}\)^2 + \frac{\delta \mathbf{r}}{\delta\theta}\frac{\mathrm{d^2}\theta}{\mathrm{d}s^2} + \frac{\delta^{2}\mathbf{r}}{\delta\phi^{2}}\(\frac{\mathrm{d}\phi}{\mathrm{d}s}\)^2 + \frac{\delta \mathbf{r}}{\delta\phi}\frac{\mathrm{d^2}\phi}{\mathrm{d}s^2} =
-$  
-$
-\space a\left[\cos(\theta)\cos(\phi)\frac{\mathrm{d^2}\theta}{\mathrm{d}s^2} - \sin(\theta)\cos(\phi)\left(\left(\frac{\mathrm{d}\theta}{\mathrm{d}s}\right)^2 + \left(\frac{\mathrm{d}\phi}{\mathrm{d}s}\right)^2\right) - \sin(\theta)\sin(\phi)\frac{\mathrm{d^2}\phi}{\mathrm{d}s^2}\right]\mathbf{l_1}+
-$  
-$
-\space a\left[-\sin(\theta)\frac{\mathrm{d^2}\theta}{\mathrm{d}s^2} - \cos(\theta)\left(\left(\frac{\mathrm{d}\theta}{\mathrm{d}s}\right)^2 + \left(\frac{\mathrm{d}\phi}{\mathrm{d}s}\right)^2\right) + \cos(\phi)\frac{\mathrm{d^2}\phi}{\mathrm{d}s^2}\right]\mathbf{l_2} +
-$  
-$
-\space a\left[\cos(\theta)\sin(\phi)\frac{\mathrm{d^2}\theta}{\mathrm{d}s^2} - \sin(\theta)\sin(\phi)\left(\left(\frac{\mathrm{d}\theta}{\mathrm{d}s}\right)^2 + \left(\frac{\mathrm{d}\phi}{\mathrm{d}s}\right)^2\right) + \sin(\theta)\cos(\phi)\frac{\mathrm{d^2}\phi}{\mathrm{d}s^2}\right]\mathbf{l_3}
-$  
-$
-\lbrace
-\space \frac{\mathrm{d^2}\theta}{\mathrm{d}s^2} = \frac{\mathrm{d^2}\phi}{\mathrm{d}s^2} = 0, \space and \space \left(\left(\frac{\mathrm{d}\theta}{\mathrm{d}s}\right)^2 + \left(\frac{\mathrm{d}\phi}{\mathrm{d}s}\right)^2\right) = \frac{1}{a^2}\rbrace
-$  
-$
-=-a\left(\sin(\theta)\cos(\phi)\mathbf{l_{1}} + \cos(\theta)\mathbf{l_{2}} + \sin(\theta)\sin(\phi)\mathbf{l_{3}}\right)
-$  
+$\mathbf{t} = \frac{\mathrm{d}\mathbf{r}}{\mathrm{d}s}$ 
+$\space\space=\frac{\delta\mathbf{r}}{\delta\theta}\frac{\mathrm{d}\theta}{\mathrm{d}s} + \frac{\delta\mathbf{r}}{\delta\phi}\frac{\mathrm{d}\phi}{\mathrm{d}s}$
+$\space\space= a\left(\cos(\theta)cos(\phi)\frac{\mathrm{d}\theta}{\mathrm{d}s} - \sin(\theta)sin(\phi)\frac{\mathrm{d}\phi}{\mathrm{d}s}\right)\mathbf{l_{1}} - a\space\sin(\theta)\frac{\mathrm{d}\theta}{\mathrm{d}s}\mathbf{l_{2}} + a\left(\cos(\theta)sin(\phi)\frac{\mathrm{d}\theta}{\mathrm{d}s} + \sin(\theta)cos(\phi)\frac{\mathrm{d}\phi}{\mathrm{d}s}\right)\mathbf{l_{3}}$
+
+
+$\frac{\mathrm{d}\mathbf{t}}{\mathrm{d}s} = \frac{\mathrm{d^2}\mathbf{r}}{\mathrm{d}s^2}$
+
+$\space\space\space\space= \frac{\delta^{2}\mathbf{r}}{\delta\theta^{2}}\(\frac{\mathrm{d}\theta}{\mathrm{d}s}\)^2 + \frac{\delta \mathbf{r}}{\delta\theta}\frac{\mathrm{d^2}\theta}{\mathrm{d}s^2} + \frac{\delta^{2}\mathbf{r}}{\delta\phi^{2}}\(\frac{\mathrm{d}\phi}{\mathrm{d}s}\)^2 + \frac{\delta \mathbf{r}}{\delta\phi}\frac{\mathrm{d^2}\phi}{\mathrm{d}s^2}$
+
+$\space\space\space\space= a\left[\cos(\theta)\cos(\phi)\frac{\mathrm{d^2}\theta}{\mathrm{d}s^2} - \sin(\theta)\cos(\phi)\left(\left(\frac{\mathrm{d}\theta}{\mathrm{d}s}\right)^2 + \left(\frac{\mathrm{d}\phi}{\mathrm{d}s}\right)^2\right) - \sin(\theta)\sin(\phi)\frac{\mathrm{d^2}\phi}{\mathrm{d}s^2}\right]\mathbf{l_1} +$
+
+$\space\space\space\space\space\space\space\space\space\space a\left[-\sin(\theta)\frac{\mathrm{d^2}\theta}{\mathrm{d}s^2} - \cos(\theta)\left(\left(\frac{\mathrm{d}\theta}{\mathrm{d}s}\right)^2 + \left(\frac{\mathrm{d}\phi}{\mathrm{d}s}\right)^2\right) + \cos(\phi)\frac{\mathrm{d^2}\phi}{\mathrm{d}s^2}\right]\mathbf{l_2} +$  
+
+$\space\space\space\space\space\space\space\space\space\space a\left[\cos(\theta)\sin(\phi)\frac{\mathrm{d^2}\theta}{\mathrm{d}s^2} - \sin(\theta)\sin(\phi)\left(\left(\frac{\mathrm{d}\theta}{\mathrm{d}s}\right)^2 + \left(\frac{\mathrm{d}\phi}{\mathrm{d}s}\right)^2\right) + \sin(\theta)\cos(\phi)\frac{\mathrm{d^2}\phi}{\mathrm{d}s^2}\right]\mathbf{l_3}$  
+
+$\lbrace\space \frac{\mathrm{d^2}\theta}{\mathrm{d}s^2} = \frac{\mathrm{d^2}\phi}{\mathrm{d}s^2} = 0, \space and \space \left(\left(\frac{\mathrm{d}\theta}{\mathrm{d}s}\right)^2 + \left(\frac{\mathrm{d}\phi}{\mathrm{d}s}\right)^2\right) = \frac{1}{a^2}\rbrace$  
+
+$=-a\left(\sin(\theta)\cos(\phi)\mathbf{l_{1}} + \cos(\theta)\mathbf{l_{2}} + \sin(\theta)\sin(\phi)\mathbf{l_{3}}\right)$  
 
 
 Ah yes, the good old Gaussian surface—Gauss’s Law’s best friend. Let’s dive in.
@@ -201,14 +194,14 @@ $ \boxed{K = \frac{1}{r^2}} $
 
 Let me know if you'd like to try a more exotic example next—like a saddle surface or a paraboloid—or we can explore how this ties into intrinsic vs extrinsic geometry.
 
-$$
-\begin{equation}
-\begin{aligned}
-  a&=b+c \cr
-  &=ggg+f
-\end{aligned}
-\end{equation}
-$$
+
+$$a =b+c, \space r =ggg+f$$
+
+$\begin{spacing}{1.5}
+Your text here.
+\end{spacing}
+$
+
 </br>
 </br>
 <!-- 

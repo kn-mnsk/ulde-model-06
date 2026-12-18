@@ -65,7 +65,7 @@ export class SimpleScene implements OnInit, AfterViewInit, OnDestroy {
 
     this.havokPhysicsSubscription = this.engineService.getHavokPhysicsObserbable().subscribe({
       next: hk => this.setupPhysics(hk),
-      error: (er) => console.error(`Error ${this.title} subscribeToHavokPhysics()`, JSON.stringify(er)),
+      error: (er) => console.error(`Error ${this.title} subscribeToHavokPhysics()`, er),
       complete: () => this.finalizeSceneSetup()
     });
 

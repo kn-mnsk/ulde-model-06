@@ -326,26 +326,26 @@ export function escapeHtml(
 
 
 
-import fg from 'fast-glob';
-// import fs from 'fs';
-import path from 'path';
-async function loaderA(graphId: string): Promise<Object> {
+// import fg from 'fast-glob';
+// // import fs from 'fs';
+// import path from 'path';
+// async function loaderA(graphId: string): Promise<Object> {
 
-    const file = fg.sync(`src/assets/${graphId}.ts`, {}).join('');
+//     const file = fg.sync(`src/assets/${graphId}.ts`, {}).join('');
 
-    const baseName = path.basename(path.dirname(file));
+//     const baseName = path.basename(path.dirname(file));
 
-    let componentName: string = "";
-    baseName.split("-").forEach(ele => {
-      componentName += ele.substring(0, 1).toUpperCase() + ele.substring(1);
-    });
-
-
-    const importPath = file.replace('src', '..\\..\\..\\').replace(/\\/g, '/').replace(".ts", "");
+//     let componentName: string = "";
+//     baseName.split("-").forEach(ele => {
+//       componentName += ele.substring(0, 1).toUpperCase() + ele.substring(1);
+//     });
 
 
-    const results = `() => import('${importPath}').then(m => m.${componentName})`;
+//     const importPath = file.replace('src', '..\\..\\..\\').replace(/\\/g, '/').replace(".ts", "");
 
-    return Object(results);
 
-  }
+//     const results = `() => import('${importPath}').then(m => m.${componentName})`;
+
+//     return Object(results);
+
+//   }
