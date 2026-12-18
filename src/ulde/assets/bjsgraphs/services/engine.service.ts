@@ -1,14 +1,16 @@
+// src/ulde/assets/bjsgraphs/services/ulde-scene-registry.service.ts
+
 import {
   Injectable,
-  Inject,
+  // Inject,
   NgZone,
-  PLATFORM_ID,
+  // PLATFORM_ID,
   // Signal
 } from '@angular/core';
 
-import {
-  isPlatformBrowser
-} from '@angular/common';
+// import {
+//   isPlatformBrowser
+// } from '@angular/common';
 
 import {
   Engine,
@@ -29,6 +31,8 @@ import {
   Subscription
 } from 'rxjs';
 
+import { isBrowser } from '@ulde/tools';
+
 
 @Injectable({ providedIn: 'root' })
 export class EngineService {
@@ -38,17 +42,19 @@ export class EngineService {
   private canvas: HTMLCanvasElement | null = null;
 
   private pointerDownObservable!: Observable<PointerEvent>;// = {} as Observable<PointerEvent>;
-  private auxClickObservable: Observable<MouseEvent> = {} as Observable<MouseEvent>;
-  private keyDwonObservable: Observable<KeyboardEvent> = {} as Observable<KeyboardEvent>;
-  private resizeObservable: Observable<UIEvent> = {} as Observable<UIEvent>;
+  private auxClickObservable!: Observable<MouseEvent>;// = {} as Observable<MouseEvent>;
+  private keyDwonObservable!: Observable<KeyboardEvent>;// = {} as Observable<KeyboardEvent>;
+  private resizeObservable!: Observable<UIEvent>;// = {} as Observable<UIEvent>;
   // private animateObservable: Observable<Event> = {} as Observable<Event>;
-  private havokPysicsObserbable: Observable<HavokPhysicsWithBindings> = {} as Observable<HavokPhysicsWithBindings>;
+  private havokPysicsObserbable!: Observable<HavokPhysicsWithBindings>;// = {} as Observable<HavokPhysicsWithBindings>;
 
   constructor(
     private ngZone: NgZone,
-    @Inject(PLATFORM_ID) private platformId: Object,
+    // @Inject(PLATFORM_ID) private platformId: Object,
   ) {
-    if (isPlatformBrowser(this.platformId)) {
+
+    // if (isPlatformBrowser(this.platformId)) {
+    if (isBrowser()) {
       // Initialize Observable
       this.pointerDownObservable = fromEvent<PointerEvent>(window, "ponterdown");
       this.auxClickObservable = fromEvent<MouseEvent>(window, "auxclick");
@@ -56,8 +62,10 @@ export class EngineService {
       this.resizeObservable = fromEvent<UIEvent>(window, "resize");
       // this.animateObservable = fromEvent<Event>(document, "DOMContentLoaded");
       this.havokPysicsObserbable = from(HavokPhysics({
-        locateFile: (file) => `ulde/assets/havok/esm/${file}`
-        // locateFile: (file) => `../../../node_modules/@babylonjs/havok/lib/esm/${file}`// no work! WHy?
+        locateFile: (file) => {
+          // console.log(`file=`, `"assets/${file}"`);
+          return `assets/${file}`;
+        }
       }));
     }
   }
@@ -215,19 +223,20 @@ export class EngineService {
     });
   }
 
-  startRenderLoopOld(): void {
-    const engine = this.getEngine();
-    const scene = this.getScene();
-    if (engine === null || scene === null) return;
+  // startRenderLoopOld(): void {
+  //   const engine = this.getEngine();
+  //   const scene = this.getScene();
+  //   if (engine === null || scene === null) return;
 
-    // console.log('Starting render loop scene ready=', scene.isReady());
+  //   // console.log('Starting render loop scene ready=', scene.isReady());
 
-    engine.runRenderLoop(() => {
-      //  console.log('Rendering frame...'); // debug
-      scene.render()
-    });
+  //   engine.runRenderLoop(() => {
+  //     //  console.log('Rendering frame...'); // debug
+  //     scene.render()
+  //   });
 
-  }
+  // }
+
   private toggleInspector(event: KeyboardEvent): void {
 
     const scene = this.scene;

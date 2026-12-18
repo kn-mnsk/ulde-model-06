@@ -7,16 +7,18 @@ import {
   Type,
   ViewContainerRef
 } from '@angular/core';
-// import { Routes } from '@angular/router';
+import { Router } from '@angular/router';
 
-import { ULDE_BJSGRAPH_REGISTRY } from '@ulde/assets/registries';
-
-
+import { ULDE_BJSGRAPH_REGISTRY } from '@ulde/assets';
 
 @Injectable({
   providedIn: 'root',
 })
 export class UldeSceneRegistryService {
+
+  constructor(
+    private router: Router,
+  ){}
 
 
   private injectedRef: ComponentRef<any> | null = null;
@@ -34,21 +36,54 @@ export class UldeSceneRegistryService {
 
     if (!graphId) return null;
 
-    this.injectedRef?.destroy();
-    vcr.clear();
+    try {
 
-    const componentType = await this.loader(graphId);
+      this.injectedRef?.destroy();
+      vcr.clear();
 
-    this.injectedRef = vcr.createComponent(componentType);
+      const componentType = await this.loader(graphId);
 
-    return this.injectedRef;
+      this.injectedRef = vcr.createComponent(componentType);
+
+      return this.injectedRef;
+
+    } catch (err) {
+
+        const ok = await this.router.navigate(
+          ['/PageError'],
+          {
+            state: {
+              title: `[ULdeSceneRegistryService] inject() error`,
+              message: `Failed to load babylonjs component: ${graphId}`,
+              error: `${err}`,
+              url: ``
+            }
+          }
+        );
+
+
+        console.log(
+          'Navigation result',
+          ok
+        );
+
+      return null;  // throw new Error(`${err}`);
+
+    }
+
   }
 
 
-  private async loader(graphId: string): Promise<Type<any>> {
+  private async loader(
+    graphId: string
+  ): Promise<Type<any>> {
 
-    
+    // console.log(
+    //   `[]UldeScneRegistryService loader()`,
+    //   `\n\tULDE_BJSGRAPH_REGISTRY`, ULDE_BJSGRAPH_REGISTRY
+    // );
     return ULDE_BJSGRAPH_REGISTRY[graphId].loader();
+    // return import('../../assets/bjsgraphs/components/bjs001/simple-scene').then(m => m.SimpleScene);
   }
 
 }

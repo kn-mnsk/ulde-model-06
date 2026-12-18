@@ -1,12 +1,20 @@
 // src/ulde/viewer/ulde-popup-graph.directives.ts
 
-import { Directive, input, ComponentRef, ViewContainerRef, effect } from '@angular/core';
-import { UldeSceneRegistryService } from '@ulde/viewer/services/ulde-scene-registry.service';
+import {
+  Directive,
+  input,
+  ComponentRef,
+  ViewContainerRef,
+  effect
+} from '@angular/core';
+
+import { UldeSceneRegistryService } from '@ulde/viewer/services';
 
 @Directive({
   selector: '[UldePopupGraphDirective]',
 })
 export class UldePopupGraphDirective {
+
   $graphId = input<string | null>(null);
   $isVisible = input<boolean>(false);
   private componentRef: ComponentRef<any> | null = null;
@@ -17,6 +25,7 @@ export class UldePopupGraphDirective {
   ) {
 
     effect(() => {
+
       // console.log(`Effect: Directive for ID=${this.$graphId()}`);
 
       const id = this.$graphId();
