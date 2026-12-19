@@ -1,17 +1,60 @@
-import { Component, OnInit, AfterViewInit, Inject, PLATFORM_ID, ViewChild, ElementRef, OnDestroy, NgZone } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+// src/ulde/assets/bjsgraps/components/bjs006/softball.ts
 
+import {
+  Component,
+  OnInit,
+  AfterViewInit,
+  ViewChild,
+  ElementRef,
+  OnDestroy,
+} from '@angular/core';
 
+import {
+  Mesh,
+  Camera,
+  ArcRotateCamera,
+  DirectionalLight,
+  Tools,
+  MeshBuilder,
+  Scene,
+  Vector3,
+  Texture,
+  HavokPlugin,
+  PhysicsAggregate,
+  PhysicsShapeType,
+  StandardMaterial,
+  ShadowGenerator,
+  Color3,
+  DistanceConstraint,
+  VertexBuffer,
+  VertexData,
+  TransformNode,
+  Nullable,
+  FloatArray,
+  IndicesArray,
+  LinesMesh,
+  PhysicsEventType,
+  PhysicsAggregateParameters,
+  Space
+} from '@babylonjs/core';
 import { HavokPhysicsWithBindings } from "@babylonjs/havok";
-import { Mesh, Camera, ArcRotateCamera, DirectionalLight, Tools, MeshBuilder, Scene, Vector3, Texture, HavokPlugin, PhysicsAggregate, PhysicsShapeType, StandardMaterial, ShadowGenerator, Color3, DistanceConstraint, VertexBuffer, VertexData, TransformNode, Nullable, FloatArray, IndicesArray, LinesMesh, PhysicsEventType, PhysicsAggregateParameters, Space } from '@babylonjs/core';
 
 import { Subscription } from 'rxjs';
 
-import { EngineService, BjsService } from '../../services';
+import {
+  EngineService,
+  BjsService
+} from '@ulde/assets';
+import { isBrowser } from '@ulde/tools';
 
 interface MeshMetadata {
   lesserCircleId: number | null, // lesser circle where the sphere blongs to
-  linked: { index: number, distance: number, constaint: DistanceConstraint }[], // indices of clothSpheres elements, which are linked by havokPhysics constraint, and distances between itself and its linked ones for later use
+  linked:
+  {
+    index: number,
+    distance: number,
+    constaint: DistanceConstraint
+  }[], // indices of clothSpheres elements, which are linked by havokPhysics constraint, and distances between itself and its linked ones for later use
   initialPosition: Vector3,
   aggregate: PhysicsAggregate // for PhysicsAggreagte of s
 };
@@ -22,20 +65,19 @@ interface MeshMetadata {
   templateUrl: './softball.html',
   styleUrl: './softball.scss'
 })
-export class Softball implements OnInit, AfterViewInit, OnDestroy {
+export class Softball
+  implements OnInit, AfterViewInit, OnDestroy {
 
-  exampleId = "eg06";
-  title = `${this.exampleId}: Soft Ball`;
-
-  protected isBrowser: boolean = false as boolean;
+  static readonly graphId: string = 'bjs001';
+  static readonly title = `${Softball.graphId}: Soft Ball`;
 
   @ViewChild('rendererCanvas', { static: true })
-  public rendererCanvas: ElementRef<HTMLCanvasElement> = {} as ElementRef<HTMLCanvasElement>;
+  public rendererCanvas!: ElementRef<HTMLCanvasElement>;
 
-  private havokPlugin: HavokPlugin = {} as HavokPlugin;
-
-  private camera: ArcRotateCamera = {} as ArcRotateCamera;
-  private light: DirectionalLight = {} as DirectionalLight;
+  private camera!: ArcRotateCamera;
+  private light!: DirectionalLight;
+  private havokPhysicsSubscription!: Subscription;
+  private havokPlugin!: HavokPlugin;
 
   private ground: Nullable<Mesh> = null;
   private groundAggregate: Nullable<PhysicsAggregate> = null;
@@ -48,9 +90,9 @@ export class Softball implements OnInit, AfterViewInit, OnDestroy {
   private softballIndices: Nullable<IndicesArray> = [];
   private softballSpheresContainer: Mesh[] = [];
 
-  private shadowGenerator: ShadowGenerator = {} as ShadowGenerator;
+  private shadowGenerator!: ShadowGenerator;
 
-  private CoT: TransformNode = {} as TransformNode;
+  private CoT!: TransformNode;
 
   private softballs: Mesh[] = []; // Array to track fire balls
   private facetBarypoints: Mesh[] = [];
@@ -64,22 +106,21 @@ export class Softball implements OnInit, AfterViewInit, OnDestroy {
 
   private softballSphereMass: number = 0.001;
 
-  private havokPhysicsSubscription: Subscription | null = null;
-  private auxClickSubscription: Subscription | null = null;
+  private auxClickSubscription!: Subscription;
 
   constructor(
     private engineService: EngineService,
-    private bjs: BjsService,
-    @Inject(PLATFORM_ID) private platformId: Object,
-    private ngZone: NgZone) {
-    this.isBrowser = isPlatformBrowser(this.platformId);
+    private bjsService: BjsService,
+    // private ngZone: NgZone
+  ) {
+
   }
 
   ngOnInit() { }
 
   async ngAfterViewInit() {
     // Initialize BabylonJS engine only if the platform is the browser
-    if (this.isBrowser) {
+    if (isBrowser()) {
 
       this.initializeEngineAndScene();
 
@@ -89,7 +130,11 @@ export class Softball implements OnInit, AfterViewInit, OnDestroy {
   private async initializeEngineAndScene(): Promise<void> {
 
     // await this.engineService.init(this.rendererCanvas.nativeElement, 1080, 720, WebGPUEngine);
-    await this.engineService.init(this.rendererCanvas.nativeElement, 1080, 720);
+    await this.engineService.init(
+      this.rendererCanvas.nativeElement,
+      1080,
+      720
+    );
     this.subscribeToHavokPhysics();
 
   }
@@ -98,19 +143,27 @@ export class Softball implements OnInit, AfterViewInit, OnDestroy {
 
     this.havokPhysicsSubscription = this.engineService.getHavokPhysicsObserbable().subscribe({
       next: hk => this.setupPhysics(hk),
-      error: (er) => console.error(`Error ${this.title} subscribeToHavokPhysics()`, JSON.stringify(er)),
+      error: (er) => console.error(
+        `Error ${Softball.title} subscribeToHavokPhysics()`,
+        er
+      ),
       complete: () => this.finalizeSceneSetup()
     });
 
   }
 
-  private setupPhysics(hk: HavokPhysicsWithBindings): void {
+  private setupPhysics(
+    hk: HavokPhysicsWithBindings
+  ): void {
     this.havokPlugin = new HavokPlugin(true, hk);
     // Enable physics in the scene with gravity
     const assumedFramesPerSecond = 1; // normal = 1, slower > 1
     const identityGravity = new Vector3(1, 1, 1);
     this.gravity = identityGravity.multiplyByFloats(0.0 / assumedFramesPerSecond, -9.8 / assumedFramesPerSecond, 0.0 / assumedFramesPerSecond);
-    this.engineService.getScene()?.enablePhysics(this.gravity, this.havokPlugin);
+    this.engineService.getScene()?.enablePhysics(
+      this.gravity,
+      this.havokPlugin
+    );
     // this.scene.enablePhysics(this.gravity, this.havokPlugin);
   }
 
@@ -157,10 +210,22 @@ export class Softball implements OnInit, AfterViewInit, OnDestroy {
         // );
 
         // update softball vertice data with collected position data
-        this.softball.setVerticesData(VertexBuffer.PositionKind, positions, true);
+        this.softball.setVerticesData(
+          VertexBuffer.PositionKind,
+          positions,
+          true
+        );
         const normals: number[] = [];
-        VertexData.ComputeNormals(positions, this.softball.getIndices(), normals);
-        this.softball.setVerticesData(VertexBuffer.NormalKind, normals, true);
+        VertexData.ComputeNormals(
+          positions,
+          this.softball.getIndices(),
+          normals
+        );
+        this.softball.setVerticesData(
+          VertexBuffer.NormalKind,
+          normals,
+          true
+        );
         this.softball.refreshBoundingInfo();
 
         // update world matrix
@@ -209,7 +274,9 @@ export class Softball implements OnInit, AfterViewInit, OnDestroy {
             if (bounce) {
               try {
                 this.softballSpheresContainer.forEach(s => {
-                  s.metadata.aggregate.body.setLinearVelocity(new Vector3(0, 2.0, 0));
+                  s.metadata.aggregate.body.setLinearVelocity(
+                    new Vector3(0, 2.0, 0)
+                  );
                   // s.metadata.aggregate.body.applyImpulse(new Vector3(0, 0.0001, 0), new Vector3(0, 6, 0));
                 });
               }
@@ -277,7 +344,7 @@ export class Softball implements OnInit, AfterViewInit, OnDestroy {
     // engine, scene, canvas etc.
     this.engineService.dispose();
 
-    console.log(`Debug ${this.title} ngOnDestroy Completed`);
+    console.log(`Debug ${Softball.title} ngOnDestroy Completed`);
   }
 
 
@@ -285,25 +352,43 @@ export class Softball implements OnInit, AfterViewInit, OnDestroy {
 
     const scene = this.engineService.getScene();
     const canvas = this.engineService.getCanvas();
-    if (scene === null || canvas === null) return;
+    if (
+      scene === null ||
+      canvas === null
+    ) return;
 
     // Light seeting: This creates a light, aiming 0,1,0 - to the sky (non-mesh)
     const lightDirection = new Vector3(0, -1, 0)
-    this.light = new DirectionalLight("sun", lightDirection, scene);
+    this.light = new DirectionalLight(
+      "sun",
+      lightDirection,
+      scene
+    );
     // this.light = new HemisphericLight("sun", new Vector3(-1, -1, -1), this.scene);
     this.light.position = new Vector3(0, 0, 0);
     this.light.autoCalcShadowZBounds = true;
     this.light.autoUpdateExtends = true;
 
     const light2Direction = new Vector3(0, 1, 0)
-    const light2 = new DirectionalLight("sun", light2Direction, scene);
+    const light2 = new DirectionalLight(
+      "sun",
+      light2Direction,
+      scene
+    );
     // this.light = new HemisphericLight("sun", new Vector3(-1, -1, -1), this.scene);
     light2.position = new Vector3(0, 0, 0);
     light2.autoCalcShadowZBounds = true;
     light2.autoUpdateExtends = true;
 
     // camera setting
-    this.camera = new ArcRotateCamera("ArcRotateCamera", Tools.ToRadians(60), Tools.ToRadians(80), 30, new Vector3(0, 3, 0), scene);
+    this.camera = new ArcRotateCamera(
+      "ArcRotateCamera",
+      Tools.ToRadians(60),
+      Tools.ToRadians(80),
+      30,
+      new Vector3(0, 3, 0),
+      scene
+    );
     this.camera.attachControl(canvas, true);
     this.camera.lowerRadiusLimit = 1.0;
     this.camera.upperRadiusLimit = 1000;
@@ -314,30 +399,63 @@ export class Softball implements OnInit, AfterViewInit, OnDestroy {
 
     // Ground setting
     const groundSize = 10;
-    this.ground = MeshBuilder.CreateGround("ground", { width: groundSize, height: groundSize, subdivisions: 1, updatable: true }, scene);
+    this.ground = MeshBuilder.CreateGround(
+      "ground",
+      {
+        width: groundSize,
+        height: groundSize,
+        subdivisions: 1,
+        updatable: true
+      },
+      scene
+    );
     this.ground.position = new Vector3(0, 0, 0);
-    const groundMat = new StandardMaterial("groundMat", scene);
+    const groundMat = new StandardMaterial(
+      "groundMat",
+      scene
+    );
     groundMat.diffuseColor = new Color3(0.5, 0.3, 0.2);
     groundMat.backFaceCulling = false;
     this.ground.material = groundMat;
     this.ground.receiveShadows = true;
     this.ground.isVisible = true; // debug
 
-    this.groundAggregate = new PhysicsAggregate(this.ground, PhysicsShapeType.BOX, { mass: 0.0, friction: 0.5, restitution: 1.0 }, scene);
+    this.groundAggregate = new PhysicsAggregate(
+      this.ground,
+      PhysicsShapeType.BOX,
+      {
+        mass: 0.0,
+        friction: 0.5,
+        restitution: 1.0
+      },
+      scene
+    );
     this.groundAggregate.body.setCollisionCallbackEnabled(true);
 
 
 
     // Shodow
-    this.shadowGenerator = new ShadowGenerator(1024, this.light);
+    this.shadowGenerator = new ShadowGenerator(
+      1024,
+      this.light
+    );
     this.shadowGenerator.setDarkness(0.6);
 
     // Center of transfoem node
-    this.CoT = new TransformNode("root", scene);
+    this.CoT = new TransformNode(
+      "root",
+      scene
+    );
 
     // Axes
 
-    const world = this.bjs.Axes((groundSize / 2) * 1.0, "Arial", 36, Space.WORLD, scene);
+    const world = this.bjsService.Axes(
+      (groundSize / 2) * 1.0,
+      "Arial",
+      36,
+      Space.WORLD,
+      scene
+    );
 
   }
 
@@ -408,12 +526,21 @@ export class Softball implements OnInit, AfterViewInit, OnDestroy {
     }
 
     this.softball = MeshBuilder.CreateSphere("softball", optionsSoftballMesh, scene);
-    const material = new StandardMaterial("softballMat", scene);
-    const base = new Texture("assets/textures/Oblong_Printed_Fabric_2k_16b_6lRSF1V/textures/Oblong_Printed_Fabric_baseColor.png");
+    const material = new StandardMaterial(
+      "softballMat",
+      scene
+    );
+    const base = new Texture(
+      "ulde/assets/textures/Oblong_Printed_Fabric_2k_16b_6lRSF1V/textures/Oblong_Printed_Fabric_baseColor.png"
+    );
     material.diffuseTexture = base;
-    const mask = new Texture("assets/textures/Oblong_Printed_Fabric_2k_16b_6lRSF1V/textures/Oblong_Printed_Fabric_Mask.png");
+    const mask = new Texture(
+      "ulde/assets/textures/Oblong_Printed_Fabric_2k_16b_6lRSF1V/textures/Oblong_Printed_Fabric_Mask.png"
+    );
     material.opacityTexture = mask;
-    const normal = new Texture("assets/textures/Oblong_Printed_Fabric_2k_16b_6lRSF1V/textures/Oblong_Printed_Fabric_Normal.png");
+    const normal = new Texture(
+      "ulde/assets/textures/Oblong_Printed_Fabric_2k_16b_6lRSF1V/textures/Oblong_Printed_Fabric_Normal.png"
+    );
     material.bumpTexture = normal;
 
     // material.diffuseColor = new Color3(0.7, 0.7, 0.7);
@@ -433,8 +560,17 @@ export class Softball implements OnInit, AfterViewInit, OnDestroy {
     // softball aggregate
     const debugCreateAggregate = false;
     if (debugCreateAggregate) {
-      const optionsSoftballAggregate: PhysicsAggregateParameters = { mass: 0.1, restitution: 0.5, friction: 0.5, };
-      this.softballAggregate = new PhysicsAggregate(this.softball, PhysicsShapeType.SPHERE, optionsSoftballAggregate, scene);;
+      const optionsSoftballAggregate: PhysicsAggregateParameters = {
+        mass: 0.1,
+        restitution: 0.5,
+        friction: 0.5,
+      };
+      this.softballAggregate = new PhysicsAggregate(
+        this.softball,
+        PhysicsShapeType.SPHERE,
+        optionsSoftballAggregate,
+        scene
+      );
       this.softballAggregate.body.setCollisionCallbackEnabled(true);
 
       // this.softballAggregate.transformNode = this.softball;
@@ -505,7 +641,13 @@ export class Softball implements OnInit, AfterViewInit, OnDestroy {
 
       });
 
-      this.lineSystem = MeshBuilder.CreateLineSystem("ls", { lines: this.facetNormalLines }, scene);
+      this.lineSystem = MeshBuilder.CreateLineSystem(
+        "ls",
+        {
+          lines: this.facetNormalLines
+        },
+        scene
+      );
       this.lineSystem.color = Color3.Red();
 
     }
@@ -518,9 +660,21 @@ export class Softball implements OnInit, AfterViewInit, OnDestroy {
     this.softballSpheresContainer.length = 0;
 
     // original sphere for later cloning
-    const originalSphere = MeshBuilder.CreateSphere(`s`, { diameter: 0.01 }, scene);
+    const originalSphere = MeshBuilder.CreateSphere(
+      `s`,
+      {
+        diameter: 0.01
+      },
+      scene
+    );
 
-    const poleSphere = MeshBuilder.CreateSphere(`s`, { diameter: 0.01 }, scene);
+    const poleSphere = MeshBuilder.CreateSphere(
+      `s`,
+      {
+        diameter: 0.01
+      },
+      scene
+    );
     originalSphere.parent = this.CoT;
     poleSphere.parent = this.CoT;
 
@@ -547,7 +701,16 @@ export class Softball implements OnInit, AfterViewInit, OnDestroy {
 
       s.material = sphereMat;
 
-      const aggregate = new PhysicsAggregate(s, PhysicsShapeType.SPHERE, { mass: 0.01, restitution: 0.2, friction: 0.1 }, scene);
+      const aggregate = new PhysicsAggregate(
+        s,
+        PhysicsShapeType.SPHERE,
+        {
+          mass: 0.01,
+          restitution: 0.2,
+          friction: 0.1
+        },
+        scene
+      );
       // aggregate.body.setLinearDamping(1.0);
 
 
@@ -583,13 +746,22 @@ export class Softball implements OnInit, AfterViewInit, OnDestroy {
         const fixedDistance = Math.PI * diameter / (2 * (segments + 2)) * 0.9;
         if (lesserCircleId == 0) {
           const distance = 0;
-          const constraint = new DistanceConstraint(distance, this.engineService.getScene() ?? {} as Scene);
+          const constraint = new DistanceConstraint(
+            distance,
+            this.engineService.getScene() ?? {} as Scene
+          );
           this.havokPlugin.initConstraint(
             constraint,
             this.softballSpheresContainer[lesserCircleId].metadata.aggregate.body,
             this.softballSpheresContainer[idx1].metadata.aggregate.body);
 
-          this.softballSpheresContainer[lesserCircleId].metadata.linked.push({ lesserCircleId: lesserCircleId, index: idx1, distance: distance, constraint: constraint });
+          this.softballSpheresContainer[lesserCircleId].metadata.linked.push({
+            lesserCircleId: lesserCircleId,
+            index: idx1,
+            distance: distance,
+            constraint: constraint
+          });
+
         }
         // keep bottom spheres together
         if (lesserCircleId == (numOfLesserCircles - 1)) {
@@ -598,35 +770,59 @@ export class Softball implements OnInit, AfterViewInit, OnDestroy {
           this.havokPlugin.initConstraint(
             constraint,
             this.softballSpheresContainer[lesserCircleId * interval + 1].metadata.aggregate.body,
-            this.softballSpheresContainer[idx1].metadata.aggregate.body);
+            this.softballSpheresContainer[idx1].metadata.aggregate.body
+          );
 
-          this.softballSpheresContainer[lesserCircleId * interval + 1].metadata.linked.push({ lesserCircleId: lesserCircleId, index: idx1, distance: distance, constraint: constraint });
+          this.softballSpheresContainer[lesserCircleId * interval + 1].metadata.linked.push({
+            lesserCircleId: lesserCircleId,
+            index: idx1,
+            distance: distance,
+            constraint: constraint
+          });
+
         }
 
 
         // implement horizontal constraints
         const distanceH = Vector3.Distance(
           this.softballSpheresContainer[idx0].position,
-          this.softballSpheresContainer[idx1].position);
-        const constraintH = new DistanceConstraint(distanceH, this.engineService.getScene() ?? {} as Scene);
+          this.softballSpheresContainer[idx1].position
+        );
+        const constraintH = new DistanceConstraint(
+          distanceH, this.engineService.getScene() ?? {} as Scene
+        );
         this.havokPlugin.initConstraint(
           constraintH,
           this.softballSpheresContainer[idx0].metadata.aggregate.body,
-          this.softballSpheresContainer[idx1].metadata.aggregate.body);
+          this.softballSpheresContainer[idx1].metadata.aggregate.body
+        );
 
-        this.softballSpheresContainer[idx0].metadata.linked.push({ index: idx1, distance: distanceH, constraint: constraintH });
+        this.softballSpheresContainer[idx0].metadata.linked.push({
+          index: idx1,
+          distance: distanceH,
+          constraint: constraintH
+        });
 
         // implement vertical constraints
         const distanceV = Vector3.Distance(
           this.softballSpheresContainer[idx0].position,
-          this.softballSpheresContainer[idx2].position);
-        const constraintV = new DistanceConstraint(distanceV, this.engineService.getScene() ?? {} as Scene);
+          this.softballSpheresContainer[idx2].position
+        );
+        const constraintV = new DistanceConstraint(
+          distanceV,
+          this.engineService.getScene() ?? {} as Scene
+        );
         this.havokPlugin.initConstraint(
           constraintV,
           this.softballSpheresContainer[idx0].metadata.aggregate.body,
-          this.softballSpheresContainer[idx2].metadata.aggregate.body);
+          this.softballSpheresContainer[idx2].metadata.aggregate.body
+        );
 
-        this.softballSpheresContainer[idx0].metadata.linked.push({ index: idx2, distance: distanceV, constraint: constraintV });
+        this.softballSpheresContainer[idx0].metadata.linked.push({
+          index: idx2,
+          distance: distanceV,
+          constraint: constraintV
+        });
       }
     }
   };
@@ -659,9 +855,16 @@ export class Softball implements OnInit, AfterViewInit, OnDestroy {
           this.havokPlugin.disposeConstraint(ele.constraint);
           ele.constraint.dispose();
 
-          ele.constraint = new DistanceConstraint(ele.distance, scene);
+          ele.constraint = new DistanceConstraint(
+            ele.distance,
+            scene
+          );
           // this.havokPlugin.addConstraint(s.metadata.aggregate.body, this.softballSpheresContainer[ele.index].metadata.aggregate.body, ele.constraint);
-          this.havokPlugin.initConstraint(ele.constraint, s.metadata.aggregate.body, this.softballSpheresContainer[ele.index].metadata.aggregate.body);
+          this.havokPlugin.initConstraint(
+            ele.constraint,
+            s.metadata.aggregate.body,
+            this.softballSpheresContainer[ele.index].metadata.aggregate.body
+          );
 
         });
 

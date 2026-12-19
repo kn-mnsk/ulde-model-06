@@ -1,8 +1,14 @@
 
 // src/ulde/assets/registries/docs/docs.registry.ts
 
+/*
+* The rgistry was programatically generated
+* Date generated: 2026/12/19 15:49:04 JST
+*/
+
 export interface ULDEDocResource {
   pageId: string;
+  fileName: string;
   filePath: string;
 };
 
@@ -11,393 +17,458 @@ export interface ULDEDocResource {
  */
 export const DOC_REGISTRY: Record<string, ULDEDocResource> = {
 
-    'docs/angular-readme':
+    'angular-readme':
       {
-        pageId: 'docs/angular-readme',
+        pageId: 'angular-readme',
+        fileName: 'angular-readme',
         filePath: 'ulde/assets/docs/angular-readme.md'
       },
 
-    'docs/application-readme':
+    'application-readme':
       {
-        pageId: 'docs/application-readme',
+        pageId: 'application-readme',
+        fileName: 'application-readme',
         filePath: 'ulde/assets/docs/application-readme.md'
       },
 
-    'docs/github-readme':
+    'github-readme':
       {
-        pageId: 'docs/github-readme',
+        pageId: 'github-readme',
+        fileName: 'github-readme',
         filePath: 'ulde/assets/docs/github-readme.md'
       },
 
-    'docs/index':
+    'index':
       {
-        pageId: 'docs/index',
+        pageId: 'index',
+        fileName: 'index',
         filePath: 'ulde/assets/docs/index.md'
       },
 
-    'docs/ulde-document-system-spec':
+    'ulde-document-system-spec':
       {
-        pageId: 'docs/ulde-document-system-spec',
+        pageId: 'ulde-document-system-spec',
+        fileName: 'ulde-document-system-spec',
         filePath: 'ulde/assets/docs/ulde-document-system-spec.md'
       },
 
-    'docs/ULDE-DocumentSystem':
+    'ulde-documentsystem':
       {
-        pageId: 'docs/ULDE-DocumentSystem',
+        pageId: 'ulde-documentsystem',
+        fileName: 'ULDE-DocumentSystem',
         filePath: 'ulde/assets/docs/ULDE-DocumentSystem.md'
       },
 
-    'docs/ulde-implementation-part-6-plan':
+    'ulde-implementation-part-6-plan':
       {
-        pageId: 'docs/ulde-implementation-part-6-plan',
+        pageId: 'ulde-implementation-part-6-plan',
+        fileName: 'ulde-implementation-part-6-plan',
         filePath: 'ulde/assets/docs/ulde-implementation-part-6-plan.md'
       },
 
-    'docs/ULDE-Implementation':
+    'ulde-implementation':
       {
-        pageId: 'docs/ULDE-Implementation',
+        pageId: 'ulde-implementation',
+        fileName: 'ULDE-Implementation',
         filePath: 'ulde/assets/docs/ULDE-Implementation.md'
       },
 
-    'docs/ULDE-Overlay-Spec':
+    'ulde-overlay-spec':
       {
-        pageId: 'docs/ULDE-Overlay-Spec',
+        pageId: 'ulde-overlay-spec',
+        fileName: 'ULDE-Overlay-Spec',
         filePath: 'ulde/assets/docs/ULDE-Overlay-Spec.md'
       },
 
-    'docs/ULDE-README':
+    'ulde-readme':
       {
-        pageId: 'docs/ULDE-README',
+        pageId: 'ulde-readme',
+        fileName: 'ULDE-README',
         filePath: 'ulde/assets/docs/ULDE-README.md'
       },
 
-    'docs/supplements/doc-angular-0100':
+    'doc-angular-0100':
       {
-        pageId: 'docs/supplements/doc-angular-0100',
+        pageId: 'doc-angular-0100',
+        fileName: 'doc-angular-0100',
         filePath: 'ulde/assets/docs/supplements/doc-angular-0100.md'
       },
 
-    'docs/supplements/doc-app-0200':
+    'doc-app-0200':
       {
-        pageId: 'docs/supplements/doc-app-0200',
+        pageId: 'doc-app-0200',
+        fileName: 'doc-app-0200',
         filePath: 'ulde/assets/docs/supplements/doc-app-0200.md'
       },
 
-    'docs/supplements/doc-github-0100':
+    'doc-github-0100':
       {
-        pageId: 'docs/supplements/doc-github-0100',
+        pageId: 'doc-github-0100',
+        fileName: 'doc-github-0100',
         filePath: 'ulde/assets/docs/supplements/doc-github-0100.md'
       },
 
-    'docs/supplements/doc-marked-0100':
+    'doc-marked-0100':
       {
-        pageId: 'docs/supplements/doc-marked-0100',
+        pageId: 'doc-marked-0100',
+        fileName: 'doc-marked-0100',
         filePath: 'ulde/assets/docs/supplements/doc-marked-0100.md'
       },
 
-    'docs/supplements/doc-marked-0200':
+    'doc-marked-0200':
       {
-        pageId: 'docs/supplements/doc-marked-0200',
+        pageId: 'doc-marked-0200',
+        fileName: 'doc-marked-0200',
         filePath: 'ulde/assets/docs/supplements/doc-marked-0200.md'
       },
 
-    'docs/supplements/doc-stackingorder-0100':
+    'doc-stackingorder-0100':
       {
-        pageId: 'docs/supplements/doc-stackingorder-0100',
+        pageId: 'doc-stackingorder-0100',
+        fileName: 'doc-stackingorder-0100',
         filePath: 'ulde/assets/docs/supplements/doc-stackingorder-0100.md'
       },
 
-    'docs/supplements/doc-ulde-0100':
+    'doc-ulde-0100':
       {
-        pageId: 'docs/supplements/doc-ulde-0100',
+        pageId: 'doc-ulde-0100',
+        fileName: 'doc-ulde-0100',
         filePath: 'ulde/assets/docs/supplements/doc-ulde-0100.md'
       },
 
-    'docs/supplements/doc-ulde-0110':
+    'doc-ulde-0110':
       {
-        pageId: 'docs/supplements/doc-ulde-0110',
+        pageId: 'doc-ulde-0110',
+        fileName: 'doc-ulde-0110',
         filePath: 'ulde/assets/docs/supplements/doc-ulde-0110.md'
       },
 
-    'docs/supplements/doc-ulde-0120':
+    'doc-ulde-0120':
       {
-        pageId: 'docs/supplements/doc-ulde-0120',
+        pageId: 'doc-ulde-0120',
+        fileName: 'doc-ulde-0120',
         filePath: 'ulde/assets/docs/supplements/doc-ulde-0120.md'
       },
 
-    'docs/supplements/doc-ulde-0130':
+    'doc-ulde-0130':
       {
-        pageId: 'docs/supplements/doc-ulde-0130',
+        pageId: 'doc-ulde-0130',
+        fileName: 'doc-ulde-0130',
         filePath: 'ulde/assets/docs/supplements/doc-ulde-0130.md'
       },
 
-    'docs/supplements/doc-ulde-0140':
+    'doc-ulde-0140':
       {
-        pageId: 'docs/supplements/doc-ulde-0140',
+        pageId: 'doc-ulde-0140',
+        fileName: 'doc-ulde-0140',
         filePath: 'ulde/assets/docs/supplements/doc-ulde-0140.md'
       },
 
-    'docs/supplements/doc-ulde-0150':
+    'doc-ulde-0150':
       {
-        pageId: 'docs/supplements/doc-ulde-0150',
+        pageId: 'doc-ulde-0150',
+        fileName: 'doc-ulde-0150',
         filePath: 'ulde/assets/docs/supplements/doc-ulde-0150.md'
       },
 
-    'docs/supplements/doc-ulde-0160':
+    'doc-ulde-0160':
       {
-        pageId: 'docs/supplements/doc-ulde-0160',
+        pageId: 'doc-ulde-0160',
+        fileName: 'doc-ulde-0160',
         filePath: 'ulde/assets/docs/supplements/doc-ulde-0160.md'
       },
 
-    'docs/supplements/doc-ulde-0170':
+    'doc-ulde-0170':
       {
-        pageId: 'docs/supplements/doc-ulde-0170',
+        pageId: 'doc-ulde-0170',
+        fileName: 'doc-ulde-0170',
         filePath: 'ulde/assets/docs/supplements/doc-ulde-0170.md'
       },
 
-    'docs/supplements/doc-ulde-0180':
+    'doc-ulde-0180':
       {
-        pageId: 'docs/supplements/doc-ulde-0180',
+        pageId: 'doc-ulde-0180',
+        fileName: 'doc-ulde-0180',
         filePath: 'ulde/assets/docs/supplements/doc-ulde-0180.md'
       },
 
-    'docs/supplements/doc-ulde-0182':
+    'doc-ulde-0182':
       {
-        pageId: 'docs/supplements/doc-ulde-0182',
+        pageId: 'doc-ulde-0182',
+        fileName: 'doc-ulde-0182',
         filePath: 'ulde/assets/docs/supplements/doc-ulde-0182.md'
       },
 
-    'docs/supplements/doc-ulde-artifacts-0010':
+    'doc-ulde-artifacts-0010':
       {
-        pageId: 'docs/supplements/doc-ulde-artifacts-0010',
+        pageId: 'doc-ulde-artifacts-0010',
+        fileName: 'doc-ulde-artifacts-0010',
         filePath: 'ulde/assets/docs/supplements/doc-ulde-artifacts-0010.md'
       },
 
-    'docs/supplements/doc-ulde-ownership-0100':
+    'doc-ulde-ownership-0100':
       {
-        pageId: 'docs/supplements/doc-ulde-ownership-0100',
+        pageId: 'doc-ulde-ownership-0100',
+        fileName: 'doc-ulde-ownership-0100',
         filePath: 'ulde/assets/docs/supplements/doc-ulde-ownership-0100.md'
       },
 
-    'docs/supplements/doc-ulde-ownership-0110':
+    'doc-ulde-ownership-0110':
       {
-        pageId: 'docs/supplements/doc-ulde-ownership-0110',
+        pageId: 'doc-ulde-ownership-0110',
+        fileName: 'doc-ulde-ownership-0110',
         filePath: 'ulde/assets/docs/supplements/doc-ulde-ownership-0110.md'
       },
 
-    'docs/supplements/doc-ulde-ownership-0120':
+    'doc-ulde-ownership-0120':
       {
-        pageId: 'docs/supplements/doc-ulde-ownership-0120',
+        pageId: 'doc-ulde-ownership-0120',
+        fileName: 'doc-ulde-ownership-0120',
         filePath: 'ulde/assets/docs/supplements/doc-ulde-ownership-0120.md'
       },
 
-    'docs/supplements/doc-ulde-ownership-0130':
+    'doc-ulde-ownership-0130':
       {
-        pageId: 'docs/supplements/doc-ulde-ownership-0130',
+        pageId: 'doc-ulde-ownership-0130',
+        fileName: 'doc-ulde-ownership-0130',
         filePath: 'ulde/assets/docs/supplements/doc-ulde-ownership-0130.md'
       },
 
-    'docs/supplements/doc-ulde-ownership-0200':
+    'doc-ulde-ownership-0200':
       {
-        pageId: 'docs/supplements/doc-ulde-ownership-0200',
+        pageId: 'doc-ulde-ownership-0200',
+        fileName: 'doc-ulde-ownership-0200',
         filePath: 'ulde/assets/docs/supplements/doc-ulde-ownership-0200.md'
       },
 
-    'docs/supplements/doc-ulde-ownership-0300':
+    'doc-ulde-ownership-0300':
       {
-        pageId: 'docs/supplements/doc-ulde-ownership-0300',
+        pageId: 'doc-ulde-ownership-0300',
+        fileName: 'doc-ulde-ownership-0300',
         filePath: 'ulde/assets/docs/supplements/doc-ulde-ownership-0300.md'
       },
 
-    'docs/supplements/doc-ulde-ownership-0400':
+    'doc-ulde-ownership-0400':
       {
-        pageId: 'docs/supplements/doc-ulde-ownership-0400',
+        pageId: 'doc-ulde-ownership-0400',
+        fileName: 'doc-ulde-ownership-0400',
         filePath: 'ulde/assets/docs/supplements/doc-ulde-ownership-0400.md'
       },
 
-    'docs/supplements/doc-ulde-ownership-0500':
+    'doc-ulde-ownership-0500':
       {
-        pageId: 'docs/supplements/doc-ulde-ownership-0500',
+        pageId: 'doc-ulde-ownership-0500',
+        fileName: 'doc-ulde-ownership-0500',
         filePath: 'ulde/assets/docs/supplements/doc-ulde-ownership-0500.md'
       },
 
-    'docs/supplements/doc-ulde-ownership-0510-diagram':
+    'doc-ulde-ownership-0510-diagram':
       {
-        pageId: 'docs/supplements/doc-ulde-ownership-0510-diagram',
+        pageId: 'doc-ulde-ownership-0510-diagram',
+        fileName: 'doc-ulde-ownership-0510-diagram',
         filePath: 'ulde/assets/docs/supplements/doc-ulde-ownership-0510-diagram.md'
       },
 
-    'docs/supplements/doc-ulde2-0200':
+    'doc-ulde2-0200':
       {
-        pageId: 'docs/supplements/doc-ulde2-0200',
+        pageId: 'doc-ulde2-0200',
+        fileName: 'doc-ulde2-0200',
         filePath: 'ulde/assets/docs/supplements/doc-ulde2-0200.md'
       },
 
-    'docs/supplements/doc-ulde2-0210':
+    'doc-ulde2-0210':
       {
-        pageId: 'docs/supplements/doc-ulde2-0210',
+        pageId: 'doc-ulde2-0210',
+        fileName: 'doc-ulde2-0210',
         filePath: 'ulde/assets/docs/supplements/doc-ulde2-0210.md'
       },
 
-    'docs/supplements/doc-ulde2-0220':
+    'doc-ulde2-0220':
       {
-        pageId: 'docs/supplements/doc-ulde2-0220',
+        pageId: 'doc-ulde2-0220',
+        fileName: 'doc-ulde2-0220',
         filePath: 'ulde/assets/docs/supplements/doc-ulde2-0220.md'
       },
 
-    'docs/supplements/doc-ulde2-0222':
+    'doc-ulde2-0222':
       {
-        pageId: 'docs/supplements/doc-ulde2-0222',
+        pageId: 'doc-ulde2-0222',
+        fileName: 'doc-ulde2-0222',
         filePath: 'ulde/assets/docs/supplements/doc-ulde2-0222.md'
       },
 
-    'docs/supplements/doc-ulde2-0230':
+    'doc-ulde2-0230':
       {
-        pageId: 'docs/supplements/doc-ulde2-0230',
+        pageId: 'doc-ulde2-0230',
+        fileName: 'doc-ulde2-0230',
         filePath: 'ulde/assets/docs/supplements/doc-ulde2-0230.md'
       },
 
-    'docs/supplements/doc-ulde2-0240':
+    'doc-ulde2-0240':
       {
-        pageId: 'docs/supplements/doc-ulde2-0240',
+        pageId: 'doc-ulde2-0240',
+        fileName: 'doc-ulde2-0240',
         filePath: 'ulde/assets/docs/supplements/doc-ulde2-0240.md'
       },
 
-    'docs/supplements/doc-webapi-0100':
+    'doc-webapi-0100':
       {
-        pageId: 'docs/supplements/doc-webapi-0100',
+        pageId: 'doc-webapi-0100',
+        fileName: 'doc-webapi-0100',
         filePath: 'ulde/assets/docs/supplements/doc-webapi-0100.md'
       },
 
-    'docs/supplements/doc-webapi-0120':
+    'doc-webapi-0120':
       {
-        pageId: 'docs/supplements/doc-webapi-0120',
+        pageId: 'doc-webapi-0120',
+        fileName: 'doc-webapi-0120',
         filePath: 'ulde/assets/docs/supplements/doc-webapi-0120.md'
       },
 
-    'docs/supplements/doc-webapi-0130-queueMicrotask':
+    'doc-webapi-0130-queuemicrotask':
       {
-        pageId: 'docs/supplements/doc-webapi-0130-queueMicrotask',
+        pageId: 'doc-webapi-0130-queuemicrotask',
+        fileName: 'doc-webapi-0130-queueMicrotask',
         filePath: 'ulde/assets/docs/supplements/doc-webapi-0130-queueMicrotask.md'
       },
 
-    'docs/supplements/doc10-app-0110':
+    'doc10-app-0110':
       {
-        pageId: 'docs/supplements/doc10-app-0110',
+        pageId: 'doc10-app-0110',
+        fileName: 'doc10-app-0110',
         filePath: 'ulde/assets/docs/supplements/doc10-app-0110.md'
       },
 
-    'docs/supplements/doc10-app-0140':
+    'doc10-app-0140':
       {
-        pageId: 'docs/supplements/doc10-app-0140',
+        pageId: 'doc10-app-0140',
+        fileName: 'doc10-app-0140',
         filePath: 'ulde/assets/docs/supplements/doc10-app-0140.md'
       },
 
-    'docs/supplements/doc10-app-0150':
+    'doc10-app-0150':
       {
-        pageId: 'docs/supplements/doc10-app-0150',
+        pageId: 'doc10-app-0150',
+        fileName: 'doc10-app-0150',
         filePath: 'ulde/assets/docs/supplements/doc10-app-0150.md'
       },
 
-    'docs/supplements/doc10-app-0151':
+    'doc10-app-0151':
       {
-        pageId: 'docs/supplements/doc10-app-0151',
+        pageId: 'doc10-app-0151',
+        fileName: 'doc10-app-0151',
         filePath: 'ulde/assets/docs/supplements/doc10-app-0151.md'
       },
 
-    'docs/test/test.ANGULARREADME':
+    'test.angularreadme':
       {
-        pageId: 'docs/test/test.ANGULARREADME',
+        pageId: 'test.angularreadme',
+        fileName: 'test.ANGULARREADME',
         filePath: 'ulde/assets/docs/test/test.ANGULARREADME.md'
       },
 
-    'docs/test/test.APPREADME':
+    'test.appreadme':
       {
-        pageId: 'docs/test/test.APPREADME',
+        pageId: 'test.appreadme',
+        fileName: 'test.APPREADME',
         filePath: 'ulde/assets/docs/test/test.APPREADME.md'
       },
 
-    'docs/test/test.doc-angular-0100':
+    'test.doc-angular-0100':
       {
-        pageId: 'docs/test/test.doc-angular-0100',
+        pageId: 'test.doc-angular-0100',
+        fileName: 'test.doc-angular-0100',
         filePath: 'ulde/assets/docs/test/test.doc-angular-0100.md'
       },
 
-    'docs/test/test.doc-app-0200':
+    'test.doc-app-0200':
       {
-        pageId: 'docs/test/test.doc-app-0200',
+        pageId: 'test.doc-app-0200',
+        fileName: 'test.doc-app-0200',
         filePath: 'ulde/assets/docs/test/test.doc-app-0200.md'
       },
 
-    'docs/test/test.getting-started':
+    'test.getting-started':
       {
-        pageId: 'docs/test/test.getting-started',
+        pageId: 'test.getting-started',
+        fileName: 'test.getting-started',
         filePath: 'ulde/assets/docs/test/test.getting-started.md'
       },
 
-    'docs/test/test.index':
+    'test.index':
       {
-        pageId: 'docs/test/test.index',
+        pageId: 'test.index',
+        fileName: 'test.index',
         filePath: 'ulde/assets/docs/test/test.index.md'
       },
 
-    'docs/test/test.katex':
+    'test.katex':
       {
-        pageId: 'docs/test/test.katex',
+        pageId: 'test.katex',
+        fileName: 'test.katex',
         filePath: 'ulde/assets/docs/test/test.katex.md'
       },
 
-    'docs/test/test.mermaid':
+    'test.mermaid':
       {
-        pageId: 'docs/test/test.mermaid',
+        pageId: 'test.mermaid',
+        fileName: 'test.mermaid',
         filePath: 'ulde/assets/docs/test/test.mermaid.md'
       },
 
-    'docs/VectorTensorAnalysis/index':
+    'vector-tensor-analysis.index':
       {
-        pageId: 'docs/VectorTensorAnalysis/index',
-        filePath: 'ulde/assets/docs/VectorTensorAnalysis/index.md'
+        pageId: 'vector-tensor-analysis.index',
+        fileName: 'vector-tensor-analysis.index',
+        filePath: 'ulde/assets/docs/VectorTensorAnalysis/vector-tensor-analysis.index.md'
       },
 
-    'docs/VectorTensorAnalysis/chap02/chap02-readme':
+    'chap02-readme':
       {
-        pageId: 'docs/VectorTensorAnalysis/chap02/chap02-readme',
+        pageId: 'chap02-readme',
+        fileName: 'chap02-readme',
         filePath: 'ulde/assets/docs/VectorTensorAnalysis/chap02/chap02-readme.md'
       },
 
-    'docs/VectorTensorAnalysis/chap02/chap02-sec01':
+    'chap02-sec01':
       {
-        pageId: 'docs/VectorTensorAnalysis/chap02/chap02-sec01',
+        pageId: 'chap02-sec01',
+        fileName: 'chap02-sec01',
         filePath: 'ulde/assets/docs/VectorTensorAnalysis/chap02/chap02-sec01.md'
       },
 
-    'docs/VectorTensorAnalysis/chap02/chap02-sec02':
+    'chap02-sec02':
       {
-        pageId: 'docs/VectorTensorAnalysis/chap02/chap02-sec02',
+        pageId: 'chap02-sec02',
+        fileName: 'chap02-sec02',
         filePath: 'ulde/assets/docs/VectorTensorAnalysis/chap02/chap02-sec02.md'
       },
 
-    'docs/VectorTensorAnalysis/chap02/chap02-sec03':
+    'chap02-sec03':
       {
-        pageId: 'docs/VectorTensorAnalysis/chap02/chap02-sec03',
+        pageId: 'chap02-sec03',
+        fileName: 'chap02-sec03',
         filePath: 'ulde/assets/docs/VectorTensorAnalysis/chap02/chap02-sec03.md'
       },
 
-    'docs/VectorTensorAnalysis/chap03/chap03-readme':
+    'chap03-readme':
       {
-        pageId: 'docs/VectorTensorAnalysis/chap03/chap03-readme',
+        pageId: 'chap03-readme',
+        fileName: 'chap03-readme',
         filePath: 'ulde/assets/docs/VectorTensorAnalysis/chap03/chap03-readme.md'
       },
 
-    'docs/VectorTensorAnalysis/chap03/chap03-sec01':
+    'chap03-sec01':
       {
-        pageId: 'docs/VectorTensorAnalysis/chap03/chap03-sec01',
+        pageId: 'chap03-sec01',
+        fileName: 'chap03-sec01',
         filePath: 'ulde/assets/docs/VectorTensorAnalysis/chap03/chap03-sec01.md'
       },
 
-    'docs/VectorTensorAnalysis/home/home-readme':
+    'home-readme':
       {
-        pageId: 'docs/VectorTensorAnalysis/home/home-readme',
+        pageId: 'home-readme',
+        fileName: 'home-readme',
         filePath: 'ulde/assets/docs/VectorTensorAnalysis/home/home-readme.md'
       },
 };

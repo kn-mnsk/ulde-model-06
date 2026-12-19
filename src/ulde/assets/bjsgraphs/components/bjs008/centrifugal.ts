@@ -1,14 +1,41 @@
-import { Component, OnInit, AfterViewInit, Inject, PLATFORM_ID, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+// src/ulde/assets/bjsgraps/components/bjs008/centrifugal.ts
+
+import {
+  Component,
+  OnInit,
+  AfterViewInit,
+  ViewChild,
+  ElementRef,
+  OnDestroy
+} from '@angular/core';
 
 import { Subscription } from 'rxjs';
 
-import {HavokPhysicsWithBindings } from "@babylonjs/havok";
+import {
+  Color4,
+  ArcRotateCamera,
+  Camera,
+  HemisphericLight,
+  MeshBuilder,
+  Tools,
+  Vector3,
+  HavokPlugin,
+  PhysicsAggregate,
+  PhysicsShapeType,
+  Mesh,
+  Nullable,
+  LinesMesh,
+  Color3,
+  StandardMaterial,
+  Space
+} from '@babylonjs/core';
+import { HavokPhysicsWithBindings } from "@babylonjs/havok";
 
-import { Color4, ArcRotateCamera, Camera, HemisphericLight, MeshBuilder, Tools, Vector3, HavokPlugin, PhysicsAggregate, PhysicsShapeType, Mesh, Nullable, LinesMesh, Color3, StandardMaterial, Space } from '@babylonjs/core';
-
-import { EngineService, BjsService } from '../../services';
-
+import {
+  EngineService,
+  BjsService
+} from '@ulde/assets';
+import { isBrowser } from '@ulde/tools';
 
 interface SphereMetadata {
   mass: number, // lesser circle where the sphere blongs to
@@ -41,27 +68,26 @@ interface DisplayInfo {
   templateUrl: './centrifugal.html',
   styleUrl: './centrifugal.scss'
 })
-export class Centrifugal implements OnInit, AfterViewInit, OnDestroy {
+export class Centrifugal
+  implements OnInit, AfterViewInit, OnDestroy {
 
-  exampleId = "eg08";
-  title = `${this.exampleId}: CentriFugal`;
+  static readonly graphId: string = 'bjs008';
+  static readonly title = `${Centrifugal.graphId}: Centrifugal`;
 
   @ViewChild('rendererCanvas', { static: true })
-  public rendererCanvas: ElementRef<HTMLCanvasElement> = {} as ElementRef<HTMLCanvasElement>;
+  rendererCanvas!: ElementRef<HTMLCanvasElement>;
 
-  @ViewChild('physicsInfoText', { static: true }) public physicsInfoText: ElementRef<HTMLElement> = {} as ElementRef<HTMLElement>;
+  @ViewChild('physicsInfoText', { static: true })
+  physicsInfoText!: ElementRef<HTMLElement>;
 
-  // private canvas: HTMLCanvasElement = {} as HTMLCanvasElement;
-  // private engine: Engine = {} as Engine;
-  // private scene: Scene = {} as Scene;
-  private camera: ArcRotateCamera = {} as ArcRotateCamera;
-  private light: HemisphericLight = {} as HemisphericLight;
+  private havokPlugin!: HavokPlugin;
+  private camera!: ArcRotateCamera;
+  private light!: HemisphericLight;
 
-  private havokPlugin: HavokPlugin = {} as HavokPlugin;
+  private havokPhysicsSubscription!: Subscription;
+  private auxClickSubscription!: Subscription;
+
   private sceneGravity: Vector3 = new Vector3(0, 0, 0);
-
-  private havokPhysicsSubscription: Subscription | null = null;
-  private auxClickSubscription: Subscription | null = null;
 
   private coreMass: number = 0;
   private centerOfCoremass: Vector3 = Vector3.Zero();
@@ -98,15 +124,14 @@ export class Centrifugal implements OnInit, AfterViewInit, OnDestroy {
 
   constructor(
     private engineService: EngineService,
-    private bjs: BjsService,
-    @Inject(PLATFORM_ID) private platformId: Object
+    private bjsService: BjsService
   ) { }
 
   ngOnInit() { }
 
   ngAfterViewInit() {
     // Initialize BabylonJS engine only if the platform is the browser
-    if (isPlatformBrowser(this.platformId)) {
+    if (isBrowser()) {
 
       this.initializeEngineAndScene();
 
@@ -116,7 +141,11 @@ export class Centrifugal implements OnInit, AfterViewInit, OnDestroy {
 
   private async initializeEngineAndScene(): Promise<void> {
 
-    await this.engineService.init(this.rendererCanvas.nativeElement, 1080, 720);
+    await this.engineService.init(
+      this.rendererCanvas.nativeElement,
+      1080,
+      720
+    );
     this.subscribeToHavokPhysics();
 
   }
@@ -126,16 +155,23 @@ export class Centrifugal implements OnInit, AfterViewInit, OnDestroy {
 
     this.havokPhysicsSubscription = this.engineService.getHavokPhysicsObserbable().subscribe({
       next: hk => this.setupPhysics(hk),
-      error: (er) => console.error(`Error ${this.title} subscribeToHavokPhysics()`, JSON.stringify(er)),
+      error: (er) => console.error(
+        `Error ${Centrifugal.title} subscribeToHavokPhysics()`,
+        er),
       complete: () => this.finalizeSceneSetup()
     });
 
   }
 
-  private setupPhysics(hk: HavokPhysicsWithBindings): void {
+  private setupPhysics(
+    hk: HavokPhysicsWithBindings
+  ): void {
     this.havokPlugin = new HavokPlugin(true, hk);// Enable physics in the scene with gravity
     // this.scene.enablePhysics(new Vector3(0, -9.8, 0), havokPlugin);
-    this.engineService.getScene()?.enablePhysics(this.sceneGravity, this.havokPlugin); // gravity-free space
+    this.engineService.getScene()?.enablePhysics(
+      this.sceneGravity,
+      this.havokPlugin
+    ); // gravity-free space
     // console.log('HavokPhysics initialized:', hk);
   }
 
@@ -186,7 +222,7 @@ export class Centrifugal implements OnInit, AfterViewInit, OnDestroy {
     // engine, scene, canvas etc.
     this.engineService.dispose();
 
-    console.log(`Debug ${this.title} ngOnDestroy Completed`);
+    console.log(`Debug ${Centrifugal.title} ngOnDestroy Completed`);
   }
 
 
@@ -199,14 +235,28 @@ export class Centrifugal implements OnInit, AfterViewInit, OnDestroy {
 
     const scene = this.engineService.getScene();
     const canvas = this.engineService.getCanvas();
-    if (scene === null || canvas === null) return;
+    if (
+      scene === null ||
+      canvas === null
+    ) return;
 
     // This creates a light, aiming 0,1,0 - to the sky (non-mesh)
-    var light = new HemisphericLight("light", new Vector3(0, 1, 0), scene);
+    var light = new HemisphericLight(
+      "light",
+      new Vector3(0, 1, 0),
+      scene
+    );
     // Default intensity is 1. Let's dim the light a small amount
     light.intensity = 0.7;
 
-    this.camera = new ArcRotateCamera("ArcRotateCamera", Tools.ToRadians(60), Tools.ToRadians(85), 100, new Vector3(0, 0, 0), scene);
+    this.camera = new ArcRotateCamera(
+      "ArcRotateCamera",
+      Tools.ToRadians(60),
+      Tools.ToRadians(85),
+      100,
+      new Vector3(0, 0, 0),
+      scene
+    );
     this.camera.attachControl(canvas, true);
     this.camera.lowerRadiusLimit = 1.0;
     this.camera.upperRadiusLimit = 5000;
@@ -235,7 +285,13 @@ export class Centrifugal implements OnInit, AfterViewInit, OnDestroy {
 
     // World axis
     // this.bjs.worldAxis(this.scene, (size / 2) * 3 / 4, 0.05);
-    const world = this.bjs.Axes((size / 2) * 3 / 4, "Arial", 36, Space.WORLD, scene);
+    const world = this.bjsService.Axes(
+      (size / 2) * 3 / 4,
+      "Arial",
+      36,
+      Space.WORLD,
+      scene
+    );
 
   }
 
@@ -407,7 +463,10 @@ export class Centrifugal implements OnInit, AfterViewInit, OnDestroy {
     const force = gravity.add(centriFugal)
     // const force = gravity;
 
-    this.sphereAggregate.body.applyForce(force, this.centerOfCoremass);
+    this.sphereAggregate.body.applyForce(
+      force,
+      this.centerOfCoremass
+    );
 
     // orbit
 
@@ -421,7 +480,11 @@ export class Centrifugal implements OnInit, AfterViewInit, OnDestroy {
       updatable: true
     }
 
-    this.orbit = MeshBuilder.CreateLines("ls", this.orbitOptions, scene);
+    this.orbit = MeshBuilder.CreateLines(
+      "ls",
+      this.orbitOptions,
+      scene
+    );
     this.orbitPointIndex++;
 
     this.displayInfo = {
@@ -455,7 +518,12 @@ export class Centrifugal implements OnInit, AfterViewInit, OnDestroy {
 
   private updatePhysicsData() {
 
-    if (this.sphere == null || this.sphereAggregate == null) { return; }
+    if (
+      this.sphere == null ||
+      this.sphereAggregate == null
+    ) {
+      return;
+    }
 
     // current metadata of the sphere
     const sphereMetadata = this.sphere.metadata as SphereMetadata;
@@ -532,7 +600,8 @@ export class Centrifugal implements OnInit, AfterViewInit, OnDestroy {
   private displayPhysicsInfo(displayinfo: DisplayInfo): void {
 
     // Update number of masspoints, exluding ones which absorbed into core mass
-    this.physicsInfoText.nativeElement.innerText = `Core Mass: ${displayinfo.coreMass.toFixed(5)}
+    this.physicsInfoText.nativeElement.innerText = `
+    Core Mass: ${displayinfo.coreMass.toFixed(5)}
     Sphere Mass: ${displayinfo.sphereMass?.toFixed(5)}
     Orbit Points Number: ${displayinfo.numOrbitPoints.toFixed(0)}
     Sphere Iitial Position: (${displayinfo.initialPosition.x.toFixed(5)}, ${displayinfo.initialPosition.y.toFixed(5)}, ${displayinfo.initialPosition.z.toFixed(5)})
@@ -548,7 +617,12 @@ export class Centrifugal implements OnInit, AfterViewInit, OnDestroy {
 
   private clearPhysicsData() {
 
-    if (this.sphere == null || this.sphereAggregate == null) { return; }
+    if (
+      this.sphere == null ||
+      this.sphereAggregate == null
+    ) {
+      return;
+    }
     const scene = this.engineService.getScene();
     if (!scene) return;
 

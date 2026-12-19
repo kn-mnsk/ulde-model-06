@@ -1,18 +1,64 @@
-import { Component, OnInit, AfterViewInit, Inject, PLATFORM_ID, ViewChild, ElementRef, OnDestroy, NgZone } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+// src/ulde/assets/bjsgraps/components/bjs005/cloth.ts
 
+import {
+  Component,
+  OnInit,
+  AfterViewInit,
+  ViewChild,
+  ElementRef,
+  OnDestroy,
+  // NgZone
+} from '@angular/core';
 
+import {
+  WebGPUEngine,
+  Mesh,
+  Camera,
+  ArcRotateCamera,
+  DirectionalLight,
+  Tools,
+  MeshBuilder,
+  Scene,
+  Vector3,
+  Texture,
+  HavokPlugin,
+  PhysicsAggregate,
+  PhysicsShapeType,
+  StandardMaterial,
+  ShadowGenerator,
+  Color3,
+  PhysicsBody,
+  DistanceConstraint,
+  VertexBuffer,
+  VertexData,
+  TransformNode,
+  Nullable,
+  FloatArray,
+  Observer,
+  IndicesArray,
+  IBasePhysicsCollisionEvent,
+  Space,
+  EventState,
+  Material
+} from '@babylonjs/core';
 import { HavokPhysicsWithBindings } from "@babylonjs/havok";
-import { WebGPUEngine, Mesh, Camera, ArcRotateCamera, DirectionalLight, Tools, MeshBuilder, Scene, Vector3, Texture, HavokPlugin, PhysicsAggregate, PhysicsShapeType, StandardMaterial, ShadowGenerator, Color3, PhysicsBody, DistanceConstraint, VertexBuffer, VertexData, TransformNode, Nullable, FloatArray, Observer, IndicesArray, IBasePhysicsCollisionEvent, Space, EventState, Material } from '@babylonjs/core';
 
 import { Observable, Subscription } from 'rxjs';
 
-import { EngineService, BjsService } from '../../services';
+import {
+  EngineService,
+  BjsService
+} from '@ulde/assets';
+import { isBrowser } from '@ulde/tools';
 
 
 interface MeshMetadata {
   isRigged: boolean,
-  linked: { index: number, distance: number, constaint: DistanceConstraint }[], // indices of clothSpheres elements, which are linked by havokPhysics constraint, and distances between itself and its linked ones for later use
+  linked: {
+    index: number,
+    distance: number,
+    constaint: DistanceConstraint
+  }[], // indices of clothSpheres elements, which are linked by havokPhysics constraint, and distances between itself and its linked ones for later use
   initialPosition: Vector3,
   aggregate: PhysicsAggregate // for PhysicsAggreagte of s
 };
@@ -23,26 +69,25 @@ interface MeshMetadata {
   templateUrl: './cloth.html',
   styleUrl: './cloth.scss'
 })
-export class Cloth implements OnInit, AfterViewInit, OnDestroy {
+export class Cloth
+  implements OnInit, AfterViewInit, OnDestroy {
 
   exampleId = "eg05";
   title = `${this.exampleId}: Cloth`;
 
-  protected isBrowser: boolean = false as boolean;
-
   @ViewChild('rendererCanvas', { static: true })
-  public rendererCanvas: ElementRef<HTMLCanvasElement> = {} as ElementRef<HTMLCanvasElement>;
+  public rendererCanvas!: ElementRef<HTMLCanvasElement>;
 
-  private havokPlugin: HavokPlugin = {} as HavokPlugin;
-
-  private camera: ArcRotateCamera = {} as ArcRotateCamera;
-  private light: DirectionalLight = {} as DirectionalLight;
+  private camera!: ArcRotateCamera;
+  private light!: DirectionalLight;
+  private havokPhysicsSubscription!: Subscription;
+  private havokPlugin!: HavokPlugin;
 
   public ballPosition = new Vector3(0, 8, 0); // default
 
-  private ball: Mesh = {} as Mesh; // fire ball
-  private ballBody: PhysicsBody = {} as PhysicsBody; // fireball aggregate
-  private ballAggregate: PhysicsAggregate = {} as PhysicsAggregate; // Array to track physics aggregates
+  private ball!: Mesh; // fire ball
+  // private ballBody!: PhysicsBody;// fireball aggregate
+  // private ballAggregate!: PhysicsAggregate; // Array to track physics aggregates
   private balls: Mesh[] = []; // Array to track fire balls
   private totalNumUnriggedVertices: number = 0;
   private numRiggedVertices: number = 0;
@@ -50,33 +95,38 @@ export class Cloth implements OnInit, AfterViewInit, OnDestroy {
   private clothSphereMass: number = 0.3;
   private fireBallMass: number = 2;
 
-  private CoT: TransformNode = {} as TransformNode;
+  private CoT!: TransformNode;;
   private cloth: Mesh = {} as Mesh;
-  private clothAggregate: PhysicsAggregate = {} as PhysicsAggregate;
+  // private clothAggregate!: PhysicsAggregate;
   private clothPositionKind: Nullable<FloatArray> = [];
   private clothIndices: Nullable<IndicesArray> = [];
   private clothSpheresContainer: Mesh[] = [];
   public clothPosition: Vector3 = new Vector3(0, 5, 0);
   public clothLowestPosition: Vector3 = this.clothPosition.clone();
-  private clothCollideObserver: Observer<Mesh> = {} as Observer<Mesh>;
+  // private clothCollideObserver!: Observer<Mesh>;
 
-  private initDistanceConstraint(bodyA: PhysicsBody, bodyB: PhysicsBody, constraint: DistanceConstraint): void {
-    this.havokPlugin.initConstraint(constraint, bodyA, bodyB,)
+  private initDistanceConstraint(
+    bodyA: PhysicsBody,
+    bodyB: PhysicsBody,
+    constraint: DistanceConstraint
+  ): void {
+    this.havokPlugin.initConstraint(
+      constraint,
+      bodyA,
+      bodyB,
+    )
   }
 
   public numFiredBalls: number | undefined = 0;
   public gravity: Vector3 | undefined = new Vector3(0, -9.8, 0); // default
 
-  private havokPhysicsSubscription: Subscription | null = null;
   private auxClickSubscription: Subscription | null = null;
 
   constructor(
     private engineService: EngineService,
-    private bjs: BjsService,
-    @Inject(PLATFORM_ID) private platformId: Object,
-    private ngZone: NgZone) {
-    this.isBrowser = isPlatformBrowser(this.platformId);
-  }
+    private bjsService: BjsService,
+    // private ngZone: NgZone,
+  ) { }
 
   ngOnInit() { }
 
@@ -86,7 +136,7 @@ export class Cloth implements OnInit, AfterViewInit, OnDestroy {
    */
   async ngAfterViewInit() {
     // Initialize BabylonJS engine only if the platform is the browser
-    if (this.isBrowser) {
+    if (isBrowser()) {
 
       this.initializeEngineAndScene();
 
@@ -95,7 +145,12 @@ export class Cloth implements OnInit, AfterViewInit, OnDestroy {
 
   private async initializeEngineAndScene(): Promise<void> {
 
-    await this.engineService.init(this.rendererCanvas.nativeElement, 1080, 720, WebGPUEngine);
+    await this.engineService.init(
+      this.rendererCanvas.nativeElement,
+      1080,
+      720,
+      WebGPUEngine
+    );
     this.subscribeToHavokPhysics();
   }
 
@@ -109,8 +164,14 @@ export class Cloth implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private setupPhysics(hk: HavokPhysicsWithBindings): void {
-    this.havokPlugin = new HavokPlugin(true, hk);
-    this.engineService.getScene()?.enablePhysics(this.gravity, this.havokPlugin);
+    this.havokPlugin = new HavokPlugin(
+      true,
+      hk
+    );
+    this.engineService.getScene()?.enablePhysics(
+      this.gravity,
+      this.havokPlugin
+    );
     // Optional: tune physics here
   }
 
@@ -118,23 +179,43 @@ export class Cloth implements OnInit, AfterViewInit, OnDestroy {
     const scene = this.engineService.getScene();
     if (!scene) return;
 
-    scene.onBeforeRenderObservable.add((eventData, eventState) => this.syncClothVertices(eventData, eventState));
+    scene.onBeforeRenderObservable.add((eventData, eventState) => this.syncClothVertices(
+      eventData,
+      eventState
+    ));
     scene.onAfterPhysicsObservable.add(() => this.updatePhysicsInfo());
 
     this.createScene();
     this.engineService.startRenderLoop();
   }
 
-  private syncClothVertices(eventData: Scene, eventState: EventState): void {
+  private syncClothVertices(
+    eventData: Scene,
+    eventState: EventState
+  ): void {
     // this.havokPlugin._hknp.HP_World_Step(this.havokPlugin.world, 1 / 60); // Step the physics simulation with the desired time step
 
     // allign cloth vertex data to spheres vertex data
-    const positions: number[] = this.clothSpheresContainer.flatMap((s: Mesh) => [s.position.x, s.position.y, s.position.z]);
+    const positions: number[] = this.clothSpheresContainer.flatMap((s: Mesh) =>
+      [s.position.x, s.position.y, s.position.z]
+    );
 
-    this.cloth.setVerticesData(VertexBuffer.PositionKind, positions, true);
+    this.cloth.setVerticesData(
+      VertexBuffer.PositionKind,
+      positions,
+      true)
+      ;
     const normals: number[] = [];
-    VertexData.ComputeNormals(positions, this.cloth.getIndices(), normals);
-    this.cloth.setVerticesData(VertexBuffer.NormalKind, normals, true);
+    VertexData.ComputeNormals(
+      positions,
+      this.cloth.getIndices(),
+      normals
+    );
+    this.cloth.setVerticesData(
+      VertexBuffer.NormalKind,
+      normals,
+      true
+    );
     this.cloth.refreshBoundingInfo();
 
     // this.clothAggregate.dispose();
@@ -234,17 +315,31 @@ export class Cloth implements OnInit, AfterViewInit, OnDestroy {
     const scene = this.engineService.getScene();
     const canvas = this.engineService.getCanvas();
 
-    if (scene === null || canvas === null) return;
+    if (
+      scene === null ||
+      canvas === null
+    ) return;
 
     // This creates a light, aiming 0,1,0 - to the sky (non-mesh)
     const lightDirection = new Vector3(-1, -1, 0)
-    this.light = new DirectionalLight("sun", lightDirection, scene);
+    this.light = new DirectionalLight(
+      "sun",
+      lightDirection,
+      scene
+    );
     // this.light = new HemisphericLight("sun", new Vector3(-1, -1, -1), this.scene);
     this.light.position = new Vector3(0, 0, 0);
     this.light.autoCalcShadowZBounds = true;
     this.light.autoUpdateExtends = true;
 
-    this.camera = new ArcRotateCamera("ArcRotateCamera", Tools.ToRadians(90), Tools.ToRadians(80), 60, new Vector3(0, 3, 0), scene);
+    this.camera = new ArcRotateCamera(
+      "ArcRotateCamera",
+      Tools.ToRadians(90),
+      Tools.ToRadians(80),
+      60,
+      new Vector3(0, 3, 0),
+      scene
+    );
     this.camera.attachControl(canvas, true);
     this.camera.lowerRadiusLimit = 1.0;
     this.camera.upperRadiusLimit = 1000;
@@ -260,7 +355,14 @@ export class Cloth implements OnInit, AfterViewInit, OnDestroy {
     // this.CoT.setAbsolutePosition(this.clothPosition);
 
     const groundSize = 30
-    const ground = MeshBuilder.CreateGround("ground", { width: groundSize, height: groundSize }, scene);
+    const ground = MeshBuilder.CreateGround(
+      "ground",
+      {
+        width: groundSize,
+        height: groundSize
+      },
+      scene
+    );
     ground.position = new Vector3(0, 0, 0);
     const groundMat = new StandardMaterial("groundMat", scene);
     groundMat.diffuseColor = new Color3(0, 1, 1);
@@ -274,7 +376,16 @@ export class Cloth implements OnInit, AfterViewInit, OnDestroy {
     // ground.isVisible = false; // for debug
 
     ground.receiveShadows = true;
-    new PhysicsAggregate(ground, PhysicsShapeType.BOX, { mass: 0, friction: 0.5, restitution: 0.5 }, scene);
+    new PhysicsAggregate(
+      ground,
+      PhysicsShapeType.BOX,
+      {
+        mass: 0,
+        friction: 0.5,
+        restitution: 0.5
+      },
+      scene
+    );
 
     //create cloth by builtin ground, as softbody
     const clothSize = 10;
@@ -283,9 +394,19 @@ export class Cloth implements OnInit, AfterViewInit, OnDestroy {
     this.totalNumRiggedVertices = (this.numRiggedVertices - 1) * 4;
     this.totalNumUnriggedVertices = (subDivisions + 1) * (subDivisions + 1) - this.totalNumRiggedVertices;
 
-    this.cloth = MeshBuilder.CreateGround("cloth", { width: clothSize, height: clothSize, subdivisions: subDivisions, }, scene);
+    this.cloth = MeshBuilder.CreateGround(
+      "cloth",
+      {
+        width: clothSize,
+        height: clothSize,
+        subdivisions: subDivisions,
+      },
+      scene
+    );
     const material = new StandardMaterial("clothMat", scene);
-    const flagTexture = new Texture("assets/physics/textures/babylonphysicstutorials/cloth_pattern.png");
+    const flagTexture = new Texture(
+      "ulde/assets/textures/babylonjs/cloth_pattern.png"
+    );
     material.diffuseTexture = flagTexture;
     material.backFaceCulling = false;
     // material.emissiveColor = new Color3(0.12, 0.62, 0.71);
@@ -298,7 +419,9 @@ export class Cloth implements OnInit, AfterViewInit, OnDestroy {
     // this.cloth.position = this.clothPosition.clone(); // debug
 
     shadowGenerator.addShadowCaster(this.cloth);
-    this.clothPositionKind = this.cloth.getVerticesData(VertexBuffer.PositionKind);
+    this.clothPositionKind = this.cloth.getVerticesData(
+      VertexBuffer.PositionKind
+    );
     this.clothIndices = this.cloth.getIndices();
     // console.log(`Debug: cloth mesh indices=`, this.clothIndices);
 
@@ -306,7 +429,14 @@ export class Cloth implements OnInit, AfterViewInit, OnDestroy {
     // this.clothAggregate.transformNode.position = this.clothPosition;
 
     // create fire ball objects, those are to be cloned for freball function
-    this.ball = MeshBuilder.CreateSphere("ball", { diameter: clothSize / 3, segments: 16 }, scene);
+    this.ball = MeshBuilder.CreateSphere(
+      "ball",
+      {
+        diameter: clothSize / 3,
+        segments: 16
+      },
+      scene
+    );
     // this.ball.parent = this.CoT;
     this.ball.receiveShadows = true;
     const collideMat = new StandardMaterial("collideMat", scene);
@@ -325,14 +455,25 @@ export class Cloth implements OnInit, AfterViewInit, OnDestroy {
 
     // this.bjs.worldAxes2(this.scene, (size) * 3 / 4, 0.05);
 
-    const world = this.bjs.Axes((groundSize / 2) * 1.0, "Arial", 36, Space.WORLD, scene);
+    const world = this.bjsService.Axes(
+      (groundSize / 2) * 1.0,
+      "Arial",
+      36,
+      Space.WORLD,
+      scene
+    );
 
   }
 
 
   private initClothSpheresJoint() {
 
-    if (this.clothPositionKind == null || this.clothIndices == null) { return; }
+    if (
+      this.clothPositionKind == null ||
+      this.clothIndices == null
+    ) {
+      return;
+    }
 
     const scene = this.engineService.getScene();
     if (scene === null) return;
@@ -343,9 +484,15 @@ export class Cloth implements OnInit, AfterViewInit, OnDestroy {
     })
     this.clothSpheresContainer.length = 0;
 
-    const unriggedMat = new StandardMaterial("unrigged", scene);
+    const unriggedMat = new StandardMaterial(
+      "unrigged",
+      scene
+    );
     unriggedMat.emissiveColor = new Color3(0, 0, 1);
-    const riggedMat = new StandardMaterial("rigged", scene);
+    const riggedMat = new StandardMaterial(
+      "rigged",
+      scene
+    );
     riggedMat.emissiveColor = new Color3(1, 0, 0); // rigged
 
     // create a center of transformation
@@ -409,16 +556,44 @@ export class Cloth implements OnInit, AfterViewInit, OnDestroy {
         const idx1 = this.clothIndices[i + ((j + 1) % 3)];
 
         // constraint from idx0 to idx1
-        const distance01 = Vector3.Distance(this.clothSpheresContainer[idx0].position, this.clothSpheresContainer[idx1].position);
-        const constraint01 = new DistanceConstraint(distance01, this.engineService.getScene() ?? {} as Scene);
-        this.initDistanceConstraint(this.clothSpheresContainer[idx0].metadata.aggregate.body, this.clothSpheresContainer[idx1].metadata.aggregate.body, constraint01);
-        this.clothSpheresContainer[idx0].metadata.linked.push({ index: idx1, distance: distance01, constraint: constraint01 });
+        const distance01 = Vector3.Distance(
+          this.clothSpheresContainer[idx0].position,
+          this.clothSpheresContainer[idx1].position
+        );
+        const constraint01 = new DistanceConstraint(
+          distance01,
+          this.engineService.getScene() ?? {} as Scene
+        );
+        this.initDistanceConstraint(
+          this.clothSpheresContainer[idx0].metadata.aggregate.body,
+          this.clothSpheresContainer[idx1].metadata.aggregate.body,
+          constraint01
+        );
+        this.clothSpheresContainer[idx0].metadata.linked.push(
+          {
+            index: idx1,
+            distance: distance01,
+            constraint: constraint01
+          }
+        );
 
         // constraint from idx1 to idx0
-        const distance10 = Vector3.Distance(this.clothSpheresContainer[idx1].position, this.clothSpheresContainer[idx0].position);
-        const constraint10 = new DistanceConstraint(distance10, this.engineService.getScene() ?? {} as Scene);
+        const distance10 = Vector3.Distance(
+          this.clothSpheresContainer[idx1].position,
+          this.clothSpheresContainer[idx0].position
+        );
+        const constraint10 = new DistanceConstraint(
+          distance10,
+          this.engineService.getScene() ?? {} as Scene
+        );
         this.initDistanceConstraint(this.clothSpheresContainer[idx1].metadata.aggregate.body, this.clothSpheresContainer[idx0].metadata.aggregate.body, constraint10);
-        this.clothSpheresContainer[idx1].metadata.linked.push({ index: idx0, distance: distance10, constraint: constraint10 });
+        this.clothSpheresContainer[idx1].metadata.linked.push(
+          {
+            index: idx0,
+            distance: distance10,
+            constraint: constraint10
+          }
+        );
 
         // console.log(`Debug: pair Distance ${i}: (${idx0}, ${idx1})=${distance01}, (${idx1}, ${idx0})=${distance10}`);
 
@@ -454,9 +629,16 @@ export class Cloth implements OnInit, AfterViewInit, OnDestroy {
         ele.distance = (s.metadata.rigged && this.clothSpheresContainer[ele.index].metadata.rigged) ? ele.distance : ele.distance * k4;
 
         ele.constraint.dispose(); // dispose old constraint
-        ele.constraint = new DistanceConstraint(ele.distance, this.engineService.getScene() ?? {} as Scene);
+        ele.constraint = new DistanceConstraint(
+          ele.distance,
+          this.engineService.getScene() ?? {} as Scene
+        );
 
-        this.initDistanceConstraint(s.metadata.aggregate.body, this.clothSpheresContainer[ele.index].metadata.aggregate.body, ele.constraint);
+        this.initDistanceConstraint(
+          s.metadata.aggregate.body,
+          this.clothSpheresContainer[ele.index].metadata.aggregate.body,
+          ele.constraint
+        );
 
       })
     });
@@ -483,9 +665,16 @@ export class Cloth implements OnInit, AfterViewInit, OnDestroy {
         ele.distance = Vector3.Distance(s.position, this.clothSpheresContainer[ele.index].position);
 
         ele.constraint.dispose(); // dispose old constraint
-        ele.constraint = new DistanceConstraint(ele.distance, this.engineService.getScene() ?? {} as Scene);
+        ele.constraint = new DistanceConstraint(
+          ele.distance,
+          this.engineService.getScene() ?? {} as Scene
+        );
         // reset constraint to original state
-        this.initDistanceConstraint(s.metadata.aggregate.body, this.clothSpheresContainer[ele.index].metadata.aggregate.body, ele.constraint);
+        this.initDistanceConstraint(
+          s.metadata.aggregate.body,
+          this.clothSpheresContainer[ele.index].metadata.aggregate.body,
+          ele.constraint
+        );
 
       })
     });
@@ -544,7 +733,9 @@ export class Cloth implements OnInit, AfterViewInit, OnDestroy {
   private fireBall(): Observable<IBasePhysicsCollisionEvent> {
 
     const scene = this.engineService.getScene();
-    if (!scene) return {} as Observable<IBasePhysicsCollisionEvent>;
+    if (!scene) {
+      return {} as Observable<IBasePhysicsCollisionEvent>;
+    }
 
     // UI effect
     this.flashEffect(); // trigger flash effect
@@ -565,7 +756,16 @@ export class Cloth implements OnInit, AfterViewInit, OnDestroy {
     // example: https://playground.babylonjs.com/#R1F8YU#95
     // ball.position = Vector3.Lerp(ball.getAbsolutePosition(), ball.position, -0.4);
 
-    const ballAggregate = new PhysicsAggregate(ball, PhysicsShapeType.SPHERE, { mass: this.fireBallMass, restitution: 0.5, friction: 0.5 }, scene);
+    const ballAggregate = new PhysicsAggregate(
+      ball,
+      PhysicsShapeType.SPHERE,
+      {
+        mass: this.fireBallMass,
+        restitution: 0.5,
+        friction: 0.5
+      },
+      scene
+    );
 
     ballAggregate.body.setLinearDamping(0.2);
 

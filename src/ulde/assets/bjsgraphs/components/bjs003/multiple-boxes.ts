@@ -1,12 +1,40 @@
-import { Component, OnInit, AfterViewInit, Inject, PLATFORM_ID, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+// src/ulde/assets/bjsgraps/components/bjs003/multiple-boxes.ts
+
+import {
+  Component,
+  OnInit,
+  AfterViewInit,
+  ViewChild,
+  ElementRef,
+  OnDestroy
+} from '@angular/core';
+
 import { Subscription } from 'rxjs';
 
+import {
+  ArcRotateCamera,
+  Camera,
+  DirectionalLight,
+  MeshBuilder,
+  Tools,
+  Vector3,
+  Texture,
+  HavokPlugin,
+  PhysicsAggregate,
+  PhysicsShapeType,
+  StandardMaterial,
+  ShadowGenerator,
+  Space,
+  Color3,
+  Material
+} from '@babylonjs/core';
 import { HavokPhysicsWithBindings } from "@babylonjs/havok";
 
-import { ArcRotateCamera, Camera, DirectionalLight, MeshBuilder, Tools, Vector3, Texture, HavokPlugin, PhysicsAggregate, PhysicsShapeType, StandardMaterial, ShadowGenerator, Space, Color3, Material } from '@babylonjs/core';
-
-import { EngineService, BjsService } from '../../services';
+import {
+  EngineService,
+  BjsService
+} from '@ulde/assets';
+import { isBrowser } from '@ulde/tools';
 
 
 @Component({
@@ -15,30 +43,30 @@ import { EngineService, BjsService } from '../../services';
   templateUrl: './multiple-boxes.html',
   styleUrl: './multiple-boxes.scss'
 })
-export class MultipleBoxes implements OnInit, AfterViewInit, OnDestroy {
+export class MultipleBoxes
+  implements OnInit, AfterViewInit, OnDestroy {
 
-  exampleId = "eg03"
-  title = `${this.exampleId}: Multiple Boxes`;
+  public classReference = MultipleBoxes;
+  static readonly graphId: string = 'bjs001';
+  static readonly title = `${MultipleBoxes.graphId}: Multiple Boxes`;
 
   @ViewChild('rendererCanvas', { static: true })
-  public rendererCanvas: ElementRef<HTMLCanvasElement> = {} as ElementRef<HTMLCanvasElement>;
+  public rendererCanvas!: ElementRef<HTMLCanvasElement>;
 
-  private camera: ArcRotateCamera = {} as ArcRotateCamera;
-  private light: DirectionalLight = {} as DirectionalLight;
-
-  private havokPhysicsSubscription: Subscription = {} as Subscription;
+  private camera!: ArcRotateCamera;
+  private light!: DirectionalLight;
+  private havokPhysicsSubscription!: Subscription;
 
   constructor(
     private engineService: EngineService,
-    private bjs: BjsService,
-    @Inject(PLATFORM_ID) private platformId: Object
+    private bjsService: BjsService,
   ) { }
 
   ngOnInit() { }
 
   async ngAfterViewInit() {
     // Initialize BabylonJS engine only if the platform is the browser
-    if (isPlatformBrowser(this.platformId)) {
+    if (isBrowser()) {
 
       await this.initializeEngineAndScene();
 
@@ -47,7 +75,11 @@ export class MultipleBoxes implements OnInit, AfterViewInit, OnDestroy {
 
   private async initializeEngineAndScene(): Promise<void> {
 
-    await this.engineService.init(this.rendererCanvas.nativeElement, 1080, 720);
+    await this.engineService.init(
+      this.rendererCanvas.nativeElement,
+      1080,
+      720
+    );
     await this.subscribeToHavokPhysics();
 
     // console.log(`[MultipleBoxes] initializeEngineAndScene() ended`);
@@ -60,8 +92,8 @@ export class MultipleBoxes implements OnInit, AfterViewInit, OnDestroy {
       next: hk => this.setupPhysics(hk),
       error: (er) => {
         console.error(
-          `Error ${this.title} subscribeToHavokPhysics()\n\t`,
-          JSON.stringify(er)
+          `Error ${this.classReference.title} subscribeToHavokPhysics()\n\t`,
+          er
         );
       },
       complete: () => this.finalizeSceneSetup()
@@ -69,12 +101,17 @@ export class MultipleBoxes implements OnInit, AfterViewInit, OnDestroy {
 
   }
 
-  private setupPhysics(hk: HavokPhysicsWithBindings): void {
+  private setupPhysics(
+    hk: HavokPhysicsWithBindings
+  ): void {
 
     // console.log(`[MultipleBoxes] setupPhysics() begin`);
     const havokPlugin = new HavokPlugin(true, hk);
     // Enable physics in the scene with gravity
-    this.engineService.getScene()?.enablePhysics(new Vector3(0, -9.8, 0), havokPlugin);
+    this.engineService.getScene()?.enablePhysics(
+      new Vector3(0, -9.8, 0),
+      havokPlugin
+    );
     // console.log('HavokPhysics initialized:', hk);
     // console.log(`[MultipleBoxes] setupPhysics() end`);
   }
@@ -100,7 +137,7 @@ export class MultipleBoxes implements OnInit, AfterViewInit, OnDestroy {
 
     this.engineService.dispose();
 
-    console.log(`Debug ${this.title} ngOnDestroy completed`);
+    console.log(`Debug ${this.classReference.title} ngOnDestroy completed`);
 
 
   }
@@ -113,15 +150,29 @@ export class MultipleBoxes implements OnInit, AfterViewInit, OnDestroy {
 
     const scene = this.engineService.getScene();
     const canvas = this.engineService.getCanvas();
-    if (scene === null || canvas === null) return;
+    if (
+      scene === null ||
+      canvas === null
+    ) return;
 
     // This creates a light, aiming 0,1,0 - to the sky (non-mesh)
-    this.light = new DirectionalLight("sun", new Vector3(-1, -1, -1), scene);
+    this.light = new DirectionalLight(
+      "sun",
+      new Vector3(-1, -1, -1),
+      scene
+    );
     this.light.position = new Vector3(0, -10, 20);
     this.light.autoCalcShadowZBounds = true;
     this.light.autoUpdateExtends = true;
 
-    this.camera = new ArcRotateCamera("ArcRotateCamera", Tools.ToRadians(60), Tools.ToRadians(80), 40, new Vector3(0, 0, 0), scene);
+    this.camera = new ArcRotateCamera(
+      "ArcRotateCamera",
+      Tools.ToRadians(60),
+      Tools.ToRadians(80),
+      40,
+      new Vector3(0, 0, 0),
+      scene)
+      ;
     this.camera.attachControl(canvas, true);
     this.camera.lowerRadiusLimit = 1.0;
     this.camera.upperRadiusLimit = 1000;
@@ -133,8 +184,18 @@ export class MultipleBoxes implements OnInit, AfterViewInit, OnDestroy {
 
     // Our built-in 'ground' shape.
     const size = 15;
-    const ground = MeshBuilder.CreateGround("ground", { width: size, height: size, }, scene);
-    const groundMat = new StandardMaterial("groundMat", scene);
+    const ground = MeshBuilder.CreateGround(
+      "ground",
+      {
+        width: size,
+        height: size,
+      },
+      scene
+    );
+    const groundMat = new StandardMaterial(
+      "groundMat",
+      scene
+    );
     groundMat.diffuseColor = new Color3(0, 1, 1);
     groundMat.transparencyMode = Material.MATERIAL_ALPHATESTANDBLEND;
     groundMat.alpha = 0.3;
@@ -142,16 +203,34 @@ export class MultipleBoxes implements OnInit, AfterViewInit, OnDestroy {
     ground.receiveShadows = true;
 
     //make shadow generator
-    var shadowGenerator = new ShadowGenerator(1024, this.light);
+    var shadowGenerator = new ShadowGenerator(
+      1024,
+      this.light
+    );
     shadowGenerator.useBlurExponentialShadowMap = true;
     shadowGenerator.setDarkness(0.5);
 
     // Create a static box shape from ground mesh
-    const groundAggregate = new PhysicsAggregate(ground, PhysicsShapeType.BOX, { mass: 0, friction: 0.5, restitution: 0.5 }, scene);
+    const groundAggregate = new PhysicsAggregate(
+      ground,
+      PhysicsShapeType.BOX,
+      {
+        mass: 0,
+        friction: 0.5,
+        restitution: 0.5
+      },
+      scene
+    );
 
     //create crate material and crate box
-    const boxMaterial = new StandardMaterial("Box Material", scene);
-    boxMaterial.diffuseTexture = new Texture("assets/physics/textures/babylonphysicstutorials/crate.jpg", scene);
+    const boxMaterial = new StandardMaterial(
+      "Box Material",
+      scene
+    );
+    boxMaterial.diffuseTexture = new Texture(
+      "ulde/assets/textures/babylonjs/crate.jpg",
+      scene
+    );
 
     const NUM_BOXES = 8;
     const b = MeshBuilder.CreateBox("box");
@@ -165,7 +244,16 @@ export class MultipleBoxes implements OnInit, AfterViewInit, OnDestroy {
       boxes.push(box);
       box.position.y = 10 + 2 * i;
       //create crate physics object
-      new PhysicsAggregate(box, PhysicsShapeType.BOX, { mass: 1, friction: 0.5, restitution: 0.7 }, scene);
+      new PhysicsAggregate(
+        box,
+        PhysicsShapeType.BOX,
+        {
+          mass: 1,
+          friction: 0.5,
+          restitution: 0.7
+        },
+        scene
+      );
 
     }
 
@@ -175,13 +263,19 @@ export class MultipleBoxes implements OnInit, AfterViewInit, OnDestroy {
           if (boxes[i].position.y < 0)
             shadowGenerator.removeShadowCaster(boxes[i]);
         }
-      }
-      )
-    }, 500);
+      })
+    },
+      500
+    );
 
     // World axis
-    // this.bjs.worldAxis(this.scene, (size / 2) * 3 / 4, 0.05);
-    const world = this.bjs.Axes((size / 2) * 1.0, "Arial", 36, Space.WORLD, scene);
+    const world = this.bjsService.Axes(
+      (size / 2) * 1.0,
+      "Arial",
+      36,
+      Space.WORLD,
+      scene
+    );
 
   }
 

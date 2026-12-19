@@ -1,13 +1,36 @@
-import { Component, OnInit, AfterViewInit, Inject, PLATFORM_ID, ViewChild, ElementRef, OnDestroy, } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+// src/ulde/assets/bjsgraps/components/bjs001/simple-scene.ts
+
+import {
+  Component,
+  OnInit,
+  AfterViewInit,
+  ViewChild,
+  ElementRef,
+  OnDestroy,
+} from '@angular/core';
+
 import { Subscription } from 'rxjs';
 
+import {
+  ArcRotateCamera,
+  Camera,
+  HemisphericLight,
+  MeshBuilder,
+  Tools,
+  Vector3,
+  HavokPlugin,
+  Space,
+  StandardMaterial,
+  Color3,
+  Material,
+} from '@babylonjs/core';
 import { HavokPhysicsWithBindings } from "@babylonjs/havok";
 
-import { ArcRotateCamera, Camera, HemisphericLight, MeshBuilder, Tools, Vector3, HavokPlugin, Space, StandardMaterial, Color3, Material, } from '@babylonjs/core';
-
-import { EngineService, BjsService } from '../../services';
-// import { EngineService, BjsService } from '@ulde/assets'; //no work?
+import {
+  EngineService,
+  BjsService
+} from '@ulde/assets';
+import { isBrowser } from '@ulde/tools';
 
 @Component({
   selector: 'app-simple-scene',
@@ -16,29 +39,23 @@ import { EngineService, BjsService } from '../../services';
   templateUrl: './simple-scene.html',
   styleUrl: './simple-scene.scss'
 })
-export class SimpleScene implements OnInit, AfterViewInit, OnDestroy {
+export class SimpleScene
+  implements OnInit, AfterViewInit, OnDestroy {
 
-  exampleId = "eg01"
-  title = `${this.exampleId}: Simple Scene`;
-
-  // destroySignal = signal<boolean>(false);
-  // private destroySub: Nullable<EffectRef> = null;
+  static readonly graphId: string = 'bjs001';
+  static readonly title = `${SimpleScene.graphId}: Simple Scene`;
 
   @ViewChild('rendererCanvas', { static: true })
-  public rendererCanvas: ElementRef<HTMLCanvasElement> = {} as ElementRef<HTMLCanvasElement>;
+  public rendererCanvas!: ElementRef<HTMLCanvasElement>;
 
-  private camera: ArcRotateCamera = {} as ArcRotateCamera;
-  private light: HemisphericLight = {} as HemisphericLight;
+  private camera!: ArcRotateCamera;
+  private light!: HemisphericLight;
 
-  private havokPhysicsSubscription: Subscription = {} as Subscription;
-  // private sceneDestroySubscription: Nullable<Subscription> = null;
-
-  // private destroySignal = computed(() => this.sceneRegistry.destroySignal());
+  private havokPhysicsSubscription!: Subscription;
 
   constructor(
     private engineService: EngineService,
-    private bjs: BjsService,
-    @Inject(PLATFORM_ID) private platformId: Object
+    private bjsService: BjsService,
   ) { }
 
 
@@ -46,40 +63,48 @@ export class SimpleScene implements OnInit, AfterViewInit, OnDestroy {
 
   ngAfterViewInit() {
 
-    if (!isPlatformBrowser(this.platformId)) return;
+    if (!isBrowser()) return;
 
     this.initializeEngineAndScene();
 
   }
 
-
   private async initializeEngineAndScene(): Promise<void> {
 
-    await this.engineService.init(this.rendererCanvas.nativeElement, 1080, 700);
+    await this.engineService.init(
+      this.rendererCanvas.nativeElement,
+      1080,
+      700
+    );
     this.subscribeToHavokPhysics();
 
   }
-
 
   private subscribeToHavokPhysics(): void {
 
     this.havokPhysicsSubscription = this.engineService.getHavokPhysicsObserbable().subscribe({
       next: hk => this.setupPhysics(hk),
-      error: (er) => console.error(`Error ${this.title} subscribeToHavokPhysics()`, er),
+      error: (er) => console.error(
+        `Error ${SimpleScene.title} subscribeToHavokPhysics()`,
+        er
+      ),
       complete: () => this.finalizeSceneSetup()
     });
 
   }
 
+  private setupPhysics(
+    hk: HavokPhysicsWithBindings
+  ): void {
 
-  private setupPhysics(hk: HavokPhysicsWithBindings): void {
     const havokPlugin = new HavokPlugin(true, hk);
     // Enable physics in the scene with gravity
-    this.engineService.getScene()?.enablePhysics(new Vector3(0, -9.8, 0), havokPlugin);
+    this.engineService.getScene()?.enablePhysics(
+      new Vector3(0, -9.8, 0),
+      havokPlugin
+    );
     // console.log('HavokPhysics initialized:', hk);
   }
-
-
 
   private finalizeSceneSetup(): void {
     const scene = this.engineService.getScene();
@@ -96,7 +121,7 @@ export class SimpleScene implements OnInit, AfterViewInit, OnDestroy {
 
     this.engineService.dispose();
 
-    console.log(`Debug ${this.title} ngOnDestroy completed`);
+    console.log(`Debug ${SimpleScene.title} ngOnDestroy completed`);
 
   }
 
@@ -110,14 +135,27 @@ export class SimpleScene implements OnInit, AfterViewInit, OnDestroy {
 
     const scene = this.engineService.getScene();
     const canvas = this.engineService.getCanvas();
-    if (scene === null || canvas === null) return;
+    if (
+      scene === null ||
+      canvas === null
+    ) return;
 
     // console.log(`Debug SimpleSceneComponent eg01 createScne`);    // This creates a light, aiming 0,1,0 - to the sky (non-mesh)
-    var light = new HemisphericLight("light", new Vector3(0, 1, 0), scene);
+    var light = new HemisphericLight(
+      "light",
+      new Vector3(0, 1, 0),
+      scene
+    );
     // Default intensity is 1. Let's dim the light a small amount
     light.intensity = 0.7;
 
-    this.camera = new ArcRotateCamera("ArcRotateCamera", Tools.ToRadians(60), Tools.ToRadians(80), 10, new Vector3(0, 0, 0), scene);
+    this.camera = new ArcRotateCamera(
+      "ArcRotateCamera",
+      Tools.ToRadians(60),
+      Tools.ToRadians(80), 10,
+      new Vector3(0, 0, 0),
+      scene
+    );
     this.camera.attachControl(canvas, true);
     this.camera.lowerRadiusLimit = 1.0;
     this.camera.upperRadiusLimit = 5000;
@@ -128,14 +166,31 @@ export class SimpleScene implements OnInit, AfterViewInit, OnDestroy {
 
     // Our built-in 'ground' shape.
     const groundSize = 5;
-    const ground = MeshBuilder.CreateGround("ground", { width: groundSize, height: groundSize }, scene);
-    const groundMat = new StandardMaterial("groundMat", scene);
+    const ground = MeshBuilder.CreateGround(
+      "ground",
+      {
+        width: groundSize,
+        height: groundSize
+      },
+      scene
+    );
+    const groundMat = new StandardMaterial(
+      "groundMat",
+      scene
+    );
     groundMat.diffuseColor = new Color3(0, 1, 1);
     groundMat.transparencyMode = Material.MATERIAL_ALPHATESTANDBLEND;
     groundMat.alpha = 0.3;
     ground.material = groundMat;
 
-    const sphere = MeshBuilder.CreateSphere("sphere", { diameter: 2, segments: 16 }, scene);
+    const sphere = MeshBuilder.CreateSphere(
+      "sphere",
+      {
+        diameter: 2,
+        segments: 16
+      },
+      scene
+    );
 
     // // Move the sphere upward at 4 units
     // sphere.position.y = 1;
@@ -148,8 +203,12 @@ export class SimpleScene implements OnInit, AfterViewInit, OnDestroy {
 
 
     // World axis
-    // this.bjs.worldAxis(this.scene, (size / 2) * 3 / 4, 0.05);
-    const world = this.bjs.Axes((groundSize / 2) * 1, "Arial", 36, Space.WORLD, scene);
+    const world = this.bjsService.Axes(
+      (groundSize / 2) * 1, "Arial",
+      36,
+      Space.WORLD,
+      scene
+    );
 
   }
 

@@ -18,7 +18,7 @@ import { UldeViewerTocResizerDirective } from '@ulde/viewer/ulde-viewer-toc-resi
 import { UldePopupGraphDirective } from '@ulde/viewer/ulde-popup-graph.directive';
 import { isBrowser } from '@ulde/tools';
 import { UldeViewerThemeToggle } from './theme-toggle';
-import { RouterOutlet } from '@angular/router';
+import { ULDE_DEFAULT_PAGE_ID } from '@ulde/viewer/services';
 
 
 @Component({
@@ -98,7 +98,7 @@ export class UldeViewer implements
 
   // graph handling - future use
   $contentId = signal<{ pageId: string, graphId: string }>({
-    pageId: 'docs/index',
+    pageId: ULDE_DEFAULT_PAGE_ID,
     graphId: ''
   }); // initial value
 
@@ -346,9 +346,7 @@ export class UldeViewer implements
 
   indexPage(): void {
 
-    const indexPageId = 'docs/index'
-
-    this.$interpageLinkPageId.set(indexPageId);
+    this.$interpageLinkPageId.set(ULDE_DEFAULT_PAGE_ID);
   }
 
   private onKeyDown = (e: KeyboardEvent) => {

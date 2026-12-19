@@ -2,12 +2,11 @@
 
 import { ULDEPluginInstance, ULDEPluginKind } from "@ulde/types/plugin";
 
-// import { Example01 } from "../../../../app/demo/example01/example01"; // TBD
 import { ULDEExecutionContext } from "@ulde/types";
 import { isBrowser } from "@ulde/tools";
 
-export class UldeInterPageLinkPlugin implements
-  ULDEPluginInstance {
+export class UldeInterPageLinkPlugin
+  implements ULDEPluginInstance {
 
   pluginKind: ULDEPluginKind = 'navigation';
   pluginName = "UldeInternalLinkPlugin";
@@ -38,7 +37,7 @@ export class UldeInterPageLinkPlugin implements
     }
 
     const interPageLinks = markdownHost.querySelectorAll(
-      'a[href^="#pageId:docs/"]'
+      'a[href^="#pageId:"]'
     );
 
     // console.log(

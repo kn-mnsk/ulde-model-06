@@ -14,9 +14,9 @@ console.log(files);
 files.forEach((file) => {
 
   const fileName = path.basename(file, '.ts');
-
+  const graphId = path.dirname(file).match(/bjs\d{3}/); // with 3 digits e.g., 000 to 999
   // https://regextutorial.org/regex-for-numbers-and-ranges.php
-  const graphId = "bjsgraphs/components/" + path.dirname(file).match(/bjs\d{3}/) + `/${fileName}`; // with 3 digits e.g., 000 to 999
+  // const graphId = "bjsgraphs/components/" + path.dirname(file).match(/bjs\d{3}/) + `/${fileName}`; // with 3 digits e.g., 000 to 999
 
   const importPath = file.replace('./src/ulde/assets', '../..').replace(/\\/g, '/').replace(".ts", "");
 
@@ -24,6 +24,7 @@ files.forEach((file) => {
     '${graphId}':
       {
         graphId: '${graphId}',
+        fileName: '${fileName}',
         loader: () => import('${importPath}').then(m => m.default)
       },`
   );
@@ -35,13 +36,25 @@ files.forEach((file) => {
  * https://stackoverflow.com/questions/60971689/how-to-dynamically-lazy-load-module-without-router-angular-9
  */
 
+const dateGenerated = new Intl.DateTimeFormat('ja-Jp', {
+        dateStyle: "short",
+        timeStyle: "long",
+        timeZone: "Japan",
+      }).format(Date.now());
+
 const output = `
 // src/ulde/assets/registries/bjsgraphs/bjsgraps.registry.ts
+
+/*
+* The rgistry was programatically generated
+* Date generated: ${dateGenerated}
+*/
 
 import {Type} from '@angular/core';
 
 export interface ULDEBjsGraphResource {
   graphId: string;
+  fileName: string;
   loader: () => Promise<Type<any>>;
 };
 
