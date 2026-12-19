@@ -15,13 +15,15 @@ files.forEach((file) => {
 
   // https://regextutorial.org/regex-for-numbers-and-ranges.php
 
+  const fileName = path.basename(file, '.md');
+  const pageId = fileName.toLowerCase();
   const filePath = file.replace('./src/', '');
-  const pageId = filePath.replace('ulde/assets/', '').replace('.md', '');
 
   registry.push(`
     '${pageId}':
       {
         pageId: '${pageId}',
+        fileName: '${fileName}',
         filePath: '${filePath}'
       },`
   );
@@ -33,12 +35,23 @@ files.forEach((file) => {
  *
  * https://stackoverflow.com/questions/60971689/how-to-dynamically-lazy-load-module-without-router-angular-9
  */
+const dateGenerated = new Intl.DateTimeFormat('ja-Jp', {
+        dateStyle: "short",
+        timeStyle: "long",
+        timeZone: "Japan",
+      }).format(Date.now());
 
 const output = `
 // src/ulde/assets/registries/docs/docs.registry.ts
 
+/*
+* The rgistry was programatically generated
+* Date generated: ${dateGenerated}
+*/
+
 export interface ULDEDocResource {
   pageId: string;
+  fileName: string;
   filePath: string;
 };
 

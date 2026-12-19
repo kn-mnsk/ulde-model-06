@@ -2,20 +2,20 @@
 
 <!-- canvas: eg03 -->
 
-[index](#pageId:docs/VectorTensorAnalysis/index)
+[index](#pageId:vector-tensor-analysis.index)
 
 ## Preview: Curvature Flow
 
-[View Babylon - Simple Scene](#graphId:bjsgraphs/components/bjs001/simple-scene) 
-[View Babylon - Simple Box](#graphId:bjsgraphs/components/bjs002/simple-box) 
-[View Babylon - Multiple Boxes](#graphId:bjsgraphs/components/bjs003/multiple-boxes)  
-[View Babylon - Shooting Boxes](#graphId:bjsgraphs/components/bjs004/shooting-boxes)   
-[View Babylon - Cloth](#graphId:bjsgraphs/components/bjs005/cloth) 
-[View Babylon - Soft Ball](#graphId:bjsgraphs/components/bjs006/softball)  
-[View Babylon - Simple Ball](#graphId:bjsgraphs/components/bjs007/simpleball)
-[View Babylon - Centrifugal](#graphId:bjsgraphs/components/bjs008/centrifugal)
-[View Babylon - Rotating Disc](#graphId:bjsgraphs/components/bjs009/rotatingdisc)
-[View Babylon - Sphere Surface Curve](#graphId:bjsgraphs/components/bjs010/spheresurface)
+[View Babylon - Simple Scene](#graphId:bjs001) 
+[View Babylon - Simple Box](#graphId:bjs002) 
+[View Babylon - Multiple Boxes](#graphId:bjs003)  
+[View Babylon - Shooting Boxes](#graphId:bjs004)   
+[View Babylon - Cloth](#graphId:bjs005) 
+[View Babylon - Soft Ball](#graphId:bjs006)  
+[View Babylon - Simple Ball](#graphId:bjs007)
+[View Babylon - Centrifugal](#graphId:bjs008)
+[View Babylon - Rotating Disc](#graphId:bjs009)
+[View Babylon - Sphere Surface Curve](#graphId:bjs010)
 
 A sphere of radius $\textbf{\large a}$ can be represented by the vector form: $\mathbf{r(\theta, \phi)} = a\space\sin(\theta)\cos(\phi)\mathbf{l_{1}} + a\space\cos(\theta)\mathbf{l_{2}} + a\space\sin(\theta) \sin(\phi)\mathbf{l_{3}}$, where $\textbf{\large a}$ is the radius of the sphere and $\mathbf{l_{1}, l_{2}, l_{3}}$ is a triad of orthogonal unit n-tuples.  
 Then,  

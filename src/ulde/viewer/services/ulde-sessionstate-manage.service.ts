@@ -35,7 +35,7 @@ export interface ULDEPagePosition {
 
 const ULDE_SESSION_STATE_KEY = 'UldeSessionState';
 
-export const ULDE_DEFAULT_PAGE_ID = 'docs/index';
+export const ULDE_DEFAULT_PAGE_ID = 'index';
 
 export const ULDE_SESSION_STATE_DEFAULT: ULDESessionState = {
   // selector: 'ulde-viewer',
@@ -43,7 +43,7 @@ export const ULDE_SESSION_STATE_DEFAULT: ULDESessionState = {
   lastVisitedPageId: ULDE_DEFAULT_PAGE_ID,
   docTheme: 'dark',
   pageHistories: {
-    'docs/index': {
+    'index': {
       scrollTop: 0
     }
   }
@@ -85,7 +85,7 @@ export class UldeSessionstateManageService {
         lastVisitedPageId: parsed.lastVisitedPageId ?? ULDE_DEFAULT_PAGE_ID,
         docTheme: parsed.docTheme ?? 'dark',
         pageHistories: parsed.pageHistories ?? {
-          'docs/index': {
+          'index': {
             scrollTop: 0
           }
         }

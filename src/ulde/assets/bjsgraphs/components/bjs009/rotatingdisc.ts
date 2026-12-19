@@ -1,13 +1,43 @@
-import { Component, OnInit, AfterViewInit, Inject, PLATFORM_ID, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+// src/ulde/assets/bjsgraps/components/bjs009/rotatingdisc.ts
+
+import {
+  Component,
+  OnInit,
+  AfterViewInit,
+  Inject, PLATFORM_ID,
+  ViewChild,
+  ElementRef,
+  OnDestroy
+} from '@angular/core';
 
 import { Subscription } from 'rxjs';
 
+import {
+  Color4,
+  ArcRotateCamera,
+  Camera,
+  HemisphericLight,
+  MeshBuilder,
+  Tools,
+  Vector3,
+  HavokPlugin,
+  PhysicsAggregate,
+  PhysicsShapeType,
+  Mesh,
+  Nullable,
+  LinesMesh,
+  Color3,
+  AxesViewer,
+  Space,
+  Quaternion
+} from '@babylonjs/core';
 import { HavokPhysicsWithBindings } from "@babylonjs/havok";
 
-import { Color4, ArcRotateCamera, Camera, HemisphericLight, MeshBuilder, Tools, Vector3, HavokPlugin, PhysicsAggregate, PhysicsShapeType, Mesh, Nullable, LinesMesh, Color3, AxesViewer, Space, Quaternion } from '@babylonjs/core';
-
-import { EngineService, BjsService } from '../../services';
+import {
+  EngineService,
+  BjsService
+} from '@ulde/assets';
+import { isBrowser } from '@ulde/tools';
 
 
 interface SphereMetadata {
@@ -41,26 +71,25 @@ interface DisplayInfo {
   templateUrl: './rotatingdisc.html',
   styleUrl: './rotatingdisc.scss'
 })
-export class Rotatingdisc implements OnInit, AfterViewInit, OnDestroy {
+export class Rotatingdisc
+  implements OnInit, AfterViewInit, OnDestroy {
 
-  exampleId = "eg09";
-  title = `${this.exampleId}: Rotating Disc`;
+  static readonly graphId: string = 'bjs008';
+  static readonly title = `${Rotatingdisc.graphId}: Rotating Disc`;
 
   @ViewChild('rendererCanvas', { static: true })
-  public rendererCanvas: ElementRef<HTMLCanvasElement> = {} as ElementRef<HTMLCanvasElement>;
+  rendererCanvas!: ElementRef<HTMLCanvasElement>;
 
-  @ViewChild('physicsInfoText', { static: true }) public physicsInfoText: ElementRef<HTMLElement> = {} as ElementRef<HTMLElement>;
+  @ViewChild('physicsInfoText', { static: true })
+  physicsInfoText!: ElementRef<HTMLElement>;
 
-  // private canvas: HTMLCanvasElement = {} as HTMLCanvasElement;
-  // private engine: Engine = {} as Engine;
-  // private scene: Scene = {} as Scene;
-  private camera: ArcRotateCamera = {} as ArcRotateCamera;
-  private light: HemisphericLight = {} as HemisphericLight;
+  private havokPlugin!: HavokPlugin;
+  private camera!: ArcRotateCamera;
+  private light!: HemisphericLight;
 
-  private havokPlugin: HavokPlugin = {} as HavokPlugin;
+  private havokPhysicsSubscription!: Subscription;
+
   private sceneGravity: Vector3 = new Vector3(0, 0, 0);
-
-  private havokPhysicsSubscription: Subscription = {} as Subscription;
 
   private coreMass: number = 0;
   private centerOfCoremass: Vector3 = Vector3.Zero();
@@ -105,15 +134,14 @@ export class Rotatingdisc implements OnInit, AfterViewInit, OnDestroy {
 
   constructor(
     private engineService: EngineService,
-    private bjs: BjsService,
-    @Inject(PLATFORM_ID) private platformId: Object
+    private bjsService: BjsService,
   ) { }
 
   ngOnInit() { }
 
   ngAfterViewInit() {
     // Initialize BabylonJS engine only if the platform is the browser
-    if (isPlatformBrowser(this.platformId)) {
+    if (isBrowser()) {
 
       this.initializeEngineAndScene();
 
@@ -122,7 +150,11 @@ export class Rotatingdisc implements OnInit, AfterViewInit, OnDestroy {
 
   private async initializeEngineAndScene(): Promise<void> {
 
-    await this.engineService.init(this.rendererCanvas.nativeElement, 1080, 720);
+    await this.engineService.init(
+      this.rendererCanvas.nativeElement,
+      1080,
+      720
+    );
     this.subscribeToHavokPhysics();
 
   }
@@ -131,7 +163,9 @@ export class Rotatingdisc implements OnInit, AfterViewInit, OnDestroy {
 
     this.havokPhysicsSubscription = this.engineService.getHavokPhysicsObserbable().subscribe({
       next: hk => this.setupPhysics(hk),
-      error: (er) => console.error(`Error ${this.title} subscribeToHavokPhysics()`, JSON.stringify(er)),
+      error: (er) => console.error(
+        `Error ${Rotatingdisc.title} subscribeToHavokPhysics()`,
+        er),
       complete: () => this.finalizeSceneSetup()
     });
 
@@ -151,18 +185,21 @@ export class Rotatingdisc implements OnInit, AfterViewInit, OnDestroy {
     this.havokPlugin = new HavokPlugin(true, hk);
     // Enable physics in the scene with gravity
     // this.scene.enablePhysics(new Vector3(0, -9.8, 0), havokPlugin);
-    this.engineService.getScene()?.enablePhysics(this.sceneGravity, this.havokPlugin); // gravity-free space
+    this.engineService.getScene()?.enablePhysics(
+      this.sceneGravity,
+      this.havokPlugin
+    ); // gravity-free space
 
     // console.log('HavokPhysics initialized:', hk);
     // Enable physics in the scene with gravity
     // this.scene.enablePhysics(new Vector3(0, -9.8, 0), havokPlugin);
-    this.engineService.getScene()?.enablePhysics(this.sceneGravity, this.havokPlugin); // gravity-free space
+    this.engineService.getScene()?.enablePhysics(
+      this.sceneGravity,
+      this.havokPlugin
+    ); // gravity-free space
 
     // console.log('HavokPhysics initialized:', hk);
   }
-
-
-
 
   ngOnDestroy(): void {
 
@@ -180,7 +217,7 @@ export class Rotatingdisc implements OnInit, AfterViewInit, OnDestroy {
     // engine, scene, canvas etc.
     this.engineService.dispose();
 
-    console.log(`Debug ${this.title} ngOnDestroy Completed`);
+    console.log(`Debug ${Rotatingdisc.title} ngOnDestroy Completed`);
 
   }
 
@@ -191,11 +228,22 @@ export class Rotatingdisc implements OnInit, AfterViewInit, OnDestroy {
     if (!scene || !canvas) return;
 
     // This creates a light, aiming 0,1,0 - to the sky (non-mesh)
-    var light = new HemisphericLight("light", new Vector3(0, 1, 0), scene);
+    var light = new HemisphericLight(
+      "light",
+      new Vector3(0, 1, 0),
+      scene
+    );
     // Default intensity is 1. Let's dim the light a small amount
     light.intensity = 0.7;
 
-    this.camera = new ArcRotateCamera("ArcRotateCamera", Tools.ToRadians(60), Tools.ToRadians(85), 250, new Vector3(0, 0, 0), scene);
+    this.camera = new ArcRotateCamera(
+      "ArcRotateCamera",
+      Tools.ToRadians(60),
+      Tools.ToRadians(85),
+      250,
+      new Vector3(0, 0, 0),
+      scene
+    );
     this.camera.attachControl(canvas, true);
     this.camera.lowerRadiusLimit = 1.0;
     this.camera.upperRadiusLimit = 5000;
@@ -209,8 +257,12 @@ export class Rotatingdisc implements OnInit, AfterViewInit, OnDestroy {
 
     // World axis
     // this.bjs.worldAxis(this.scene, (this.discSize / 2) * 1.2, 0.05);
-    const world = this.bjs.Axes((this.discSize / 2) * 1.2, "Arial", 36, Space.WORLD, scene);
-
+    const world = this.bjsService.Axes(
+      (this.discSize / 2) * 1.2,
+      "Arial",
+      36,
+      Space.WORLD, scene
+    );
 
   }
 
@@ -248,7 +300,10 @@ export class Rotatingdisc implements OnInit, AfterViewInit, OnDestroy {
         //https://playground.babylonjs.com/#L49EJ7#72
         //https://playground.babylonjs.com/#JGP1I7
         //https://playground.babylonjs.com/#E9R16H#1
-        const rotation = Quaternion.RotationAxis(new Vector3(0, 1, 0), this.discRotationAmount);
+        const rotation = Quaternion.RotationAxis(
+          new Vector3(0, 1, 0),
+          this.discRotationAmount
+        );
         this.discAggregate.transformNode.rotationQuaternion = rotation;
 
         this.discAggregate.transformNode.position.x += Math.cos(this.discRotationAmount) * 0.02;
@@ -276,7 +331,10 @@ export class Rotatingdisc implements OnInit, AfterViewInit, OnDestroy {
         this.orbitOptions.colors[this.orbitPointIndex] = this.orbitColor; // orbit with red color
         this.orbitOptions.instance = this.orbit;
 
-        this.orbit = MeshBuilder.CreateLines("ls", this.orbitOptions);
+        this.orbit = MeshBuilder.CreateLines(
+          "ls",
+          this.orbitOptions
+        );
         this.orbitPointIndex++;
 
         // update display info
@@ -369,7 +427,11 @@ export class Rotatingdisc implements OnInit, AfterViewInit, OnDestroy {
     const options = {
       height: 2, diameter: this.discSize
     };
-    this.disc = MeshBuilder.CreateCylinder('disc', options, scene)
+    this.disc = MeshBuilder.CreateCylinder(
+      'disc',
+      options,
+      scene
+    );
     this.disc.position = new Vector3(0, -1, 0);
     const discLocalAxesView = new AxesViewer(scene, 3.0);
     discLocalAxesView.xAxis.parent = this.disc;
@@ -379,7 +441,15 @@ export class Rotatingdisc implements OnInit, AfterViewInit, OnDestroy {
     // this.disc.rotate()
     //https://www.euclideanspace.com/maths/geometry/affine/aroundPoint/index.htm
 
-    this.discAggregate = new PhysicsAggregate(this.disc, PhysicsShapeType.CYLINDER, { mass: 0, restitution: 0.5, friction: 1 });
+    this.discAggregate = new PhysicsAggregate(
+      this.disc,
+      PhysicsShapeType.CYLINDER,
+      {
+        mass: 0,
+        restitution: 0.5,
+        friction: 1
+      }
+    );
     // this.discAggregate.body.setMotionType(PhysicsMotionType.DYNAMIC);
     // this.discAggregate.body.setPrestepType(PhysicsPrestepType.ACTION);
 
@@ -391,15 +461,34 @@ export class Rotatingdisc implements OnInit, AfterViewInit, OnDestroy {
     // sphere
     // https://doc.babylonjs.com/typedoc/classes/BABYLON.Debug.AxesViewer
 
-    this.sphere = MeshBuilder.CreateSphere("sphere", { diameter: this.sphereRadius * 2, segments: 32 }, scene);
+    this.sphere = MeshBuilder.CreateSphere(
+      "sphere",
+      {
+        diameter: this.sphereRadius * 2,
+        segments: 32
+      },
+      scene
+    );
     this.sphere.position = this.sphereInitialPosition.clone();
-    const locaAxes = new AxesViewer(scene, this.sphereRadius * 1.2);
+    const locaAxes = new AxesViewer(
+      scene,
+      this.sphereRadius * 1.2
+    );
 
     locaAxes.xAxis.parent = this.sphere;
     locaAxes.yAxis.parent = this.sphere;
     locaAxes.zAxis.parent = this.sphere;
 
-    this.sphereAggregate = new PhysicsAggregate(this.sphere, PhysicsShapeType.SPHERE, { mass: this.sphereMass, restitution: 0.75, friction: 1 }, scene);
+    this.sphereAggregate = new PhysicsAggregate(
+      this.sphere,
+      PhysicsShapeType.SPHERE,
+      {
+        mass: this.sphereMass,
+        restitution: 0.75,
+        friction: 1
+      },
+      scene
+    );
     // this.sphereAggregate.body.setMotionType(PhysicsMotionType.DYNAMIC);
     // this.sphereAggregate.body.setPrestepType(PhysicsPrestepType.ACTION);
 
@@ -422,7 +511,11 @@ export class Rotatingdisc implements OnInit, AfterViewInit, OnDestroy {
       updatable: true
     }
 
-    this.orbit = MeshBuilder.CreateLines("ls", this.orbitOptions, scene);
+    this.orbit = MeshBuilder.CreateLines(
+      "ls",
+      this.orbitOptions,
+      scene
+    );
     this.orbitPointIndex++;
 
     this.displayInfo = {
@@ -458,7 +551,14 @@ export class Rotatingdisc implements OnInit, AfterViewInit, OnDestroy {
 
   private updatePhysicsData() {
 
-    if (this.sphere == null || this.sphereAggregate == null || this.disc == null || this.discAggregate == null) { return; }
+    if (
+      this.sphere == null ||
+      this.sphereAggregate == null ||
+      this.disc == null ||
+      this.discAggregate == null
+    ) {
+      return;
+    }
 
 
     // current metadata of the sphere

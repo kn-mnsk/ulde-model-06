@@ -1,13 +1,43 @@
-import { Component, OnInit, AfterViewInit, Inject, PLATFORM_ID, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+// src/ulde/assets/bjsgraps/components/bjs004/shooting-boxes.ts
 
-import { HavokPhysicsWithBindings } from "@babylonjs/havok";
-import { Tools, ArcRotateCamera, Camera, DirectionalLight, Mesh, MeshBuilder, Scene, Vector3, Matrix, Texture, HavokPlugin, PhysicsAggregate, PhysicsShapeType, StandardMaterial, ShadowGenerator, Color3, Space, Material } from '@babylonjs/core';
+import {
+  Component,
+  OnInit,
+  AfterViewInit,
+  ViewChild,
+  ElementRef,
+  OnDestroy
+} from '@angular/core';
+
+import {
+  Tools,
+  ArcRotateCamera,
+  Camera,
+  DirectionalLight,
+  MeshBuilder,
+  Scene,
+  Vector3,
+  Matrix,
+  Texture,
+  HavokPlugin,
+  PhysicsAggregate,
+  PhysicsShapeType,
+  StandardMaterial,
+  ShadowGenerator,
+  Color3,
+  Space,
+  Material
+} from '@babylonjs/core';
 import * as GUI from "@babylonjs/gui"
+import { HavokPhysicsWithBindings } from "@babylonjs/havok";
 
 import { Subscription, tap } from 'rxjs';
 
-import { EngineService, BjsService } from '../../services';
+import {
+  EngineService,
+  BjsService
+} from '@ulde/assets';
+import { isBrowser } from '@ulde/tools';
 
 @Component({
   selector: 'app-shooting-boxes',
@@ -15,34 +45,33 @@ import { EngineService, BjsService } from '../../services';
   templateUrl: './shooting-boxes.html',
   styleUrl: './shooting-boxes.scss'
 })
-export class ShootingBoxes implements OnInit, AfterViewInit, OnDestroy {
+export class ShootingBoxes
+  implements OnInit, AfterViewInit, OnDestroy {
 
-  exampleId = "eg04";
-  title = `${this.exampleId}: Shooting Boxes`;
+  static readonly graphId: string = 'bjs001';
+  static readonly title = `${ShootingBoxes.graphId}: Shooting Boxes`;
 
   @ViewChild('rendererCanvas', { static: true })
-  public rendererCanvas: ElementRef<HTMLCanvasElement> = {} as ElementRef<HTMLCanvasElement>;
+  public rendererCanvas!: ElementRef<HTMLCanvasElement>;
 
-  private camera: ArcRotateCamera = {} as ArcRotateCamera;
-  private light: DirectionalLight = {} as DirectionalLight;
+  private camera!: ArcRotateCamera;
+  private light!: DirectionalLight;
+  private havokPhysicsSubscription!: Subscription;
 
-  private havokPhysicsSubscription: Subscription = {} as Subscription;
-
-  private auxClickSubscription: Subscription = {} as Subscription;
+  private auxClickSubscription!: Subscription;
 
   private textBlock: GUI.TextBlock = new GUI.TextBlock();
 
   constructor(
     private engineService: EngineService,
-    private bjs: BjsService,
-    @Inject(PLATFORM_ID) private platformId: Object
+    private bjsService: BjsService,
   ) { }
 
   ngOnInit() { }
 
   ngAfterViewInit() {
     // Initialize BabylonJS engine only if the platform is the browser
-    if (isPlatformBrowser(this.platformId)) {
+    if (isBrowser()) {
 
       this.initializeEngineAndScene();
 
@@ -51,10 +80,14 @@ export class ShootingBoxes implements OnInit, AfterViewInit, OnDestroy {
 
   private async initializeEngineAndScene(): Promise<void> {
 
-    await this.engineService.init(this.rendererCanvas.nativeElement, 1080, 720);
+    await this.engineService.init(
+      this.rendererCanvas.nativeElement,
+      1080,
+      720
+    );
 
-    this.auxClickSubscription = this.engineService.getAuxClickObservable()
-      .pipe(
+    this.auxClickSubscription = this.engineService.getAuxClickObservable().
+      pipe(
         tap(
           {
             complete: () => {
@@ -62,12 +95,16 @@ export class ShootingBoxes implements OnInit, AfterViewInit, OnDestroy {
               // this.ballAggregate.dispose();
             }
           })
-      )
-      .subscribe({
+      ).
+      subscribe({
         next: (event: MouseEvent) => {
           const scene = this.engineService.getScene();
           if (scene) {
-            this.fireBall(scene, this.camera, this.textBlock);
+            this.fireBall(
+              scene,
+              this.camera,
+              this.textBlock
+            );
           }
         }
       });
@@ -80,16 +117,27 @@ export class ShootingBoxes implements OnInit, AfterViewInit, OnDestroy {
 
     this.havokPhysicsSubscription = this.engineService.getHavokPhysicsObserbable().subscribe({
       next: hk => this.setupPhysics(hk),
-      error: (er) => console.error(`Error ${this.title} subscribeToHavokPhysics()`, JSON.stringify(er)),
+      error: (er) => console.error(
+        `Error ${ShootingBoxes.title} subscribeToHavokPhysics()`,
+        er),
       complete: () => this.finalizeSceneSetup()
     });
 
   }
 
-  private setupPhysics(hk: HavokPhysicsWithBindings): void {
-    const havokPlugin = new HavokPlugin(true, hk);
+  private setupPhysics(
+    hk: HavokPhysicsWithBindings
+  ): void {
+
+    const havokPlugin = new HavokPlugin(
+      true,
+      hk
+    );
     // Enable physics in the scene with gravity
-    this.engineService.getScene()?.enablePhysics(new Vector3(0, -9.8, 0), havokPlugin);
+    this.engineService.getScene()?.enablePhysics(
+      new Vector3(0, -9.8, 0),
+      havokPlugin
+    );
     // console.log('HavokPhysics initialized:', hk);
   }
 
@@ -115,8 +163,7 @@ export class ShootingBoxes implements OnInit, AfterViewInit, OnDestroy {
 
     this.engineService.dispose();
 
-    console.log(`Debug ${this.title} ngOnDestroy completed`);
-
+    console.log(`Debug ${ShootingBoxes.title} ngOnDestroy completed`);
 
   }
 
@@ -128,15 +175,28 @@ export class ShootingBoxes implements OnInit, AfterViewInit, OnDestroy {
 
     const scene = this.engineService.getScene();
     const canvas = this.engineService.getCanvas();
-    if (scene === null || canvas === null) return;
+    if (
+      scene === null ||
+      canvas === null
+    ) return;
 
     // This creates a light, aiming 0,1,0 - to the sky (non-mesh)
-    this.light = new DirectionalLight("sun", new Vector3(-1, -1, -1), scene);
+    this.light = new DirectionalLight(
+      "sun",
+      new Vector3(-1, -1, -1),
+      scene
+    );
     this.light.position = new Vector3(0, -10, 20);
     this.light.autoCalcShadowZBounds = true;
     this.light.autoUpdateExtends = true;
 
-    this.camera = new ArcRotateCamera("ArcRotateCamera", Tools.ToRadians(90), Tools.ToRadians(80), 60, new Vector3(0, 0, 0), scene);
+    this.camera = new ArcRotateCamera(
+      "ArcRotateCamera",
+      Tools.ToRadians(90),
+      Tools.ToRadians(80), 60,
+      new Vector3(0, 0, 0),
+      scene
+    );
     this.camera.attachControl(canvas, true);
     this.camera.lowerRadiusLimit = 1.0;
     this.camera.upperRadiusLimit = 1000;
@@ -147,8 +207,18 @@ export class ShootingBoxes implements OnInit, AfterViewInit, OnDestroy {
 
     // Our built-in 'ground' shape.
     const size = 20;
-    const ground = MeshBuilder.CreateGround("ground", { width: size, height: size }, scene);
-    const groundMat = new StandardMaterial("groundMat", scene);
+    const ground = MeshBuilder.CreateGround(
+      "ground",
+      {
+        width: size,
+        height: size
+      },
+      scene
+    );
+    const groundMat = new StandardMaterial(
+      "groundMat",
+      scene)
+      ;
     groundMat.diffuseColor = new Color3(0, 1, 1);
     groundMat.transparencyMode = Material.MATERIAL_ALPHATESTANDBLEND;
     groundMat.alpha = 0.3;
@@ -156,13 +226,33 @@ export class ShootingBoxes implements OnInit, AfterViewInit, OnDestroy {
     ground.receiveShadows = true;
 
     // create physics objects from ground mesh
-    const groundAggregate = new PhysicsAggregate(ground, PhysicsShapeType.BOX, { mass: 0, friction: 0.5, restitution: 0.5 }, scene);
+    const groundAggregate = new PhysicsAggregate(
+      ground,
+      PhysicsShapeType.BOX,
+      {
+        mass: 0,
+        friction: 0.5,
+        restitution: 0.5
+      },
+      scene
+    );
 
     // Create crate material and crate box
-    const boxMaterial = new StandardMaterial("Box Material", scene);
-    boxMaterial.diffuseTexture = new Texture("assets/physics/textures/babylonphysicstutorials/crate.jpg", scene);
+    const boxMaterial = new StandardMaterial(
+      "Box Material",
+      scene
+    );
+    boxMaterial.diffuseTexture = new Texture(
+      "ulde/assets/textures/babylonjs/crate.jpg",
+      scene
+    );
 
-    const b = MeshBuilder.CreateBox("box", { size: 1.0 }, scene);
+    const b = MeshBuilder.CreateBox(
+      "box",
+      {
+        size: 1.0
+      },
+      scene);
     b.material = boxMaterial;
     b.isVisible = false;
     const boxes: any[] = [];
@@ -178,14 +268,26 @@ export class ShootingBoxes implements OnInit, AfterViewInit, OnDestroy {
         box.position.y = y + 0.5;
 
         // Create crate physics object
-        const boxAggregate = new PhysicsAggregate(box, PhysicsShapeType.BOX, { mass: 1, friction: 0.5, restitution: 0.6 }, scene);
+        const boxAggregate = new PhysicsAggregate(
+          box,
+          PhysicsShapeType.BOX,
+          {
+            mass: 1,
+            friction: 0.5,
+            restitution: 0.6
+          },
+          scene
+        );
         ++NUM_BOXES;
       }
       y++;
     }
 
     // Create a shadow generator
-    const shadowGenerator = new ShadowGenerator(1024, this.light);
+    const shadowGenerator = new ShadowGenerator(
+      1024,
+      this.light)
+      ;
     shadowGenerator.setDarkness(0.5);
     boxes.forEach(box => shadowGenerator.addShadowCaster(box));
 
@@ -198,7 +300,7 @@ export class ShootingBoxes implements OnInit, AfterViewInit, OnDestroy {
       });
     }, 500);
 
-    // GUI text sertting on screen
+    // GUI text setting on screen
     const ui = GUI.AdvancedDynamicTexture.CreateFullscreenUI("UI");
     const stackPanel = new GUI.StackPanel("Panel");
     stackPanel.width = "60%";
@@ -251,7 +353,13 @@ export class ShootingBoxes implements OnInit, AfterViewInit, OnDestroy {
           */
 
     // World axis
-    const world = this.bjs.Axes((size / 2) * 1.0, "Arial", 36, Space.WORLD, scene);
+    const world = this.bjsService.Axes(
+      (size / 2) * 1.0,
+      "Arial",
+      36,
+      Space.WORLD,
+      scene
+    );
 
   }
   /**
@@ -264,39 +372,72 @@ export class ShootingBoxes implements OnInit, AfterViewInit, OnDestroy {
    * @param ballspeed
    * @param textblock
    */
-  private fireBall(scene: Scene, camera: Camera, textblock: GUI.TextBlock): void {
+  private fireBall(
+    scene: Scene,
+    camera: Camera,
+    textblock: GUI.TextBlock
+  ): void {
 
     // console.log(`Debug: eg04 fireBall begin, ballAggregate=`, ballAggregate);
 
-    const ray = scene.createPickingRay(scene.pointerX, scene.pointerY, Matrix.Identity(), camera);
+    const ray = scene.createPickingRay(
+      scene.pointerX,
+      scene.pointerY,
+      Matrix.Identity(),
+      camera
+    );
 
     const ballMass = 1;
     const ballRadius = 0.4;
     const ballSpeed = 100;
 
-    const ball = MeshBuilder.CreateSphere("sphere", { diameter: ballRadius * 2, segments: 16 }, this.engineService.getScene() ?? undefined);
+    const ball = MeshBuilder.CreateSphere(
+      "sphere",
+      {
+        diameter: ballRadius * 2,
+        segments: 16
+      },
+      this.engineService.getScene() ?? undefined
+    );
     ball.receiveShadows = true;
     ball.isVisible = false;
     // Create our projectile sphere
-    const ballMaterial = new StandardMaterial("ballMat", this.engineService.getScene() ?? undefined);
+    const ballMaterial = new StandardMaterial(
+      "ballMat",
+      this.engineService.getScene() ?? undefined
+    );
     ballMaterial.diffuseColor = new Color3(1, 0, 0);
 
     ball.material = ballMaterial;
 
-
     // ballAggregate?.dispose();// dispose previous ball agregate
     ball.position = ray.origin;
     ball.isVisible = true;
-    const ballAggregate = new PhysicsAggregate(ball, PhysicsShapeType.SPHERE, { mass: ballMass, friction: 0.5, restitution: 0.5 }, scene);
+    const ballAggregate = new PhysicsAggregate(
+      ball,
+      PhysicsShapeType.SPHERE,
+      {
+        mass: ballMass,
+        friction: 0.5,
+        restitution: 0.5
+      }, scene
+    );
 
-    const vel = ray.direction.multiplyByFloats(ballSpeed, ballSpeed, ballSpeed);
+    const vel = ray.direction.multiplyByFloats(
+      ballSpeed,
+      ballSpeed,
+      ballSpeed
+    );
 
     textblock.text = `Scene pointer:\n`;
     textblock.text += `  X: ${scene.pointerX}, Y:${scene.pointerY}\n`;
     textblock.text += `Ray:\n`;
     textblock.text += `  Origin: ${ray.origin}\n`;
     textblock.text += `  Direction: ${ray.direction}\n`;
-    console.log(`Ray Origin: ${ray.origin}, Ray Direction: ${ray.direction}`);
+    console.log(
+      `Ray Origin: ${ray.origin},
+      \nRay Direction: ${ray.direction}`
+    );
 
     textblock.text += `\nball:\n`;
     textblock.text += `  Position: ${ball.position}\n`;
@@ -304,7 +445,10 @@ export class ShootingBoxes implements OnInit, AfterViewInit, OnDestroy {
     console.log(`Ball Position: ${ball.position}, Velocity: ${vel}`);
 
     ballAggregate!.body.setLinearVelocity(vel); // Use body from PhysicsAggregate
-    ballAggregate!.body.applyImpulse(vel, ball.absolutePosition); // Use body from PhysicsAggregate
+    ballAggregate!.body.applyImpulse(
+      vel,
+      ball.absolutePosition
+    ); // Use body from PhysicsAggregate
 
     console.log(`Debug: eg04 fireBall end, ballAggregate=`, ballAggregate);
 

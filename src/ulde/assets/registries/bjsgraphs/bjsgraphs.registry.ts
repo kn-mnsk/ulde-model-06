@@ -1,10 +1,16 @@
 
 // src/ulde/assets/registries/bjsgraphs/bjsgraps.registry.ts
 
+/*
+* The rgistry was programatically generated
+* Date generated: 2026/12/19 15:32:12 JST
+*/
+
 import {Type} from '@angular/core';
 
 export interface ULDEBjsGraphResource {
   graphId: string;
+  fileName: string;
   loader: () => Promise<Type<any>>;
 };
 
@@ -13,63 +19,73 @@ export interface ULDEBjsGraphResource {
  */
 export const ULDE_BJSGRAPH_REGISTRY: Record<string, ULDEBjsGraphResource> = {
 
-    'bjsgraphs/components/bjs001/simple-scene':
+    'bjs001':
       {
-        graphId: 'bjsgraphs/components/bjs001/simple-scene',
+        graphId: 'bjs001',
+        fileName: 'simple-scene',
         loader: () => import('../../bjsgraphs/components/bjs001/simple-scene').then(m => m.default)
       },
 
-    'bjsgraphs/components/bjs002/simple-box':
+    'bjs002':
       {
-        graphId: 'bjsgraphs/components/bjs002/simple-box',
+        graphId: 'bjs002',
+        fileName: 'simple-box',
         loader: () => import('../../bjsgraphs/components/bjs002/simple-box').then(m => m.default)
       },
 
-    'bjsgraphs/components/bjs003/multiple-boxes':
+    'bjs003':
       {
-        graphId: 'bjsgraphs/components/bjs003/multiple-boxes',
+        graphId: 'bjs003',
+        fileName: 'multiple-boxes',
         loader: () => import('../../bjsgraphs/components/bjs003/multiple-boxes').then(m => m.default)
       },
 
-    'bjsgraphs/components/bjs004/shooting-boxes':
+    'bjs004':
       {
-        graphId: 'bjsgraphs/components/bjs004/shooting-boxes',
+        graphId: 'bjs004',
+        fileName: 'shooting-boxes',
         loader: () => import('../../bjsgraphs/components/bjs004/shooting-boxes').then(m => m.default)
       },
 
-    'bjsgraphs/components/bjs005/cloth':
+    'bjs005':
       {
-        graphId: 'bjsgraphs/components/bjs005/cloth',
+        graphId: 'bjs005',
+        fileName: 'cloth',
         loader: () => import('../../bjsgraphs/components/bjs005/cloth').then(m => m.default)
       },
 
-    'bjsgraphs/components/bjs006/softball':
+    'bjs006':
       {
-        graphId: 'bjsgraphs/components/bjs006/softball',
+        graphId: 'bjs006',
+        fileName: 'softball',
         loader: () => import('../../bjsgraphs/components/bjs006/softball').then(m => m.default)
       },
 
-    'bjsgraphs/components/bjs007/simpleball':
+    'bjs007':
       {
-        graphId: 'bjsgraphs/components/bjs007/simpleball',
+        graphId: 'bjs007',
+        fileName: 'simpleball',
         loader: () => import('../../bjsgraphs/components/bjs007/simpleball').then(m => m.default)
       },
 
-    'bjsgraphs/components/bjs008/centrifugal':
+    'bjs008':
       {
-        graphId: 'bjsgraphs/components/bjs008/centrifugal',
+        graphId: 'bjs008',
+        fileName: 'centrifugal',
         loader: () => import('../../bjsgraphs/components/bjs008/centrifugal').then(m => m.default)
       },
 
-    'bjsgraphs/components/bjs009/rotatingdisc':
+    'bjs009':
       {
-        graphId: 'bjsgraphs/components/bjs009/rotatingdisc',
+        graphId: 'bjs009',
+        fileName: 'rotatingdisc',
         loader: () => import('../../bjsgraphs/components/bjs009/rotatingdisc').then(m => m.default)
       },
 
-    'bjsgraphs/components/bjs010/spheresurface':
+    'bjs010':
       {
-        graphId: 'bjsgraphs/components/bjs010/spheresurface',
+        graphId: 'bjs010',
+        fileName: 'spheresurface',
         loader: () => import('../../bjsgraphs/components/bjs010/spheresurface').then(m => m.default)
       },
 };

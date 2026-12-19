@@ -8,8 +8,8 @@ import {
 import { ULDEExecutionContext } from "@ulde/types";
 import { isBrowser } from "@ulde/tools";
 
-export class UldeGraphLinkPlugin implements
-  ULDEPluginInstance {
+export class UldeGraphLinkPlugin
+  implements ULDEPluginInstance {
 
   pluginKind: ULDEPluginKind = 'navigation';
   pluginName = "UldeGraphLinkPlugin";
@@ -40,7 +40,7 @@ export class UldeGraphLinkPlugin implements
     }
 
     const graphLinks = markdownHost.querySelectorAll(
-      'a[href^="#graphId:bjsgraphs/"]'
+      'a[href^="#graphId:"]'
     );
 
     // console.log(

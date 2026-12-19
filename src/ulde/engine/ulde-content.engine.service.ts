@@ -1,9 +1,10 @@
 // src/ulde/engine/ulde-content.engine.service.ts
 
 import { Injectable } from '@angular/core';
-
 import { Router } from '@angular/router';
-import { fetchWithRetry, isBrowser } from '@ulde/tools';
+
+import { DOC_REGISTRY } from '@ulde/assets';
+import { isBrowser } from '@ulde/tools';
 
 
 import MarkdownIt from 'markdown-it';
@@ -28,10 +29,27 @@ export class ContentEngineService {
 
     if (!isBrowser()) return undefined;
 
-     const url = `ulde/assets/${pageId}.md`;
+
+    const url = DOC_REGISTRY[pageId]?.filePath;
+    if (!url) {
+      const ok = await this.router.navigate(
+        ['/PageError'],
+        {
+          state: {
+            title: `[ContentEngineService] loadPage() error`,
+            message: `Failed to load markdown file: ${pageId}`,
+            url: `Fetch url: ${url}`
+          }
+        }
+      );
+      return undefined
+
+    }
+    //  const url = `ulde/assets/${pageId}.md`;
     // const url = 'ulde/assets/does-not-exist.md';
 
     try {
+
 
       const response = await fetch(url);
 

@@ -1,16 +1,57 @@
-import { Component, OnInit, AfterViewInit, Inject, PLATFORM_ID, ViewChild, ElementRef, OnDestroy, Signal, signal, computed } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+// src/ulde/assets/bjsgraps/components/bjs007/simpleball.ts
 
+import {
+  Component,
+  OnInit,
+  AfterViewInit,
+  ElementRef,
+  OnDestroy,
+  Signal,
+  signal,
+  computed,
+  ViewChild,
+} from '@angular/core';
+
+import {
+  WebGPUEngine,
+  Mesh,
+  Camera,
+  ArcRotateCamera,
+  Tools,
+  MeshBuilder,
+  Scene, Vector3,
+  HavokPlugin,
+  PhysicsAggregate,
+  PhysicsShapeType,
+  StandardMaterial,
+  ShadowGenerator,
+  Color3,
+  DistanceConstraint,
+  VertexBuffer,
+  TransformNode,
+  Nullable,
+  FloatArray,
+  IndicesArray,
+  HemisphericLight,
+  Space
+} from '@babylonjs/core';
 import { HavokPhysicsWithBindings } from "@babylonjs/havok";
-import { WebGPUEngine, Mesh, Camera, ArcRotateCamera, Tools, MeshBuilder, Scene, Vector3, HavokPlugin, PhysicsAggregate, PhysicsShapeType, StandardMaterial, ShadowGenerator, Color3, DistanceConstraint, VertexBuffer, TransformNode, Nullable, FloatArray, IndicesArray, HemisphericLight, Space } from '@babylonjs/core';
 
 import { Subscription } from 'rxjs';
 
-import { EngineService, BjsService } from '../../services';
+import {
+  EngineService,
+  BjsService
+} from '@ulde/assets';
+import { isBrowser } from '@ulde/tools';
 
 interface MeshMetadata {
   lesserCircleId: number | null, // lesser circle where the sphere blongs to
-  linked: { index: number, distance: number, constaint: DistanceConstraint }[], // indices of clothSpheres elements, which are linked by havokPhysics constraint, and distances between itself and its linked ones for later use
+  linked: {
+    index: number,
+    distance: number,
+    constaint: DistanceConstraint
+  }[], // indices of clothSpheres elements, which are linked by havokPhysics constraint, and distances between itself and its linked ones for later use
   initialPosition: Vector3,
   aggregate: PhysicsAggregate // for PhysicsAggreagte of s
 };
@@ -38,38 +79,41 @@ interface DisplayInfo {
   templateUrl: './simpleball.html',
   styleUrl: './simpleball.scss'
 })
-export class Simpleball implements OnInit, AfterViewInit, OnDestroy {
+export class Simpleball
+  implements OnInit, AfterViewInit, OnDestroy {
 
-  exampleId = "eg07";
-  title = `${this.exampleId}: Simple Ball`;
+  static readonly graphId: string = 'bjs007';
+  static readonly title = `${Simpleball.graphId}: Simple Ball`;
 
   @ViewChild('rendererCanvas', { static: true })
-  public rendererCanvas: ElementRef<HTMLCanvasElement> = {} as ElementRef<HTMLCanvasElement>;
-  @ViewChild('massPoints', { static: true }) public massPoints: ElementRef<HTMLElement> = {} as ElementRef<HTMLElement>;
+  public rendererCanvas!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('massPoints', { static: true })
+  public massPoints!: ElementRef<HTMLElement>;
 
-  private havokPlugin: HavokPlugin = {} as HavokPlugin;
-  private camera: ArcRotateCamera = {} as ArcRotateCamera;
-  private light: HemisphericLight = {} as HemisphericLight;
+  private havokPlugin!: HavokPlugin;
+  private camera!: ArcRotateCamera;
+  private light!: HemisphericLight;
 
   private initialBallDiamter = 2.0;
   private ballDiamter = 6
   private ground: Mesh = {} as Mesh;
-  private groundAggregate: PhysicsAggregate = {} as PhysicsAggregate;
+  private groundAggregate!: PhysicsAggregate;
 
-  private simpleball: Mesh = {} as Mesh;
-  private simpleballAggregate: PhysicsAggregate = {} as PhysicsAggregate;;
+  private simpleball!: Mesh;
+  private simpleballAggregate!: PhysicsAggregate;
   private simpleballPositionKind: Nullable<FloatArray> = [];
   public simpleballVerticesVec3: Vector3[] = [];
-  NumVerticesOfSimpleball = computed<number>(()=> this.simpleballVerticesVec3.length);
+  NumVerticesOfSimpleball = computed<number>(() =>
+    this.simpleballVerticesVec3.length
+  );
   private simpleIndices: Nullable<IndicesArray> = [];
 
   private softbody: MassPoint[] = [];
 
-
   private elapsedTime = 0; // milliseconds
-  private shadowGenerator: ShadowGenerator = {} as ShadowGenerator;
+  private shadowGenerator!: ShadowGenerator;
 
-  private CoT: TransformNode = {} as TransformNode;
+  private CoT!: TransformNode;
 
   private simpleballs: Mesh[] = []; // Array to track fire balls
   public gravity: Vector3 = Vector3.Zero();
@@ -78,26 +122,20 @@ export class Simpleball implements OnInit, AfterViewInit, OnDestroy {
 
   public numMassPoints: Signal<number> = signal(0);
 
-  public displayInfo: DisplayInfo = {} as DisplayInfo;
+  public displayInfo!: DisplayInfo;
 
   // public numMassPoints: number = 0;
 
-  public isBrowser: boolean = false;
-
   constructor(
     private engineService: EngineService,
-    private bjs: BjsService,
-    @Inject(PLATFORM_ID) private platformId: Object) {
-    if (isPlatformBrowser(this.platformId)) {
-      this.isBrowser = true;
-    }
-  }
+    private bjsService: BjsService,
+  ) { }
 
   ngOnInit() { }
 
   async ngAfterViewInit() {
     // Initialize BabylonJS engine only if the platform is the browser
-    if (this.isBrowser) {
+    if (isBrowser()) {
 
       this.initializeEngineAndScene();
 
@@ -107,7 +145,12 @@ export class Simpleball implements OnInit, AfterViewInit, OnDestroy {
 
   private async initializeEngineAndScene(): Promise<void> {
 
-    await this.engineService.init(this.rendererCanvas.nativeElement, 1080, 720, WebGPUEngine);
+    await this.engineService.init(
+      this.rendererCanvas.nativeElement,
+      1080,
+      720,
+      WebGPUEngine
+    );
     this.subscribeToHavokPhysics();
 
   }
@@ -116,18 +159,27 @@ export class Simpleball implements OnInit, AfterViewInit, OnDestroy {
 
     this.havokPhysicsSubscription = this.engineService.getHavokPhysicsObserbable().subscribe({
       next: hk => this.setupPhysics(hk),
-      error: (er) => console.error(`Error ${this.title} subscribeToHavokPhysics()`, JSON.stringify(er)),
+      error: (er) => console.error(
+        `Error ${Simpleball.title} subscribeToHavokPhysics()`,
+        er
+      ),
       complete: () => this.finalizeSceneSetup()
     });
 
   }
 
-  private setupPhysics(hk: HavokPhysicsWithBindings): void {
+  private setupPhysics(
+    hk: HavokPhysicsWithBindings
+  ): void {
     this.havokPlugin = new HavokPlugin(true, hk);
     // Enable physics in the scene with gravity
     const assumedFramesPerSecond = 1; // normal = 1, slower > 1
     const identityGravity = new Vector3(1, 1, 1);
-    this.gravity = identityGravity.multiplyByFloats(0.0 / assumedFramesPerSecond, -0 / assumedFramesPerSecond, 0.0 / assumedFramesPerSecond);
+    this.gravity = identityGravity.multiplyByFloats(
+      0.0 / assumedFramesPerSecond,
+      -0 / assumedFramesPerSecond,
+      0.0 / assumedFramesPerSecond
+    );
     this.engineService.getScene()?.enablePhysics(this.gravity, this.havokPlugin);
     // this.scene.enablePhysics(this.gravity, this.havokPlugin);
 
@@ -273,7 +325,7 @@ export class Simpleball implements OnInit, AfterViewInit, OnDestroy {
     // engine, scene, canvas etc.
     this.engineService.dispose();
 
-    console.log(`Debug ${this.title} ngOnDestroy Completed`);
+    console.log(`Debug ${Simpleball.title} ngOnDestroy Completed`);
   }
 
 
@@ -286,14 +338,24 @@ export class Simpleball implements OnInit, AfterViewInit, OnDestroy {
 
     const scene = this.engineService.getScene();
     const canvas = this.engineService.getCanvas();
-    if (scene === null || canvas === null) return;
+    if (
+      scene === null ||
+      canvas === null
+    ) return;
 
     // This creates a light, aiming 0,1,0 - to the sky (non-mesh)
     var light = new HemisphericLight("light", new Vector3(0, 1, 0), scene);
     // Default intensity is 1. Let's dim the light a small amount
     light.intensity = 0.7;
 
-    this.camera = new ArcRotateCamera("ArcRotateCamera", Tools.ToRadians(0), Tools.ToRadians(85), 35, new Vector3(0, 0, 0), scene);
+    this.camera = new ArcRotateCamera(
+      "ArcRotateCamera",
+      Tools.ToRadians(0),
+      Tools.ToRadians(85),
+      35,
+      new Vector3(0, 0, 0),
+      scene
+    );
     this.camera.attachControl(canvas, true);
     this.camera.lowerRadiusLimit = 1.0;
     this.camera.upperRadiusLimit = 1000;
@@ -306,9 +368,21 @@ export class Simpleball implements OnInit, AfterViewInit, OnDestroy {
     const size = 20;
     const debugGenerateGround = false;
     if (debugGenerateGround) {
-      this.ground = MeshBuilder.CreateGround("ground", { width: size, height: size, subdivisions: 1, updatable: true }, scene);
+      this.ground = MeshBuilder.CreateGround(
+        "ground",
+        {
+          width: size,
+          height: size,
+          subdivisions: 1,
+          updatable: true
+        },
+        scene
+      );
       this.ground.position = new Vector3(0, 0, 0);
-      const groundMaterial = new StandardMaterial("groundMat", scene);
+      const groundMaterial = new StandardMaterial(
+        "groundMat",
+        scene
+      );
       // groundMaterial.diffuseColor = new Color3(0.2, 0.1, 0.3);
       groundMaterial.diffuseColor = Color3.Magenta().add(Color3.Yellow());
       groundMaterial.backFaceCulling = false;
@@ -316,7 +390,16 @@ export class Simpleball implements OnInit, AfterViewInit, OnDestroy {
       this.ground.receiveShadows = true;
       this.ground.isVisible = true; // debug
 
-      this.groundAggregate = new PhysicsAggregate(this.ground, PhysicsShapeType.BOX, { mass: 0.0, friction: 0.5, restitution: 0.5 }, scene);
+      this.groundAggregate = new PhysicsAggregate(
+        this.ground,
+        PhysicsShapeType.BOX,
+        {
+          mass: 0.0,
+          friction: 0.5,
+          restitution: 0.5
+        },
+        scene
+      );
       this.groundAggregate.body.setCollisionCallbackEnabled(true);
 
     }
@@ -328,7 +411,15 @@ export class Simpleball implements OnInit, AfterViewInit, OnDestroy {
     // Center of transfoem node
     this.CoT = new TransformNode("root", scene);
 
-    this.simpleball = MeshBuilder.CreateSphere("sphere", { diameter: this.ballDiamter, segments: 24, updatable: true }, scene);
+    this.simpleball = MeshBuilder.CreateSphere(
+      "sphere",
+      {
+        diameter: this.ballDiamter,
+        segments: 24,
+        updatable: true
+      },
+      scene
+    );
     // this.simpleball.parent = this.CoT;
 
     // Move the sphere upward at 4 units
@@ -396,13 +487,27 @@ export class Simpleball implements OnInit, AfterViewInit, OnDestroy {
     let coreMass = this.softbody.length * 100;
     this.simpleballVerticesVec3.forEach((v, idx) => {
 
-      const meshbody = MeshBuilder.CreateSphere(`point-${idx}`, { diameter: 0.03 }, scene);
+      const meshbody = MeshBuilder.CreateSphere(
+        `point-${idx}`,
+        {
+          diameter: 0.03
+        },
+        scene
+      );
       // meshbody.parent = this.CoT;
       meshbody.material = pointMaterial;
       meshbody.position = v.clone();
       // meshbody.setAbsolutePosition(massPointOffset);
       const mass = 0.1;
-      const aggregate = new PhysicsAggregate(meshbody, PhysicsShapeType.SPHERE, { mass: mass, restitution: 0.5, friction: 0.5 });
+      const aggregate = new PhysicsAggregate(
+        meshbody,
+        PhysicsShapeType.SPHERE,
+        {
+          mass: mass,
+          restitution: 0.5,
+          friction: 0.5
+        }
+      );
       // aggregate.body.setAngularVelocity(v);
 
       // set initial velocity
@@ -420,7 +525,11 @@ export class Simpleball implements OnInit, AfterViewInit, OnDestroy {
       // const velocityV = Math.sqrt(r.length() * omega);
       const velocityV = r.length() * omega;
 
-      const velocity = tangent.multiplyByFloats(velocityV, velocityV, velocityV);
+      const velocity = tangent.multiplyByFloats(
+        velocityV,
+        velocityV,
+        velocityV
+      );
       // apply velocity toward tangent
       aggregate.body.setLinearVelocity(velocity);
 
@@ -457,7 +566,13 @@ export class Simpleball implements OnInit, AfterViewInit, OnDestroy {
     // World axis
     // this.bjs.worldAxis(this.scene, (size / 2) * 3 / 4, 0.05);
 
-    const world = this.bjs.Axes((size / 2) * 3 / 4, "Arial", 36, Space.WORLD, this.engineService.getScene() ?? {} as Scene);
+    const world = this.bjsService.Axes(
+      (size / 2) * 3 / 4,
+      "Arial",
+      36,
+      Space.WORLD,
+      this.engineService.getScene() ?? {} as Scene
+    );
 
   }
 

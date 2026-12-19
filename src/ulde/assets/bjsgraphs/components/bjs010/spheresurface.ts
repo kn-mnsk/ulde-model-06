@@ -1,14 +1,43 @@
-import { Component, OnInit, AfterViewInit, Inject, PLATFORM_ID, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+// src/ulde/assets/bjsgraps/components/bjs010/spheresurface.ts
+
+import {
+  Component,
+  OnInit,
+  AfterViewInit,
+  ViewChild,
+  ElementRef,
+  OnDestroy
+} from '@angular/core';
+
 import { Subscription } from 'rxjs';
 
+import {
+  Color4,
+  ArcRotateCamera,
+  Camera,
+  HemisphericLight,
+  MeshBuilder,
+  Texture,
+  Tools,
+  Vector3,
+  HavokPlugin,
+  PhysicsAggregate,
+  Mesh,
+  Nullable,
+  LinesMesh,
+  Color3,
+  StandardMaterial,
+  Space,
+  WebGPUEngine
+} from '@babylonjs/core';
+import { Material } from '@babylonjs/core/Materials/material';
 import { HavokPhysicsWithBindings } from "@babylonjs/havok";
 
-import { Color4, ArcRotateCamera, Camera, HemisphericLight, MeshBuilder, Texture, Tools, Vector3, HavokPlugin, PhysicsAggregate, Mesh, Nullable, LinesMesh, Color3, StandardMaterial, Space } from '@babylonjs/core';
-import { WebGPUEngine } from '@babylonjs/core';
-import { Material } from '@babylonjs/core/Materials/material';
-
-import { EngineService, BjsService } from '../../services';
+import {
+  EngineService,
+  BjsService
+} from '@ulde/assets';
+import { isBrowser } from '@ulde/tools';
 
 
 interface SphereMetadata {
@@ -42,24 +71,25 @@ interface DisplayInfo {
   templateUrl: './spheresurface.html',
   styleUrl: './spheresurface.scss'
 })
-export class Spheresurface implements OnInit, AfterViewInit, OnDestroy {
+export class Spheresurface
+  implements OnInit, AfterViewInit, OnDestroy {
 
-  exampleId = "eg10";
-  title = `${this.exampleId}: Sphere Surface`;
+  static readonly graphId: string = 'bjs010';
+  static readonly title = `${Spheresurface.graphId}: Sphere Surface`;
 
   @ViewChild('rendererCanvas', { static: true })
-  public rendererCanvas: ElementRef<HTMLCanvasElement> = {} as ElementRef<HTMLCanvasElement>;
+  rendererCanvas!: ElementRef<HTMLCanvasElement>;
 
-  @ViewChild('physicsInfoText', { static: true }) public physicsInfoText: ElementRef<HTMLElement> = {} as ElementRef<HTMLElement>;
+  @ViewChild('physicsInfoText', { static: true })
+  physicsInfoText!: ElementRef<HTMLElement>;
 
-  private camera: ArcRotateCamera = {} as ArcRotateCamera;
-  private light: HemisphericLight = {} as HemisphericLight;
+  private havokPlugin!: HavokPlugin;
+  private camera!: ArcRotateCamera;
+  private light!: HemisphericLight;
 
-  private havokPlugin: HavokPlugin = {} as HavokPlugin;
+  private havokPhysicsSubscription!: Subscription;
+
   private sceneGravity: Vector3 = new Vector3(0, 0, 0);
-
-  private havokPhysicsSubscription: Subscription = {} as Subscription;
-
 
   // private sphere: Mesh = {} as Mesh;
   private sphere: Nullable<Mesh> = null;
@@ -106,19 +136,18 @@ export class Spheresurface implements OnInit, AfterViewInit, OnDestroy {
   // private force = Vector3.Zero();
   private toggleSuspendResumeUpdate: boolean = false;
   private toggleSuspendResumePhysics: boolean = false;
-  public displayInfo: DisplayInfo = {} as DisplayInfo;
+  public displayInfo!: DisplayInfo;
 
   constructor(
     private engineService: EngineService,
-    private bjs: BjsService,
-    @Inject(PLATFORM_ID) private platformId: Object
+    private bjsService: BjsService,
   ) { }
 
   ngOnInit() { }
 
   ngAfterViewInit() {
     // Initialize BabylonJS engine only if the platform is the browser
-    if (isPlatformBrowser(this.platformId)) {
+    if (isBrowser()) {
 
       this.initializeEngineAndScene();
 
@@ -127,7 +156,12 @@ export class Spheresurface implements OnInit, AfterViewInit, OnDestroy {
 
   private async initializeEngineAndScene(): Promise<void> {
 
-    await this.engineService.init(this.rendererCanvas.nativeElement, 1080, 720, WebGPUEngine);
+    await this.engineService.init(
+      this.rendererCanvas.nativeElement,
+      1080,
+      720,
+      WebGPUEngine
+    );
     this.subscribeToHavokPhysics();
 
   }
@@ -136,7 +170,10 @@ export class Spheresurface implements OnInit, AfterViewInit, OnDestroy {
 
     this.havokPhysicsSubscription = this.engineService.getHavokPhysicsObserbable().subscribe({
       next: hk => this.setupPhysics(hk),
-      error: (er) => console.error(`Error ${this.title} subscribeToHavokPhysics()`, JSON.stringify(er)),
+      error: (er) => console.error(
+        `Error ${Spheresurface.title} subscribeToHavokPhysics()`,
+        er
+      ),
       complete: () => this.finalizeSceneSetup()
     });
 
@@ -146,7 +183,10 @@ export class Spheresurface implements OnInit, AfterViewInit, OnDestroy {
     this.havokPlugin = new HavokPlugin(true, hk);
     // Enable physics in the scene with gravity
     // this.scene.enablePhysics(new Vector3(0, -9.8, 0), havokPlugin);
-    this.engineService.getScene()?.enablePhysics(this.sceneGravity, this.havokPlugin); // gravity-free space
+    this.engineService.getScene()?.enablePhysics(
+      this.sceneGravity,
+      this.havokPlugin
+    ); // gravity-free space
 
     // console.log('HavokPhysics initialized:', hk);
   }
@@ -168,7 +208,6 @@ export class Spheresurface implements OnInit, AfterViewInit, OnDestroy {
       this.havokPhysicsSubscription.unsubscribe();
     }
 
-
     // this.clearPhysicsData();
 
     // those are specific to this
@@ -179,7 +218,7 @@ export class Spheresurface implements OnInit, AfterViewInit, OnDestroy {
     // engine, scene, canvas etc.
     this.engineService.dispose();
 
-    console.log(`Debug ${this.title} ngOnDestroy Completed`);
+    console.log(`Debug ${Spheresurface.title} ngOnDestroy Completed`);
 
   }
 
@@ -190,11 +229,22 @@ export class Spheresurface implements OnInit, AfterViewInit, OnDestroy {
     if (!scene || !canvas) return;
 
     // This creates a light, aiming 0,1,0 - to the sky (non-mesh)
-    var light = new HemisphericLight("light", new Vector3(0, 1, 0), scene);
+    var light = new HemisphericLight(
+      "light",
+      new Vector3(0, 1, 0),
+      scene
+    );
     // Default intensity is 1. Let's dim the light a small amount
     light.intensity = 0.7;
 
-    this.camera = new ArcRotateCamera("ArcRotateCamera", Tools.ToRadians(60), Tools.ToRadians(80), 7, new Vector3(0, 0, 0), scene);
+    this.camera = new ArcRotateCamera(
+      "ArcRotateCamera",
+      Tools.ToRadians(60),
+      Tools.ToRadians(80),
+      7,
+      new Vector3(0, 0, 0),
+      scene
+    );
     this.camera.attachControl(canvas, true);
     this.camera.lowerRadiusLimit = 1.0;
     this.camera.upperRadiusLimit = 5000;
@@ -205,8 +255,18 @@ export class Spheresurface implements OnInit, AfterViewInit, OnDestroy {
 
     // Our built-in 'ground' shape.
     const groundSize = 3
-    const ground = MeshBuilder.CreateGround("ground", { width: groundSize, height: groundSize }, scene);
-    const groundMat = new StandardMaterial("groundMat", scene);
+    const ground = MeshBuilder.CreateGround(
+      "ground",
+      {
+        width: groundSize,
+        height: groundSize
+      },
+      scene
+    );
+    const groundMat = new StandardMaterial(
+      "groundMat",
+      scene
+    );
     groundMat.backFaceCulling = false;
     groundMat.diffuseColor = new Color3(0, 1, 1);
     groundMat.transparencyMode = Material.MATERIAL_ALPHATESTANDBLEND;
@@ -215,9 +275,19 @@ export class Spheresurface implements OnInit, AfterViewInit, OnDestroy {
 
     // Sphere
     this.sphereRadius = 1.0;
-    this.sphere = MeshBuilder.CreateSphere("sphere", { diameter: 2 * this.sphereRadius, segments: 16 }, scene);
-    const sphereMat = new StandardMaterial("sphereMat", scene);
-    const spheretexture = new Texture("assets/textures/mappa.jpg");
+    this.sphere = MeshBuilder.CreateSphere(
+      "sphere",
+      {
+        diameter: 2 * this.sphereRadius,
+        segments: 16
+      },
+      scene
+    );
+    const sphereMat = new StandardMaterial(
+      "sphereMat",
+      scene
+    );
+    const spheretexture = new Texture("ulde/assets/textures/mappa.jpg");
     spheretexture.vScale = -1; // flip the texture vertically
     spheretexture.uScale = -1; // flip the texture horizontally
     sphereMat.diffuseTexture = spheretexture;
@@ -235,11 +305,15 @@ export class Spheresurface implements OnInit, AfterViewInit, OnDestroy {
 
     // World axis
     // this.bjs.worldAxis(this.scene, (size / 2) * 1.0, 0.05);
-    const world = this.bjs.Axes((groundSize / 2) * 1.0, "Arial", 26, Space.WORLD, scene);
+    const world = this.bjsService.Axes(
+      (groundSize / 2) * 1.0,
+      "Arial",
+      26,
+      Space.WORLD,
+      scene
+    );
 
   }
-
-
 
   public clickStartButton() {
 
@@ -261,17 +335,14 @@ export class Spheresurface implements OnInit, AfterViewInit, OnDestroy {
 
     scene.onBeforeRenderObservable.add((eventData, eventState) => {
 
-
       if (!this.toggleSuspendResumeUpdate) {
         // console.log(`DEbug: onBeforeRenderObservable2`)
         this.update()
       }
 
-
     })
 
   }
-
 
   public clickTogglePhysicsButton() {
 
@@ -359,7 +430,11 @@ export class Spheresurface implements OnInit, AfterViewInit, OnDestroy {
       updatable: true
     }
 
-    this.orbit = MeshBuilder.CreateLines("ls", this.orbitOptions, scene);
+    this.orbit = MeshBuilder.CreateLines(
+      "ls",
+      this.orbitOptions,
+      scene
+    );
 
     const newAngle = this.calcNewAngles(this.orbitPatternId);
     this.theta = newAngle.newTheta;
@@ -373,7 +448,11 @@ export class Spheresurface implements OnInit, AfterViewInit, OnDestroy {
 
     if (this.ball !== null) {
 
-      const newPos = this.sphericalToCartesian(this.sphereRadius, this.theta, this.phi);
+      const newPos = this.sphericalToCartesian(
+        this.sphereRadius,
+        this.theta,
+        this.phi
+      );
       this.ball.position = newPos.scale(1 + this.ballRadius); // add the offset from sphere surface
       // render orbit
       const newOrbitPosition = newPos;
@@ -429,7 +508,11 @@ export class Spheresurface implements OnInit, AfterViewInit, OnDestroy {
   }
 
 
-  private sphericalToCartesian(radius: number, theta: number, phi: number): Vector3 {
+  private sphericalToCartesian(
+    radius: number,
+    theta: number,
+    phi: number
+  ): Vector3 {
     const x = radius * Math.sin(theta) * Math.cos(phi);
     const y = radius * Math.cos(theta);
     const z = radius * Math.sin(theta) * Math.sin(phi);
@@ -439,14 +522,18 @@ export class Spheresurface implements OnInit, AfterViewInit, OnDestroy {
     return new Vector3(x, y, z);
   }
 
-  private cartesianToSpherical(position: Vector3): { radius: number, theta: number, phi: number } {
+  private cartesianToSpherical(
+    position: Vector3
+  ): { radius: number, theta: number, phi: number } {
     const radius = position.length();
     const theta = Math.acos(position.y / radius);
     const phi = Math.atan2(position.z, position.x);
     return { radius, theta, phi };
   }
 
-  private calcNewAngles(patternid: number): { newTheta: number, newPhi: number } {
+  private calcNewAngles(
+    patternid: number
+  ): { newTheta: number, newPhi: number } {
     let newTheta = this.theta;
     let newPhi = this.phi;
     switch (patternid) {

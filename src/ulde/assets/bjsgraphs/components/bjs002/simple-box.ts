@@ -1,13 +1,40 @@
-import { Component, OnInit, AfterViewInit, Inject, PLATFORM_ID, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+// src/ulde/assets/bjsgraps/components/bjs002/simple-box.ts
 
+import {
+  Component,
+  OnInit,
+  AfterViewInit,
+  ViewChild,
+  ElementRef,
+  OnDestroy
+} from '@angular/core';
+
+import {
+  ArcRotateCamera,
+  Camera,
+  DirectionalLight,
+  MeshBuilder,
+  Tools,
+  Vector3,
+  Texture,
+  HavokPlugin,
+  PhysicsAggregate,
+  PhysicsShapeType,
+  StandardMaterial,
+  ShadowGenerator,
+  Space,
+  Color3,
+  Material
+} from '@babylonjs/core';
 import { HavokPhysicsWithBindings } from "@babylonjs/havok";
+
 import { Subscription } from 'rxjs';
 
-import { ArcRotateCamera, Camera, DirectionalLight, MeshBuilder, Tools, Vector3, Texture, HavokPlugin, PhysicsAggregate, PhysicsShapeType, StandardMaterial, ShadowGenerator, Space, Color3, Material } from '@babylonjs/core';
-
-import { EngineService, BjsService } from '../../services';
-
+import {
+  EngineService,
+  BjsService
+} from '@ulde/assets';
+import { isBrowser } from '@ulde/tools';
 
 @Component({
   selector: 'app-simple-box',
@@ -15,29 +42,30 @@ import { EngineService, BjsService } from '../../services';
   templateUrl: './simple-box.html',
   styleUrl: './simple-box.scss'
 })
-export class SimpleBox implements OnInit, AfterViewInit, OnDestroy {
+export class SimpleBox
+  implements OnInit, AfterViewInit, OnDestroy {
 
-  exampleId = "eg02"
-  title = `${this.exampleId}: Simple Box`;
+  static readonly graphId: string = 'bjs001';
+  static readonly title = `${SimpleBox.graphId}: Simple Box`;
 
   @ViewChild('rendererCanvas', { static: true })
-  public rendererCanvas: ElementRef<HTMLCanvasElement> = {} as ElementRef<HTMLCanvasElement>;
-  private camera: ArcRotateCamera = {} as ArcRotateCamera;
-  private light: DirectionalLight = {} as DirectionalLight;
+  public rendererCanvas!: ElementRef<HTMLCanvasElement>;
 
-  private havokPhysicsSubscription: Subscription = {} as Subscription;
+  private camera!: ArcRotateCamera;
+  private light!: DirectionalLight;
+
+  private havokPhysicsSubscription!: Subscription;
 
   constructor(
     private engineService: EngineService,
-    private bjs: BjsService,
-    @Inject(PLATFORM_ID) private platformId: Object,
+    private bjsService: BjsService,
   ) { }
 
   ngOnInit() { }
 
   ngAfterViewInit() {
     // Initialize BabylonJS engine only if the platform is the browser
-    if (!isPlatformBrowser(this.platformId)) return;
+    if (!isBrowser()) return;
 
     this.initializeEngineAndScene();
 
@@ -45,7 +73,11 @@ export class SimpleBox implements OnInit, AfterViewInit, OnDestroy {
 
   private async initializeEngineAndScene(): Promise<void> {
 
-    await this.engineService.init(this.rendererCanvas.nativeElement, 1080, 720);
+    await this.engineService.init(
+      this.rendererCanvas.nativeElement,
+      1080,
+      720
+    );
     this.subscribeToHavokPhysics();
 
   }
@@ -54,16 +86,25 @@ export class SimpleBox implements OnInit, AfterViewInit, OnDestroy {
 
     this.havokPhysicsSubscription = this.engineService.getHavokPhysicsObserbable().subscribe({
       next: hk => this.setupPhysics(hk),
-      error: (er) => console.error(`Error ${this.title} subscribeToHavokPhysics()`, JSON.stringify(er)),
+      error: (er) => console.error(
+        `Error ${SimpleBox.title} subscribeToHavokPhysics()`,
+        er
+      ),
       complete: () => this.finalizeSceneSetup()
     });
 
   }
 
-  private setupPhysics(hk: HavokPhysicsWithBindings): void {
-    const havokPlugin = new HavokPlugin(true, hk);
+  private setupPhysics(
+    hk: HavokPhysicsWithBindings): void {
+    const havokPlugin = new HavokPlugin(
+      true, hk
+    );
     // Enable physics in the scene with gravity
-    this.engineService.getScene()?.enablePhysics(new Vector3(0, -9.8, 0), havokPlugin);
+    this.engineService.getScene()?.enablePhysics(
+      new Vector3(0, -9.8, 0),
+      havokPlugin
+    );
     // console.log('HavokPhysics initialized:', hk);
   }
 
@@ -82,8 +123,7 @@ export class SimpleBox implements OnInit, AfterViewInit, OnDestroy {
 
     this.engineService.dispose();
 
-    console.log(`Debug ${this.title} ngOnDestroy completed`);
-
+    console.log(`Debug ${SimpleBox.title} ngOnDestroy completed`);
 
   }
 
@@ -95,15 +135,28 @@ export class SimpleBox implements OnInit, AfterViewInit, OnDestroy {
 
     const scene = this.engineService.getScene();
     const canvas = this.engineService.getCanvas();
-    if (scene === null || canvas === null) return;
+    if (
+      scene === null ||
+      canvas === null
+    ) return;
 
     // This creates a light, aiming 0,1,0 - to the sky (non-mesh)
-    this.light = new DirectionalLight("sun", new Vector3(-1, -1, -1), scene);
+    this.light = new DirectionalLight(
+      "sun",
+      new Vector3(-1, -1, -1),
+      scene
+    );
     this.light.position = new Vector3(0, -10, 20);
     this.light.autoCalcShadowZBounds = true;
     this.light.autoUpdateExtends = true;
 
-    this.camera = new ArcRotateCamera("ArcRotateCamera", Tools.ToRadians(60), Tools.ToRadians(80), 30, new Vector3(0, 0, 0), scene);
+    this.camera = new ArcRotateCamera(
+      "ArcRotateCamera",
+      Tools.ToRadians(60),
+      Tools.ToRadians(80), 30,
+      new Vector3(0, 0, 0),
+      scene
+    );
     this.camera.attachControl(canvas, true);
     this.camera.lowerRadiusLimit = 1.0;
     this.camera.upperRadiusLimit = 5000;
@@ -114,7 +167,13 @@ export class SimpleBox implements OnInit, AfterViewInit, OnDestroy {
 
     // Our built-in 'ground' shape.
     const groundSize = 12;
-    const ground = MeshBuilder.CreateGround("ground", { width: groundSize, height: groundSize, }, scene);
+    const ground = MeshBuilder.CreateGround(
+      "ground",
+      {
+        width: groundSize,
+        height: groundSize,
+      }, scene
+    );
     const groundMat = new StandardMaterial("groundMat", scene);
     groundMat.diffuseColor = new Color3(0, 1, 1);
     groundMat.transparencyMode = Material.MATERIAL_ALPHATESTANDBLEND;
@@ -127,8 +186,14 @@ export class SimpleBox implements OnInit, AfterViewInit, OnDestroy {
     box.position.y = 2;
 
     //make crate material
-    const boxMaterial = new StandardMaterial("Box Material", scene);
-    boxMaterial.diffuseTexture = new Texture("assets/physics/textures/babylonphysicstutorials/crate.jpg", scene);
+    const boxMaterial = new StandardMaterial(
+      "Box Material",
+      scene
+    );
+    boxMaterial.diffuseTexture = new Texture(
+      "ulde/assets/textures/babylonjs/crate.jpg",
+      scene
+    );
     box.material = boxMaterial;
 
     //make shadow generator
@@ -138,14 +203,34 @@ export class SimpleBox implements OnInit, AfterViewInit, OnDestroy {
     shadowGenerator.setDarkness(0.5);
 
     // Create a box shape and the associated body. Size will be determined automatically.
-    const boxAggregate = new PhysicsAggregate(box, PhysicsShapeType.BOX, { mass: 1, friction: 0.5, restitution: 0.5 }, scene);
+    const boxAggregate = new PhysicsAggregate(
+      box, PhysicsShapeType.BOX,
+      {
+        mass: 1,
+        friction: 0.5,
+        restitution: 0.5
+      },
+      scene
+    );
 
     // Create a static box shape.
-    const groundAggregate = new PhysicsAggregate(ground, PhysicsShapeType.BOX, { mass: 0, friction: 0.5, restitution: 0.5 }, scene);
+    const groundAggregate = new PhysicsAggregate(
+      ground,
+      PhysicsShapeType.BOX,
+      {
+        mass: 0,
+        friction: 0.5,
+        restitution: 0.5
+      },
+      scene);
 
     // World axis
-    // this.bjs.worldAxis(this.scene, (size / 2) * 3 / 4, 0.05);
-    const world = this.bjs.Axes((groundSize / 2) * 1.0, "Arial", 36, Space.WORLD, scene);
+    const world = this.bjsService.Axes(
+      (groundSize / 2) * 1.0,
+      "Arial", 36,
+      Space.WORLD,
+      scene
+    );
   }
 
 }
