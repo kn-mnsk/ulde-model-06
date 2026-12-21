@@ -3,14 +3,12 @@
 import {
   ULDEPluginInstance,
   ULDEPluginKind,
-} from '@ulde/types/plugin';
-
+} from '../../../types/plugin/ulde-plugin.types';
 import {
   ULDEExecutionContext,
   ULDETocEntry,
   ULDETocNode
-} from '@ulde/types/context';
-
+} from "../../../types/context/ulde-context.types";
 import { visitUldeAst } from '@ulde/engine';
 
 import { slugify } from '@ulde/tools';

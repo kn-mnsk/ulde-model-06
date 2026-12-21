@@ -1,7 +1,9 @@
 // src/ulde/devtools/ulde-devtools.service.ts
 
 import { computed, Injectable, signal, Signal } from '@angular/core';
-import { ULDEDevtoolsSnapshot, ULDEExecutionContext, ULDEHeatmapCell, ULDEPluginKind, ULDEPluginStatistics, ULDETimelinePoint, ULDETrendSnapshot } from '@ulde/types';
+import { ULDEExecutionContext } from '../types/context';
+import {  ULDEPluginKind } from '../types/plugin/ulde-plugin.types';
+import { ULDEDevtoolsSnapshot, ULDEHeatmapCell,  ULDEPluginStatistics, ULDETimelinePoint, ULDETrendSnapshot } from '../types/devtools';
 import { ULDEDiagnostic } from '@ulde/types/diagnostics';
 import { ULDEFrame } from '@ulde/types/frame';
 import { ULDELifecyclePhase, ULDELifecyclePhaseTiming } from '@ulde/types/lifecycle';

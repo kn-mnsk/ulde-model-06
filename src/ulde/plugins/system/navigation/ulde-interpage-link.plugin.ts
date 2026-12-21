@@ -1,8 +1,12 @@
 // src/ulde/plugins/system/navigation/ulde-internal-link.plugin.ts
 
-import { ULDEPluginInstance, ULDEPluginKind } from "@ulde/types/plugin";
+import {
+  ULDEPluginInstance,
+  ULDEPluginKind
+} from '../../../types/plugin/ulde-plugin.types';
 
-import { ULDEExecutionContext } from "@ulde/types";
+// import { ULDEExecutionContext } from "@ulde/types";
+import { ULDEExecutionContext } from "../../../types/context/ulde-context.types";
 import { isBrowser } from "@ulde/tools";
 
 export class UldeInterPageLinkPlugin
@@ -10,7 +14,7 @@ export class UldeInterPageLinkPlugin
 
   pluginKind: ULDEPluginKind = 'navigation';
   pluginName = "UldeInternalLinkPlugin";
-  description = "register internal link as event lisner to load a new document or angular component";
+  description = "register internal link as event lisner to load a markdown file";
   enabled = true;
 
   async run(

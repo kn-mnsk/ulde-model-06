@@ -2,11 +2,11 @@
 
 import { Injectable } from '@angular/core';
 
-import { UldeSessionstateManageService } from '@ulde/viewer';
+// import { UldeSessionstateManageService } from '@ulde/viewer';
+import { UldeSessionstateManageService } from './ulde-sessionstate-manage.service';
+import { ULDE_DEFAULT_THEME } from '@ulde/types/constant';
+import type { ULDEThemeName } from '@ulde/types/constant';
 import { isBrowser } from '@ulde/tools';
-
-export type ThemeName = 'light' | 'dark';
-export const defaultThemeName: ThemeName = 'dark';
 
 @Injectable({ providedIn: 'root' })
 export class UldeThemeService {
@@ -23,24 +23,24 @@ export class UldeThemeService {
       this.sessionStateService.getTheme();
 
     const saved = docTheme as
-      ThemeName ||
-      defaultThemeName;
+      ULDEThemeName ||
+      ULDE_DEFAULT_THEME;
 
     this.applyTheme(saved, { animate: false });
   }
 
-  get currentTheme(): ThemeName {
+  get currentTheme(): ULDEThemeName {
     if (!isBrowser()) {
-      return defaultThemeName;
+      return ULDE_DEFAULT_THEME;
     };
-    let attr: ThemeName | null = null;
+    let attr: ULDEThemeName | null = null;
     try {
 
       const docTheme =
         this.sessionStateService.getTheme();
 
       attr = docTheme as
-        ThemeName
+        ULDEThemeName
         | null;
 
     } catch (err) {
@@ -49,11 +49,11 @@ export class UldeThemeService {
         err
       );
     }
-    return attr ?? defaultThemeName;;
+    return attr ?? ULDE_DEFAULT_THEME;
 
   }
 
-  toggleTheme(theme: ThemeName): void {
+  toggleTheme(theme: ULDEThemeName): void {
 
     this.applyTheme(theme, { animate: true });
 
@@ -61,7 +61,7 @@ export class UldeThemeService {
 
   }
 
-  setTheme(theme: ThemeName): void {
+  setTheme(theme: ULDEThemeName): void {
 
     this.applyTheme(theme, { animate: true });
 
@@ -69,7 +69,7 @@ export class UldeThemeService {
 
   }
 
-  private applyTheme(theme: ThemeName, opts: { animate: boolean }) {
+  private applyTheme(theme: ULDEThemeName, opts: { animate: boolean }) {
 
     // Apply attribute for CSS + Angular Material theming
     document.documentElement.setAttribute(this.attrName, theme);

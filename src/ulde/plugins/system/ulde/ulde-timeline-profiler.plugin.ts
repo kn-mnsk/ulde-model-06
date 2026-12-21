@@ -1,7 +1,7 @@
 // src/ulde/plugins/system/ulde/ulde-timeline-profiler.plugin.ts
 
-import { ULDEExecutionContext } from "@ulde/types";
-import { ULDEPluginInstance, ULDEPluginKind } from "@ulde/types/plugin";
+import { ULDEExecutionContext } from "../../../types/context/ulde-context.types";
+import { ULDEPluginInstance, ULDEPluginKind } from '../../../types/plugin/ulde-plugin.types';
 
 export class ULDETimelineProfilerPlugin implements ULDEPluginInstance {
   pluginKind: ULDEPluginKind = 'ulde';

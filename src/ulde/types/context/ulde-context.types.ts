@@ -1,9 +1,12 @@
 // src/ulde/types/context/ulde-context.types.ts
 
-import { ULDEDiagnostic, ULDEDiagnosticLevel } from '@ulde/types/diagnostics';
-import { ULDEFrame } from "@ulde/types/frame";
-import { ULDELifecyclePhase } from '@ulde/types/lifecycle';
-import { ULDEPluginKind } from '@ulde/types/plugin';
+// import { ULDEDiagnostic, ULDEDiagnosticLevel } from '@ulde/types/diagnostics';
+import type{ ULDEDiagnostic, ULDEDiagnosticLevel } from '../diagnostics/ulde-diagnostics.types';
+
+import type{ ULDEFrame } from "../frame/ulde-frame.types";
+import type{ ULDELifecyclePhase } from '../lifecycle/ulde-lifecycle.types';
+// import { ULDEPluginKind } from '@ulde/types/plugin';
+import type{ ULDEPluginKind } from '../plugin/ulde-plugin.types';
 import type Token from 'markdown-it/lib/token.mjs';
 
 // ---------------------------------------------------------

@@ -3,18 +3,15 @@
 import type { Routes } from '@angular/router';
 // import { App } from './app';
 import { PageNotFound, Error } from '@ulde/errorhandling';
-
+import { UldeConfigurator } from '@ulde/configurator';
 
 export const routes: Routes = [
   {
     path: 'home',
-    // // component: App,
+    component: UldeConfigurator,
     // loadComponent: () =>
-    //   import('./app')
-    //     .then(m => m.App)
-     loadComponent: () =>
-      import('@ulde/configurator')
-        .then(m => m.UldeConfigurator)
+    //   import('../ulde/configurator')
+    //     .then(m => m.UldeConfigurator)
   },
   {
     path: 'PageNotFound',

@@ -7,19 +7,42 @@
  *
  */
 
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, computed, effect, input, signal, Signal, OnInit } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  OnDestroy,
+  ViewChild,
+  computed,
+  effect,
+  input,
+  signal,
+  Signal,
+  OnInit
+} from '@angular/core';
 import { NgTemplateOutlet, } from '@angular/common';
 
-import { ULDEDevtools } from '@ulde/devtools';
-import { ULDEDevtoolsSnapshot, ULDETocNode } from '@ulde/types';
-import type { ULDERendererState } from '@ulde/types/renderer';
-import { ULDERendererService, UldePageRestorationService, UldeScrollspyService, UldeOverlayService } from '@ulde/viewer/services';
-import { UldeViewerTocResizerDirective } from '@ulde/viewer/ulde-viewer-toc-resizer.directive';
-import { UldePopupGraphDirective } from '@ulde/viewer/ulde-popup-graph.directive';
-import { isBrowser } from '@ulde/tools';
-import { UldeViewerThemeToggle } from './theme-toggle';
-import { ULDE_DEFAULT_PAGE_ID } from '@ulde/viewer/services';
+// import { ULDEDevtools } from '@ulde/devtools';
+import { ULDEDevtools } from '../devtools/ulde-devtools';
+// import {
+//   ULDEDevtoolsSnapshot,
+//   ULDETocNode
+// } from '@ulde/types';
+import { ULDEDevtoolsSnapshot, } from '../types/devtools/ulde-devtools.types';
+import { ULDETocNode } from '../types/context/ulde-context.types';
 
+import type { ULDERendererState } from '@ulde/types/renderer';
+import { ULDERendererService, } from './services/ulde-renderer.service';
+import { UldePageRestorationService, } from './services/ulde-page-restoration.service';
+import { UldeScrollspyService, } from './services/ulde-scrollspy.service'
+import { UldeOverlayService, } from './services/ulde-overlay.service';
+import { UldeViewerThemeToggle } from './theme-toggle/ulde-viewer-theme-toggle';
+import { UldeViewerTocResizerDirective, } from './ulde-viewer-toc-resizer.directive';
+import { UldePopupGraphDirective, } from './ulde-popup-graph.directive';
+import { UldePopupMermaidDirective } from './ulde-popup-mermaid.directive';
+import { isBrowser } from '@ulde/tools';
+
+import { ULDE_DEFAULT_PAGE_ID } from '../types/constant/ulde-constant';
 
 @Component({
   selector: 'ulde-viewer',
@@ -30,6 +53,7 @@ import { ULDE_DEFAULT_PAGE_ID } from '@ulde/viewer/services';
     NgTemplateOutlet,
     UldeViewerThemeToggle,
     UldePopupGraphDirective,
+    UldePopupMermaidDirective,
     // RouterOutlet
   ],
   templateUrl: 'ulde-viewer.html',
@@ -59,7 +83,7 @@ export class UldeViewer implements
 
   private $currentRendererState = signal<ULDERendererState | null>(null);
 
-  private $interpageLinkPageId = signal<string | null>(null);
+  private $interpageId = signal<string | null>(null);
 
   $currentPageId = signal<string | null>(null);
 
@@ -103,7 +127,10 @@ export class UldeViewer implements
   }); // initial value
 
   $graphId = signal<string | null>(null);
-  $isPopupVisible = signal<boolean>(false);
+  $isGraphVisible = signal<boolean>(false);
+
+  $mermaidId = signal<string | null>(null);
+  $isMermaidVisible = signal<boolean>(false);
 
   constructor(
     public rendererService: ULDERendererService,
@@ -190,10 +217,17 @@ export class UldeViewer implements
 
     });
 
-    // 🔥2 react to $interpageLinkPageId
+    // 🔥2 react to $interpageId
     effect(() => {
 
-      const pageId = this.$interpageLinkPageId();
+      console.log(
+        '[UldeViewer] effect 🔥2',
+        `\n\tinstanceId=`, this.instanceId,
+        `\n\tinitialpageId=`, this.$interpageId()
+      );
+
+
+      const pageId = this.$interpageId();
       if (!pageId) return;
 
       this.$currentPageId.set(pageId);
@@ -208,7 +242,7 @@ export class UldeViewer implements
 
       console.log(
         `Log: [UldeViewer]🔥2 effect()`,
-        `\n\tBegin: react to $interpageLinkPageId`
+        `\n\tBegin: react to $interpageId`
       );
 
       const debugMsg = `Log: [UldeViewer & UldeRendererService]🔥2 effect()` +
@@ -221,6 +255,14 @@ export class UldeViewer implements
     // 🔥3 react to $graphId
     effect(() => {
 
+
+      console.log(
+        '[UldeViewer] effect 🔥3',
+        `\n\tinstanceId=`, this.instanceId,
+        `\n\tgraphId=`, this.$graphId()
+      );
+
+
       const graphId = this.$graphId();
       if (!graphId) return;
 
@@ -232,14 +274,44 @@ export class UldeViewer implements
         `\n\tgraphId=`, graphId
       );
 
-      this.$isPopupVisible.set(true);
+      this.$isGraphVisible.set(true);
 
     });
 
 
-
-    // 🔥4 react to TOC auto-expand behavior(VS Code)
+    // 🔥4 react to $mermaidId
     effect(() => {
+
+
+      console.log(
+        '[UldeViewer] effect 🔥4',
+        `\n\tinstanceId=`, this.instanceId,
+        `\n\tmermaidId=`, this.$mermaidId()
+      );
+
+      const mermaidId = this.$mermaidId();
+      if (!mermaidId) return;
+
+      if (!isBrowser()) return;
+
+      console.log(
+        `Log: [UldeViewer]🔥4 effect()`,
+        `\n\tBegin: react to $mermaidId`,
+        `\n\tgraphId=`, mermaidId
+      );
+
+      this.$isMermaidVisible.set(true);
+
+    });
+
+    // 🔥5 react to TOC auto-expand behavior(VS Code)
+    effect(() => {
+
+
+      console.log(
+        '[UldeViewer] effect 🔥5',
+        `\n\tinstanceId=`, this.instanceId,
+      );
 
       const active = this.$activeHeading();
       const tocTree = this.$tocTree();
@@ -340,13 +412,13 @@ export class UldeViewer implements
       return;
     }
 
-    this.$interpageLinkPageId.set(newPageId);
+    this.$interpageId.set(newPageId);
 
   }
 
   indexPage(): void {
 
-    this.$interpageLinkPageId.set(ULDE_DEFAULT_PAGE_ID);
+    this.$interpageId.set(ULDE_DEFAULT_PAGE_ID);
   }
 
   private onKeyDown = (e: KeyboardEvent) => {
@@ -410,8 +482,9 @@ export class UldeViewer implements
       this.hostContainerRef.nativeElement,
       this.hostRef.nativeElement,
       this.$currentRendererState,
-      this.$interpageLinkPageId,
+      this.$interpageId,
       this.$graphId,
+      this.$mermaidId,
       this.$toc,
       debugMsg
     );
@@ -463,8 +536,17 @@ export class UldeViewer implements
 
 
   closePopupGraph() {
-    this.$isPopupVisible.set(false);
+    this.$isGraphVisible.set(false);
     this.$graphId.set(null);
+    // restore host screen scrolling
+    document.body.style.overflow = '';
+
+  }
+
+
+  closePopupMermaid() {
+    this.$isMermaidVisible.set(false);
+    this.$mermaidId.set(null);
     // restore host screen scrolling
     document.body.style.overflow = '';
 

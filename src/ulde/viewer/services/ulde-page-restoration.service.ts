@@ -8,10 +8,15 @@
 4. Back/forward recovery
  */
 
-import { Injectable, signal } from '@angular/core';
+import {
+  Injectable,
+  // signal
+} from '@angular/core';
 
-import { ULDETocNode } from '@ulde/types';
-import { UldeSessionstateManageService, UldeScrollspyService, ULDEPagePosition } from '@ulde/viewer';
+// import { ULDETocNode } from '@ulde/types';
+// //} from '@ulde/viewer';
+import {  UldeSessionstateManageService,  ULDEPagePosition} from './ulde-sessionstate-manage.service';
+
 import { isBrowser } from '@ulde/tools';
 
 @Injectable({

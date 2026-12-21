@@ -1,24 +1,53 @@
 // src/ulde/devtools/ulde-devtools.ts
 
-import { DatePipe, DecimalPipe, JsonPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { ULDERendererState } from '@ulde/types';
-import { ULDEDevtoolsSnapshot, ULDEDevToolsTab } from '@ulde/types/devtools';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  output,
+  signal
+} from '@angular/core';
+import {
+  DatePipe,
+  DecimalPipe,
+  JsonPipe
+} from '@angular/common';
+// import { ULDERendererState } from '@ulde/types';
+import {
+  ULDEDevtoolsSnapshot,
+  ULDEDevToolsTab
+} from '@ulde/types/devtools';
 import { ULDEDiagnostic } from '@ulde/types/diagnostics';
 import { ULDEFrame } from '@ulde/types/frame';
 import { ULDELifecyclePhaseTiming } from '@ulde/types/lifecycle';
-import { UldeDevToolsDiagnosticsPanel, UldeDevtoolsFrameTimelinePanel, UldeDevtoolsPluginTimelinePanel, UldeDevtoolsRuntimeInspectorPanel, ULDEDevtoolsService } from '.';
+// import {
+//   UldeDevToolsDiagnosticsPanel,
+//   UldeDevtoolsFrameTimelinePanel,
+//   UldeDevtoolsPluginTimelinePanel,
+//   UldeDevtoolsRuntimeInspectorPanel,
+//   ULDEDevtoolsService
+// } from '@ulde/devtools';
+import {
+  UldeDevToolsDiagnosticsPanel,
+  UldeDevtoolsFrameTimelinePanel,
+  UldeDevtoolsPluginTimelinePanel,
+  UldeDevtoolsRuntimeInspectorPanel,
+} from './panels';
+import {
+  ULDEDevtoolsService} from './ulde-devtools.service';
 
 @Component({
   selector: 'ulde-devtools',
   standalone: true,
   imports: [
-    DecimalPipe, DatePipe, JsonPipe,
+    DecimalPipe,
+    DatePipe,
+    JsonPipe,
     UldeDevToolsDiagnosticsPanel,
     UldeDevtoolsFrameTimelinePanel,
     UldeDevtoolsRuntimeInspectorPanel,
     UldeDevtoolsPluginTimelinePanel,
-
   ],
   templateUrl: './ulde-devtools.html',
   styleUrl: './ulde-devtools.scss',

@@ -25,14 +25,20 @@ import {
 
 } from '@angular/core';
 
+// import {
+//   ULDEExecutionContext,
+//   ULDENavigationArtifact,
+//   ULDETocNode,
+//   ULDETocEntry,
+// } from '@ulde/types';
 import {
   ULDEExecutionContext,
   ULDENavigationArtifact,
   ULDETocNode,
   ULDETocEntry,
-} from '@ulde/types';
-
-import { UldePageRestorationService } from '@ulde/viewer';
+} from '../../types/context/ulde-context.types';
+// import { UldePageRestorationService } from '@ulde/viewer';
+import { UldePageRestorationService } from './ulde-page-restoration.service';
 import { isBrowser } from '@ulde/tools';
 
 

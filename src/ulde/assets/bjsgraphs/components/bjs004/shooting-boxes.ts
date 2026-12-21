@@ -26,7 +26,8 @@ import {
   ShadowGenerator,
   Color3,
   Space,
-  Material
+  Material,
+  Observer
 } from '@babylonjs/core';
 import * as GUI from "@babylonjs/gui"
 import { HavokPhysicsWithBindings } from "@babylonjs/havok";
@@ -36,7 +37,7 @@ import { Subscription, tap } from 'rxjs';
 import {
   EngineService,
   BjsService
-} from '@ulde/assets';
+} from '../../services';
 import { isBrowser } from '@ulde/tools';
 
 @Component({
@@ -159,7 +160,7 @@ export class ShootingBoxes
     }
 
     // this is specific to this : how to remove onAfterRenderObservable callbacks
-    this.engineService.getScene()?.onAfterRenderObservable.observers.forEach(o => this.engineService.getScene()?.onAfterRenderObservable.remove(o)); // does this work?
+    this.engineService.getScene()?.onAfterRenderObservable.observers.forEach((o: Observer<Scene>) => this.engineService.getScene()?.onAfterRenderObservable.remove(o)); // does this work?
 
     this.engineService.dispose();
 

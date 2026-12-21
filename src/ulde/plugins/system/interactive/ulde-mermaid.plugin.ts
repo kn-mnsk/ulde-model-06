@@ -1,83 +1,38 @@
 // ulde/plugins/interactive/ulde-mermaid.plugin.ts
 
-import { ULDEPluginInstance, ULDEPluginKind } from "@ulde/types/plugin";
-
-import { ULDEExecutionContext } from "@ulde/types";
-import { isBrowser } from "@ulde/tools";
-
-import Panzoom from '@panzoom/panzoom';
-import { UldeThemeService } from "@ulde/viewer";
-import type { MermaidConfig } from 'mermaid';
 import mermaid from 'mermaid';
+import Panzoom from '@panzoom/panzoom';
 
+// import { UldeThemeService } from '@ulde/viewer';
+import { UldeThemeService } from '../../../viewer/services/ulde-theme.service';
+// import {
+//   ULDEExecutionContext,
+//   ULDEPluginInstance,
+//   ULDEPluginKind
+// } from "@ulde/types";
+import {  ULDEExecutionContext} from '../../../types/context/ulde-context.types';
+import {  ULDEPluginInstance,} from '../../../types/plugin/ulde-plugin.types';
+import {  ULDEPluginKind} from "../../../types/plugin/ulde-plugin.types";
 
-/* ---------------------------------------------------------
-   Mermaid Theme Configs
---------------------------------------------------------- */
+import { isBrowser } from "@ulde/tools";
+import {
+  ULDE_DEFAULT_THEME,
+  ULDE_DARK_THEME,
+  ULDEMermaidDarkThemeConfig,
+  ULDEMermaidLightThemeConfig
+} from "@ulde/types/constant";
 
-// const mermaidConfigDarkTheme: MermaidConfig = {
-export const mermaidConfigDarkTheme: MermaidConfig = {
-  startOnLoad: false,
-  securityLevel: 'strict',
-  theme: 'neo-dark',
-  look: 'neo',
-  themeVariables: {
-    fontSize: '18px',
-    fontFamily: 'Trebuchet MS, Verdana, Arial, Sans-Serif',
-    primaryColor: '#2d3748',
-    primaryTextColor: '#e2e8f0',
-    primaryBorderColor: '#63b3ed',
-    secondaryColor: '#4a5568',
-    tertiaryColor: '#2c5282',
-    lineColor: '#63b3ed',
-    nodeTextSize: '20px',
-    edgeLabelFontSize: '14px',
-    labelTextSize: '16px',
-    background: '#1e1e1e',
-    clusterBkg: '#2d3748',
-    clusterBorder: '#63b3ed'
-  },
-  flowchart: { htmlLabels: true, curve: 'linear' },
-  state: { radius: 10 },
-  sequence: { noteFontSize: '20px' }
-};
-
-// const mermaidConfigLightTheme: MermaidConfig = {
-export const mermaidConfigLightTheme: MermaidConfig = {
-  startOnLoad: false,
-  securityLevel: 'strict',
-  theme: 'neo',
-  look: 'neo',
-  themeVariables: {
-    fontSize: '16px',
-    fontFamily: 'Trebuchet MS, Verdana, Arial, Sans-Serif',
-    primaryColor: '#f0f9ff',
-    primaryTextColor: '#1a202c',
-    primaryBorderColor: '#3182ce',
-    secondaryColor: '#bee3f8',
-    tertiaryColor: '#90cdf4',
-    lineColor: '#3182ce',
-    nodeTextSize: '18px',
-    edgeLabelFontSize: '14px',
-    labelTextSize: '16px',
-    background: '#ffffff',
-    clusterBkg: '#edf2f7',
-    clusterBorder: '#3182ce'
-  },
-  flowchart: { htmlLabels: true, curve: 'basis' }
-};
 
 /* ---------------------------------------------------------
    Panzoom Handler Storage
 --------------------------------------------------------- */
-
-
 type PanzoomHandler = {
   button: HTMLButtonElement;
   handler: (e: Event) => void
 }[];
 
-export class UldeMermaidPlugin implements ULDEPluginInstance {
+export class UldeMermaidPlugin
+  implements ULDEPluginInstance {
 
   private zoomInHandlers: PanzoomHandler = [];
 
@@ -119,8 +74,8 @@ export class UldeMermaidPlugin implements ULDEPluginInstance {
     const { diagnostics }
       = ctx.artifacts;
 
-    const docTheme =
-      this.themeService.currentTheme ?? 'light';
+    const theme =
+      this.themeService.currentTheme ?? ULDE_DEFAULT_THEME;
 
     const container: HTMLElement | null =
       document.querySelector<HTMLElement>(
@@ -139,7 +94,6 @@ export class UldeMermaidPlugin implements ULDEPluginInstance {
       );
       return new Promise(() => undefined);
     }
-
 
     const postRenderCB = this.genPostRenderCB(container);
 
@@ -165,9 +119,9 @@ export class UldeMermaidPlugin implements ULDEPluginInstance {
     try {
 
       mermaid.initialize(
-        (docTheme === 'dark' ?
-          mermaidConfigDarkTheme :
-          mermaidConfigLightTheme
+        (theme === ULDE_DARK_THEME ?
+          ULDEMermaidDarkThemeConfig :
+          ULDEMermaidLightThemeConfig
         ),
       );
 
@@ -233,9 +187,6 @@ export class UldeMermaidPlugin implements ULDEPluginInstance {
 
   }
 
-
-
-
   /*
       Source - https://stackoverflow.com/a/79199554
       Posted by grappler
@@ -251,7 +202,10 @@ export class UldeMermaidPlugin implements ULDEPluginInstance {
    * @param svgId
    * @returns
    */
-  private genPostRenderCB(container: HTMLElement): (id: any) => void {
+  private genPostRenderCB(
+    container: HTMLElement
+  ): (id: any) => void {
+
     return (svgId: any) => {
 
       const selectorId = "#" + svgId;
@@ -281,15 +235,15 @@ export class UldeMermaidPlugin implements ULDEPluginInstance {
       const codeNode =
         svg.parentNode;
 
-      // debug
+      // debug  Why data-lang="mermaid" is included in class???
       /**  'data-lang=mermaid' is added in the class  , somewhere in the pipeline*/
-      const code =
-        svg.parentElement;
+      // const code =
+      //   svg.parentElement;
       // console.log(
       //   `[ULDEMermaidPlugin] code htmlelment=\n`,
       //   code
       // );
-      code?.classList.remove('data-lang="mermaid"')
+      // code?.classList.remove('data-lang="mermaid"')
       //debug
 
       // pre node

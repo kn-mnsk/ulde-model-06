@@ -2,8 +2,8 @@
 
 import { Component, signal } from '@angular/core';
 import {RouterOutlet} from '@angular/router';
-import { UldeConfigurator } from '../ulde/configurator/ulde-configurator';
-import { PageNotFound, Error } from '@ulde/errorhandling';
+// import { UldeConfigurator } from '../ulde/configurator/ulde-configurator';
+// import { PageNotFound, Error } from '@ulde/errorhandling';
 
 
 @Component({

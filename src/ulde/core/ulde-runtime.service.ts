@@ -1,7 +1,7 @@
 // src/ulde/core/ulde-runtime.service.ts
 
 import { Injectable } from '@angular/core';
-import {ULDEDevtoolsService } from '@ulde/devtools';
+import {ULDEDevtoolsService } from '../devtools/ulde-devtools.service';
 import { ULDEFrame } from '@ulde/types/frame';
 
 

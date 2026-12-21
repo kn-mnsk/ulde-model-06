@@ -1,10 +1,10 @@
 // src/ulde/plugins/system/demo/ulde-playground-injector.plugin.ts
 
-import { ULDEPluginInstance, ULDEPluginKind } from "@ulde/types/plugin";
+import { ULDEPluginInstance, ULDEPluginKind } from '../../../types/plugin/ulde-plugin.types';
 
 import { createComponent, EnvironmentInjector } from "@angular/core";
 import { Example01 } from "../../../../app/demo/example01/example01"; // TBD
-import { ULDEExecutionContext } from "@ulde/types";
+import { ULDEExecutionContext } from "../../../types/context/ulde-context.types";
 
 export class ULDEPlaygroundInjectorPlugin implements ULDEPluginInstance {
   pluginKind: ULDEPluginKind = 'demo';

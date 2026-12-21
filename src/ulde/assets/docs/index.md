@@ -7,7 +7,7 @@
 
 
 # §3. TEST file
-- [Katex test file](#pageId:test/test.katex)
+- [Katex test file](#pageId:test.katex)
 - [Stacking Order](#pageId:doc-stackingorder-0100)
 
 - __Table__
@@ -25,14 +25,14 @@ Similarity	|Timing	|Timing + scheduling
 # §4. Angular README
 **This project was generated using <a href="https://github.com/angular/angular-cli">Angular CLI version 21.0.0.</a>&nbsp; ...**
 
-- [details](#pageId:angular-readme "pageId: docs/angular-readme")
+- [details](#pageId:angular-readme "pageId: angular-readme")
 - [Angular Lifecycle - relation to Browser frame lifecyle](#pageId:doc-angular-0100 "pageID: doc-angular-0100")
 
 
 ## 1. Documentation System README
 ___This document is the master reference for the entire documentation rendering system. It explains how Markdown is parsed, enhanced, rendered to html, and synchronized with user navigation. ...___
 
-- [details](#pageId:docs/application-readme "Internal Documents")
+- [details](#pageId:application-readme "Internal Documents")
 - [Lifcycle integration and plugin-ready documentation components](#pageId:doc-app-0200 "pageID: doc-app-0200")
 
  
@@ -44,8 +44,8 @@ ___This document is the master reference for the entire documentation rendering 
 
 
 ## 2. GitHub
-- [README](#pageId:docs/github-readme "Internal Documents")
-- [Troubleshooting Guide](#pageId:docs/supplements/doc-github-0100 "pageId: doc-github-0100")
+- [README](#pageId:github-readme "Internal Documents")
+- [Troubleshooting Guide](#pageId:doc-github-0100 "pageId: doc-github-0100")
 - <a href="https://github.com/mdn/dom-examples/tree/main">Dom Examples on Github</a> 
 
 ## 3. Markdown Documents
@@ -68,7 +68,7 @@ ___This document is the master reference for the entire documentation rendering 
 - [Unified Documentation + ULDE Lifecycle](#pageId:doc-ulde-0110 "pageID: doc-ulde-0110")
 - [Plugin API Design](#pageId:doc-ulde-0120 "pageID: doc-ulde-0120")
 - [Angular Integration — Where ULDE Lives in Your Real System](#pageId:doc-ulde-0130 "pageID: doc-ulde-0130")
-- [Map Your Existing Documentation System Into the ULDE Architecture](#pageId:docs/supplements/doc-ulde-0140 "pageID: doc-ulde-0140")
+- [Map Your Existing Documentation System Into the ULDE Architecture](#pageId:doc-ulde-0140 "pageID: doc-ulde-0140")
 - [ULDE Project Sleleton](#pageId:doc-ulde-0150 "pageID: doc-ulde-0150")
 - [Add a Real Layout Shell - Sidebar, Header, Toc, Content Area](#pageId:doc-ulde-0160 "pageID: doc-ulde-0160")
 - [Add a Markdown Rendering Plugin](#pageId:doc-ulde-0170 "pageID: doc-ulde-0170")

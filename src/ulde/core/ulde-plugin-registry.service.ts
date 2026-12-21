@@ -2,10 +2,15 @@
 
 import { Injectable } from '@angular/core';
 
-import { ULDEDevtoolsService } from '@ulde/devtools';
-import { ULDEPluginInstance, ULDEPluginFactory } from '@ulde/types/plugin';
-import { ULDE_PLUGIN_REGISTRY } from '@ulde/plugins/registry';
-import { ULDEExecutionContext } from '@ulde/types';
+// import { ULDEDevtoolsService } from '@ulde/devtools';
+import { ULDEDevtoolsService } from '../devtools/ulde-devtools.service';
+
+// import { ULDEPluginInstance, ULDEPluginFactory } from '@ulde/types/plugin';
+import { ULDEPluginInstance, ULDEPluginFactory } from '../types/plugin/ulde-plugin.types';
+
+// import { ULDE_PLUGIN_REGISTRY } from '@ulde/plugins/registry';
+import { ULDE_PLUGIN_REGISTRY } from '../plugins/registry/ulde-plugin-registry';
+import { ULDEExecutionContext } from '../types/context';
 
 @Injectable({ providedIn: 'root' })
 export class ULDEPluginRegistryService {
@@ -26,7 +31,7 @@ export class ULDEPluginRegistryService {
   private instantiateAllPlugins() {
     this.instances = Object.values(ULDE_PLUGIN_REGISTRY)
       .flat()
-      .map(factory => this.instantiateFromFactory(factory))
+      .map((factory: any) => this.instantiateFromFactory(factory))
       .filter(plugin => plugin.enabled !== false);
   }
 
