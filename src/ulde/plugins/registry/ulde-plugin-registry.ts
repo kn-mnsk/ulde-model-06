@@ -1,7 +1,9 @@
 // src/ulde/plugins/registry/ulde-plugin-registry.ts
 
-import { UldeSessionstateManageService } from '@ulde/viewer';
-import { UldeThemeService } from '@ulde/viewer';
+// import { UldeSessionstateManageService } from '@ulde/viewer';
+import { UldeSessionstateManageService } from '../../viewer/services/ulde-sessionstate-manage.service';
+// import { UldeThemeService } from '@ulde/viewer';
+import { UldeThemeService } from '../../viewer/services/ulde-theme.service';
 import {
   ULDECodeblockPlugin, ULDEFrontmatterNormalizerPlugin
 } from '@ulde/plugins/system/content';
@@ -25,8 +27,9 @@ import {
   ULDEOverlayCustomPanelPlugin, ULDESlowPluginDetectorPlugin, ULDETimelineProfilerPlugin
 } from '@ulde/plugins/system/ulde';
 
-import { ULDEPluginRegistryMap } from '@ulde/types/plugin';
+import { ULDEPluginRegistryMap } from '../../types/plugin/ulde-plugin.types';
 import { UldeGraphLinkPlugin } from '@ulde/plugins/system/navigation/ulde-graph-link.plugin';
+import { UldeMermaidLinkPlugin } from '@ulde/plugins/system/navigation/ulde-mermaid-link.plugin';
 
 
 
@@ -69,6 +72,7 @@ export const ULDE_PLUGIN_REGISTRY: ULDEPluginRegistryMap = {
 
     () => new UldeGraphLinkPlugin(),
 
+    () => new UldeMermaidLinkPlugin(),
   ],
 
   // ULDE system: diagnostics, overlay, performance analysis

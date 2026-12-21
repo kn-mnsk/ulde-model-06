@@ -8,10 +8,22 @@
 3. emit event
  */
 
-import { Injectable, WritableSignal } from '@angular/core';
+import {
+  Injectable,
+  WritableSignal
+} from '@angular/core';
 
-import { UldeNavigationRuntimeService, UldeScrollspyService, UldePageRestorationService } from '@ulde/viewer/services';
-import { ULDELifecycleService } from '@ulde/core';
+// import {
+//   UldeNavigationRuntimeService,
+//   UldeScrollspyService,
+//   UldePageRestorationService
+// } from '@ulde/viewer/services';
+import {  UldeNavigationRuntimeService,} from './ulde-navigation-runtime.service';
+import {  UldeScrollspyService,} from './ulde-scrollspy.service';
+import {  UldePageRestorationService} from './ulde-page-restoration.service';
+
+// import { ULDELifecycleService } from '@ulde/core';
+import { ULDELifecycleService } from '../../core/ulde-lifecycle.service';
 
 import { ULDETocNode } from '@ulde/types/context';
 
@@ -41,10 +53,11 @@ export class ULDERendererService {
     pageId: string,
     hostContainer: HTMLElement,
     host: HTMLElement,
-    currRendererStateSignal: WritableSignal<ULDERendererState | null>,
-    interpageLinkPageIdSignal: WritableSignal<string | null>,
-    graphLinkgraphIdSignal: WritableSignal<string | null>,
-    tocSignal: WritableSignal<ULDETocNode[] | null>,
+    $currRendererState: WritableSignal<ULDERendererState | null>,
+    $interpageId: WritableSignal<string | null>,
+    $graphId: WritableSignal<string | null>,
+    $mermaidId: WritableSignal<string | null>,
+    $toc: WritableSignal<ULDETocNode[] | null>,
     debugMsg?: string,
   ): Promise<void | undefined> {
 
@@ -76,7 +89,7 @@ export class ULDERendererService {
         return undefined;
       }
 
-      currRendererStateSignal.set(rendererState);
+      $currRendererState.set(rendererState);
 
       // scrollspy setting through intersetionobserver
       this.scrollSpy.disconnect();
@@ -85,11 +98,12 @@ export class ULDERendererService {
         executionContext
       );
 
-      //setting intrapage link to hight linked anchor
+      //setting link events
       this.navigationRuntimeService.bind(
         host,
-        interpageLinkPageIdSignal,
-        graphLinkgraphIdSignal,
+        $interpageId,
+        $graphId,
+        $mermaidId,
       );
 
       // scroll tracking
@@ -104,7 +118,7 @@ export class ULDERendererService {
         pageId);
 
       // set TOC
-      tocSignal.set(executionContext.artifacts.toc);
+      $toc.set(executionContext.artifacts.toc);
 
 
 
@@ -116,7 +130,7 @@ export class ULDERendererService {
         // }).format(
         //   Date.now()
         // );
-        const endtime =(new Date()).toISOString();
+        const endtime = (new Date()).toISOString();
         const msg = debugMsg + `\n\tend time=${endtime}`;
         console.log(msg);
       }

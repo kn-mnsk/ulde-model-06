@@ -1,13 +1,13 @@
 // src/ulde/assets/bjsgraph/components/index.ts
 
-export * from './bjs001';
-export * from './bjs002';
-export * from './bjs003';
-export * from './bjs004';
-export * from './bjs005';
-export * from './bjs006';
-export * from './bjs007';
-export * from './bjs008';
-export * from './bjs009';
-export * from './bjs010';
+export * from './bjs001/simple-scene';
+export * from './bjs002/simple-box';
+export * from './bjs003/multiple-boxes';
+export * from './bjs004/shooting-boxes';
+export * from './bjs005/cloth';
+export * from './bjs006/softball';
+export * from './bjs007/simpleball';
+export * from './bjs008/centrifugal';
+export * from './bjs009/rotatingdisc';
+export * from './bjs010/spheresurface';
 

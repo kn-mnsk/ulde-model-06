@@ -1,8 +1,8 @@
 // src/ulde/plugins/system/demo/ulde-demo.plugin.ts
 
-import { ULDEPluginInstance, ULDEPluginKind } from '@ulde/types/plugin';
+import { ULDEPluginInstance, ULDEPluginKind } from '../../../types/plugin/ulde-plugin.types';
 import { visitUldeAst } from '@ulde/engine';
-import { ULDEExecutionContext } from '@ulde/types';
+import { ULDEExecutionContext } from "../../../types/context/ulde-context.types";
 
 export class ULDEDemoPlugin implements ULDEPluginInstance {
   pluginKind: ULDEPluginKind = 'demo';

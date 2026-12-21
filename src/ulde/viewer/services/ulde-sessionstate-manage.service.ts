@@ -2,7 +2,11 @@
 
 import { Injectable } from '@angular/core';
 
-import { ThemeName } from '@ulde/viewer/services';
+import type { ULDEThemeName } from '@ulde/types/constant';
+import {
+  ULDE_DEFAULT_PAGE_ID,
+  ULDE_DEFAULT_THEME
+} from '@ulde/types/constant';
 import { isBrowser } from '@ulde/tools';
 
 
@@ -24,7 +28,6 @@ export interface ULDESessionState {
     ULDEPagePosition
   >;
 
-
 }
 
 export interface ULDEPagePosition {
@@ -35,18 +38,22 @@ export interface ULDEPagePosition {
 
 const ULDE_SESSION_STATE_KEY = 'UldeSessionState';
 
-export const ULDE_DEFAULT_PAGE_ID = 'index';
+export const ULDE_DEFAULT_PAGE_HISTORY: Record<string, ULDEPagePosition> = {
+  'index': {
+    scrollTop: 0
+  }
+};
 
 export const ULDE_SESSION_STATE_DEFAULT: ULDESessionState = {
   // selector: 'ulde-viewer',
   pageId: ULDE_DEFAULT_PAGE_ID,
   lastVisitedPageId: ULDE_DEFAULT_PAGE_ID,
-  docTheme: 'dark',
-  pageHistories: {
-    'index': {
-      scrollTop: 0
-    }
-  }
+  docTheme: ULDE_DEFAULT_THEME,
+  // pageHistories: {
+  //   'index': {
+  //     scrollTop: 0
+  //   }
+  pageHistories: ULDE_DEFAULT_PAGE_HISTORY
 };
 
 @Injectable({
@@ -83,12 +90,13 @@ export class UldeSessionstateManageService {
       return {
         pageId: parsed.pageId ?? ULDE_DEFAULT_PAGE_ID,
         lastVisitedPageId: parsed.lastVisitedPageId ?? ULDE_DEFAULT_PAGE_ID,
-        docTheme: parsed.docTheme ?? 'dark',
-        pageHistories: parsed.pageHistories ?? {
-          'index': {
-            scrollTop: 0
-          }
-        }
+        docTheme: parsed.docTheme ?? ULDE_DEFAULT_THEME,
+        // pageHistories: parsed.pageHistories ?? {
+        //   'index': {
+        //     scrollTop: 0
+        //   }
+        //  }
+        pageHistories: parsed.pageHistories ?? ULDE_DEFAULT_PAGE_HISTORY
       };
 
     } catch {
@@ -292,7 +300,7 @@ export class UldeSessionstateManageService {
 
   }
 
-  persistTheme(theme: ThemeName): void {
+  persistTheme(theme: ULDEThemeName): void {
 
     this.writeSessionState(
       { docTheme: theme },
@@ -302,12 +310,12 @@ export class UldeSessionstateManageService {
 
   }
 
-  getTheme(): ThemeName {
+  getTheme(): ULDEThemeName {
 
     const { docTheme } =
       this.readSessionState(isBrowser());
 
-    return docTheme as ThemeName;
+    return docTheme as ULDEThemeName;
 
   }
 

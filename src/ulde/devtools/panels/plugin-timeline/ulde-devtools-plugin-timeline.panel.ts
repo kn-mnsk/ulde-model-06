@@ -1,8 +1,8 @@
 // src/ulde/devtools/panels/plugin-timeline/ulde-devtools-plugin-timeline.panel.ts
 
 import { Component, computed, input } from '@angular/core';
-import { ULDEPluginKind } from '@ulde/types/plugin';
-import { ULDEPluginTiming } from '@ulde/types/timing';
+import type{ ULDEPluginKind } from '../../../types/plugin/ulde-plugin.types';
+import type{ ULDEPluginTiming } from '../../../types/timing/index';
 
 @Component({
   selector: 'ulde-devtools-plugin-timeline-panel',

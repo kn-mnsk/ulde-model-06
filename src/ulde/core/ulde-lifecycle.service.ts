@@ -1,15 +1,23 @@
 // src/ulde/core/ulde-lifecycle.service.ts
 
-import { Injectable, inject, } from '@angular/core';
-// import { Router, RedirectCommand } from '@angular/router';
+import { Injectable } from '@angular/core';
 
-import { ULDEPluginRegistryService, ULDERuntimeService } from '@ulde/core';
+// import { ULDEPluginRegistryService, ULDERuntimeService } from '@ulde/core';
+import { ULDEPluginRegistryService} from './ulde-plugin-registry.service';
+import { ULDERuntimeService } from './ulde-runtime.service';
+
+
+
 import { ULDEExecutionContext, ULDEPageContext } from '@ulde/types/context';
 import { ULDELifecyclePhase } from '@ulde/types/lifecycle';
-import { ULDEDevtoolsService } from '@ulde/devtools';
+// import { ULDEDevtoolsService } from '@ulde/devtools';
+import { ULDEDevtoolsService } from '../devtools/ulde-devtools.service';
 
-import { ContentEngineService, ULDERenderContextBuilderService } from '@ulde/engine';
-import { ULDERendererState } from '@ulde/types';
+// import { ContentEngineService, ULDERenderContextBuilderService } from '@ulde/engine';
+import { ContentEngineService} from '../engine/ulde-content.engine.service';
+import {ULDERenderContextBuilderService } from '../engine/ulde-render-context-builder.engine.service';
+// import { ULDERendererState } from '@ulde/types';
+import { ULDERendererState } from '../types/renderer/ulde-renderer.types';
 
 
 @Injectable({ providedIn: 'root' })

@@ -33,7 +33,7 @@ import { Subscription } from 'rxjs';
 import {
   EngineService,
   BjsService
-} from '@ulde/assets';
+} from '../../services';
 import { isBrowser } from '@ulde/tools';
 
 @Component({

@@ -8,8 +8,11 @@
 4. Internal document link
  */
 
-import { Injectable, output, WritableSignal } from '@angular/core';
-
+import {
+  Injectable,
+  output,
+  WritableSignal
+} from '@angular/core';
 
 @Injectable({
   providedIn: 'root',
@@ -27,15 +30,18 @@ export class UldeNavigationRuntimeService {
 
   bind(
     host: HTMLElement,
-    pageIdSignal: WritableSignal<string | null>,
-    graphIdSignal: WritableSignal<string | null>,
+    $interpageId: WritableSignal<string | null>,
+    $graphId: WritableSignal<string | null>,
+    $mermaidId: WritableSignal<string | null>,
   ): void {
 
     this.bindTocLinks(host);
 
-    this.bindInterPageLink(host, pageIdSignal);
+    this.bindInterPageLink(host, $interpageId);
 
-    this.bindGraphLink(host, graphIdSignal);
+    this.bindGraphLink(host, $graphId);
+
+    this.bindMermaidLink(host, $mermaidId);
 
   }
 
@@ -75,11 +81,11 @@ export class UldeNavigationRuntimeService {
   /**
    * inter-page routing
    * @param host
-   * @param interpageLinkpageIdSignal
+   * @param interpageId
    */
   private bindInterPageLink(
     host: HTMLElement,
-    interpageLinkpageIdSignal: WritableSignal<string | null>
+    $interpageId: WritableSignal<string | null>
   ) {
 
     host.addEventListener(
@@ -88,8 +94,9 @@ export class UldeNavigationRuntimeService {
 
         const newPageId = e.detail.newPageId;
 
+
         // set $invokeinterpageLinkpageId signal to invoke effect in ULDEViewer
-        interpageLinkpageIdSignal.set(newPageId);
+        $interpageId.set(newPageId);
 
         // console.log(`Log: [UldeNavigationRuntimeService]`,
         //   `\n\tbindInternalNavigate()`,
@@ -104,7 +111,7 @@ export class UldeNavigationRuntimeService {
 
   private bindGraphLink(
     host: HTMLElement,
-    graphLinkGraphIdSignal: WritableSignal<string | null>
+    $graphId: WritableSignal<string | null>
   ) {
 
     host.addEventListener(
@@ -114,11 +121,36 @@ export class UldeNavigationRuntimeService {
         const graphId = e.detail.graphId;
 
         // set $graphLinkgraphId signal to invoke effect in ULDEViewer
-        graphLinkGraphIdSignal.set(graphId);
+        $graphId.set(graphId);
 
         console.log(`Log: [UldeNavigationRuntimeService]`,
           `\n\tbindGraphLink()`,
           `\n\tgraphId=`, graphId,
+
+        );
+
+      }
+    );
+
+  }
+
+  private bindMermaidLink(
+    host: HTMLElement,
+    $mermaidId: WritableSignal<string | null>
+  ) {
+
+    host.addEventListener(
+      'ulde:mermaidlink',
+      (e: any) => {
+
+        const mermaidId = e.detail.mermaidId;
+
+        // set $graphLinkgraphId signal to invoke effect in ULDEViewer
+        $mermaidId.set(mermaidId);
+
+        console.log(`Log: [UldeNavigationRuntimeService]`,
+          `\n\tbindMermaidhLink()`,
+          `\n\tmermaidId=`, mermaidId,
 
         );
 

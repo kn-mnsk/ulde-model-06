@@ -3,9 +3,10 @@
 import {
   ULDEPluginInstance,
   ULDEPluginKind
-} from "@ulde/types/plugin";
+} from "../../../types/plugin/ulde-plugin.types";
 
-import { ULDEExecutionContext } from "@ulde/types";
+// import { ULDEExecutionContext } from "@ulde/types";
+import { ULDEExecutionContext } from "../../../types/context/ulde-context.types";
 import { isBrowser } from "@ulde/tools";
 
 export class UldeGraphLinkPlugin

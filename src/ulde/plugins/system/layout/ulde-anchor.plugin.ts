@@ -4,12 +4,12 @@ import { visitUldeAst } from '@ulde/engine';
 import {
   ULDEAnchorEntry,
   ULDEExecutionContext
-} from '@ulde/types';
+} from '../../../types/context/ulde-context.types';
 
 import {
   ULDEPluginInstance,
   ULDEPluginKind
-} from '@ulde/types/plugin';
+} from '../../../types/plugin/ulde-plugin.types';
 
 import { slugify } from '@ulde/tools';
 

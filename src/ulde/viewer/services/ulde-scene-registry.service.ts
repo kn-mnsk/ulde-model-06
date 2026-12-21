@@ -9,7 +9,10 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { ULDE_BJSGRAPH_REGISTRY } from '@ulde/assets';
+// import {
+//   ULDE_BJSGRAPH_REGISTRY
+// } from '@ulde/assets';
+import { ULDE_BJSGRAPH_REGISTRY } from '../../assets/registries/bjsgraphs/bjsgraphs.registry';
 
 @Injectable({
   providedIn: 'root',
@@ -18,7 +21,7 @@ export class UldeSceneRegistryService {
 
   constructor(
     private router: Router,
-  ){}
+  ) { }
 
 
   private injectedRef: ComponentRef<any> | null = null;
@@ -49,23 +52,23 @@ export class UldeSceneRegistryService {
 
     } catch (err) {
 
-        const ok = await this.router.navigate(
-          ['/PageError'],
-          {
-            state: {
-              title: `[ULdeSceneRegistryService] inject() error`,
-              message: `Failed to load babylonjs component: ${graphId}`,
-              error: `${err}`,
-              url: ``
-            }
+      const ok = await this.router.navigate(
+        ['/PageError'],
+        {
+          state: {
+            title: `[ULdeSceneRegistryService] inject() error`,
+            message: `Failed to load babylonjs component: ${graphId}`,
+            error: `${err}`,
+            url: ``
           }
-        );
+        }
+      );
 
 
-        console.log(
-          'Navigation result',
-          ok
-        );
+      console.log(
+        'Navigation result',
+        ok
+      );
 
       return null;  // throw new Error(`${err}`);
 

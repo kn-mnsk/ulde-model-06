@@ -29,7 +29,7 @@ import { HavokPhysicsWithBindings } from "@babylonjs/havok";
 import {
   EngineService,
   BjsService
-} from '@ulde/assets';
+} from '../../services';
 import { isBrowser } from '@ulde/tools';
 
 @Component({

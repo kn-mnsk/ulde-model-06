@@ -6,7 +6,7 @@ import { buildUldeAst } from './ulde-ast-builder.engine';
 import { renderUldeAstToHtml } from './ulde-ast-renderer.engine';
 import { ULDELayoutEngineService } from './ulde-layout.engine.service';
 
-import { ULDEDevtoolsService } from '../devtools';
+import { ULDEDevtoolsService } from '../devtools/ulde-devtools.service';
 
 
 @Injectable({ providedIn: 'root' })

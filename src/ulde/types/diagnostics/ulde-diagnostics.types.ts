@@ -1,7 +1,7 @@
 // src/ulde/types/diagnostic/ulde-diagnostic.types.ts
 
-import { ULDEPluginKind } from "@ulde/types/plugin";
-import { ULDELifecyclePhase } from "../lifecycle/ulde-lifecycle.types";
+import type{ ULDEPluginKind } from "../plugin/ulde-plugin.types";
+import type{ ULDELifecyclePhase } from "../lifecycle/ulde-lifecycle.types";
 
 
 // ULDE Diagnostics

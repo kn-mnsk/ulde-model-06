@@ -1,8 +1,8 @@
 // ulde/plugins/interactive/ulde-katex.plugin.ts
 
-import { ULDEPluginInstance, ULDEPluginKind } from "@ulde/types/plugin";
+import { ULDEPluginInstance, ULDEPluginKind } from '../../../types/plugin/ulde-plugin.types';
 
-import { ULDEExecutionContext } from "@ulde/types";
+import { ULDEExecutionContext } from "../../../types/context/ulde-context.types";
 import { isBrowser } from "@ulde/tools";
 
 import renderMathInElement from 'katex/contrib/auto-render';

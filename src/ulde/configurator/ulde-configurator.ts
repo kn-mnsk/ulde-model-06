@@ -13,9 +13,17 @@
 
  */
 
-import { AfterViewInit, Component, ElementRef, signal, ViewChild, computed } from '@angular/core';
-import {Router, RouterOutlet} from '@angular/router';
-import { UldePageRestorationService, UldeViewer } from '@ulde/viewer';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  signal,
+  ViewChild,
+  // computed
+} from '@angular/core';
+// import {Router, RouterOutlet} from '@angular/router';
+// import { UldeViewer } from '@ulde/viewer';
+import { UldeViewer } from '../viewer/ulde-viewer';
 import { isBrowser } from '@ulde/tools';
 
 @Component({

@@ -1,5 +1,7 @@
 # TEST KATEX
 
+## [Mermaid File Test Link](#mermaidId:test.diagram001)
+
 ## Mermaid Diagram 1  
 ```mermaid
 ---

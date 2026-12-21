@@ -48,7 +48,7 @@ import { Observable, Subscription } from 'rxjs';
 import {
   EngineService,
   BjsService
-} from '@ulde/assets';
+} from '../../services';
 import { isBrowser } from '@ulde/tools';
 
 
@@ -179,7 +179,7 @@ export class Cloth
     const scene = this.engineService.getScene();
     if (!scene) return;
 
-    scene.onBeforeRenderObservable.add((eventData, eventState) => this.syncClothVertices(
+    scene.onBeforeRenderObservable.add((eventData: Scene, eventState:EventState) => this.syncClothVertices(
       eventData,
       eventState
     ));
@@ -245,8 +245,8 @@ export class Cloth
     }
 
     // this is specific to this : how to remove onAfterRenderObservable callbacks
-    this.engineService.getScene()?.onBeforeRenderObservable.observers.forEach(o => o.remove()); // does this work?
-    this.engineService.getScene()?.onAfterRenderObservable.observers.forEach(o => o.remove()); // does this work?
+    this.engineService.getScene()?.onBeforeRenderObservable.observers.forEach((o: Observer<Scene>) => o.remove()); // does this work?
+    this.engineService.getScene()?.onAfterRenderObservable.observers.forEach((o: Observer<Scene>)  => o.remove()); // does this work?
 
 
     if (this.ball) {

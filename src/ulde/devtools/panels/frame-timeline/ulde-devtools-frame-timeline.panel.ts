@@ -2,7 +2,9 @@
 
 import { Component, input } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { ULDELifecyclePhase, ULDETimelinePoint } from '@ulde/types';
+
+import { ULDELifecyclePhase } from "../../../types/lifecycle/ulde-lifecycle.types";
+import { ULDETimelinePoint } from "../../../types/devtools/ulde-devtools.types";
 
 @Component({
   selector: 'ulde-devtools-frame-timeline-panel',
