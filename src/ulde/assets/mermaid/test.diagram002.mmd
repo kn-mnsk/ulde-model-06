@@ -1,0 +1,17 @@
+---
+title: Mermaid Diagram 2 - Sequence Diagram
+---
+%% src/ulde/assets/mermaid/test.diagram002.mmd
+
+sequenceDiagram
+    participant JS as JavaScript
+    participant L as Layout
+    participant P as Paint
+    participant RAF as requestAnimationFrame
+
+    JS->>L: scrollTop applied
+    L->>P: layout complete
+    P->>RAF: rAF #1 fires (before next paint)
+    RAF->>RAF: schedule rAF #2
+    P->>RAF: rAF #2 fires (before next paint)
+    RAF->>JS: hide overlay (safe)

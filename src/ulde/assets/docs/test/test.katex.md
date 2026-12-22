@@ -1,6 +1,16 @@
-# TEST KATEX
+# Rendering for Mermaid and Katex
 
-## [Mermaid File Test Link](#mermaidId:test.diagram001)
+## Mermaid Diagram 1 link
+- [test.diagram001](#mermaidId:test.diagram001)
+
+## Mermaid Diagram 2 link
+- [test.diagram002](#mermaidId:test.diagram002)
+
+## Mermaid Diagram 3 link
+- [test.diagram003](#mermaidId:test.diagram003)
+
+## Mermaid Diagram 4 link
+- [test.diagram004](#mermaidId:test.diagram004)
 
 ## Mermaid Diagram 1  
 ```mermaid

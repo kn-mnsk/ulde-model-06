@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 // import { DOC_REGISTRY, MERMAID_REGISTRY } from '@ulde/assets';
 import { DOC_REGISTRY } from '../assets/registries/docs/docs.registry';
 import { MERMAID_REGISTRY } from '../assets/registries/mermaid/mermaid.registry';
+import { IMAGE_REGISTRY } from '../assets/registries/images/images.registry';
 import { isBrowser } from '@ulde/tools';
 
 
@@ -51,7 +52,6 @@ export class ContentEngineService {
     // const url = 'ulde/assets/does-not-exist.md';
 
     try {
-
 
       const response = await fetch(url);
 
@@ -182,7 +182,90 @@ export class ContentEngineService {
 
   }
 
+  async loadImage(imageId: string): Promise<HTMLElement | undefined> {
 
+
+    if (!isBrowser()) return undefined;
+
+
+    const path = IMAGE_REGISTRY[imageId]?.filePath;
+    if (!path) {
+      const ok = await this.router.navigate(
+        ['/PageError'],
+        {
+          state: {
+            title: `[ContentEngineService] loadImage() error`,
+            message: `Failed to image file: ${imageId}`,
+            url: `Fetch url: ${path}`
+          }
+        }
+      );
+      return undefined;
+    }
+
+    fetch('image-url')
+      .then(response => response.blob())
+      .then(blob => URL.createObjectURL(blob))
+      .then(url => {
+        const img = document.createElement('img');
+        img.src = url;
+        document.body.appendChild(img);
+      });
+
+
+    try {
+
+      const response = await fetch(path);
+
+      if (!response.ok) {
+
+        console.log(
+          'Before navigation',
+          this.router.url
+        );
+
+        const ok = await this.router.navigate(
+          ['/PageError'],
+          {
+            state: {
+              title: `[ContentEngineService] loadImage() error`,
+              message: `Failed to load image file: ${imageId}`,
+              url: `Fetch url: ${path}`
+            }
+          }
+        );
+
+        console.log(
+          'Navigation result',
+          ok
+        );
+
+        throw new Error(`Response = ${response.ok}`);
+      }
+
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const img = document.createElement('img');
+      img.src = url;
+
+
+      return img
+
+    } catch (err) {
+
+      console.error(`fetch: ${path}`, err);
+
+      console.log(
+        'After navigation',
+        this.router.url
+      );
+
+      return undefined;
+    }
+
+
+
+  }
 
 
   async transform(raw: string): Promise<Token[]> {
