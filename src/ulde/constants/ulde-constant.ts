@@ -1,4 +1,4 @@
-// src/ulde/type/constant/ulde-constant.ts
+// src/ulde/constants/ulde-constant.ts
 
 export const ULDE_DEFAULT_PAGE_ID = 'index';
 

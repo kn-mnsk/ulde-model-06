@@ -1,12 +1,12 @@
-// src/ulde/plugins/system/navigation/ulde-internal-link.plugin.ts
+// src/ulde/plugins/system/navigation/ulde-mermaid-link.plugin.ts
 
-import {
+import type{
   ULDEPluginInstance,
   ULDEPluginKind
 } from '../../../types/plugin/ulde-plugin.types';
 
 // import { ULDEExecutionContext } from "@ulde/types";
-import { ULDEExecutionContext } from "../../../types/context/ulde-context.types";
+import type{ ULDEExecutionContext } from "../../../types/context/ulde-context.types";
 
 import { isBrowser } from "@ulde/tools";
 
@@ -44,7 +44,6 @@ export class UldeMermaidLinkPlugin
     const mermaidLinks = markdownHost.querySelectorAll(
       'a[href^="#mermaidId:"]'
     );
-
 
     mermaidLinks.forEach(a => {
       a.addEventListener('click', (e: Event) => {

@@ -1,7 +1,7 @@
 // ulde/plugins/interactive/ulde-mermaid.plugin.ts
 
-import mermaid from 'mermaid';
 import Panzoom from '@panzoom/panzoom';
+import mermaid from 'mermaid';
 
 // import { UldeThemeService } from '@ulde/viewer';
 import { UldeThemeService } from '../../../viewer/services/ulde-theme.service';
@@ -11,16 +11,15 @@ import { UldeThemeService } from '../../../viewer/services/ulde-theme.service';
 //   ULDEPluginKind
 // } from "@ulde/types";
 import { ULDEExecutionContext } from '../../../types/context/ulde-context.types';
-import { ULDEPluginInstance, } from '../../../types/plugin/ulde-plugin.types';
-import { ULDEPluginKind } from "../../../types/plugin/ulde-plugin.types";
+import { ULDEPluginInstance, ULDEPluginKind, } from '../../../types/plugin/ulde-plugin.types';
 
 import { isBrowser } from "@ulde/tools";
 import {
-  ULDE_DEFAULT_THEME,
   ULDE_DARK_THEME,
+  ULDE_DEFAULT_THEME,
   ULDEMermaidDarkThemeConfig,
   ULDEMermaidLightThemeConfig
-} from "@ulde/types/constant";
+} from "../../../constants";
 
 
 /* ---------------------------------------------------------

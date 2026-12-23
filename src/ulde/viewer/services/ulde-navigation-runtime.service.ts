@@ -33,6 +33,7 @@ export class UldeNavigationRuntimeService {
     $interpageId: WritableSignal<string | null>,
     $graphId: WritableSignal<string | null>,
     $mermaidId: WritableSignal<string | null>,
+    $imageId: WritableSignal<string | null>,
   ): void {
 
     this.bindTocLinks(host);
@@ -42,6 +43,8 @@ export class UldeNavigationRuntimeService {
     this.bindGraphLink(host, $graphId);
 
     this.bindMermaidLink(host, $mermaidId);
+
+    this.bindImageLink(host, $imageId);
 
   }
 
@@ -123,11 +126,10 @@ export class UldeNavigationRuntimeService {
         // set $graphLinkgraphId signal to invoke effect in ULDEViewer
         $graphId.set(graphId);
 
-        console.log(`Log: [UldeNavigationRuntimeService]`,
-          `\n\tbindGraphLink()`,
-          `\n\tgraphId=`, graphId,
-
-        );
+        // console.log(`Log: [UldeNavigationRuntimeService]`,
+        //   `\n\tbindGraphLink()`,
+        //   `\n\tgraphId=`, graphId,
+        // );
 
       }
     );
@@ -148,11 +150,34 @@ export class UldeNavigationRuntimeService {
         // set $graphLinkgraphId signal to invoke effect in ULDEViewer
         $mermaidId.set(mermaidId);
 
-        console.log(`Log: [UldeNavigationRuntimeService]`,
-          `\n\tbindMermaidhLink()`,
-          `\n\tmermaidId=`, mermaidId,
+        // console.log(`Log: [UldeNavigationRuntimeService]`,
+        //   `\n\tbindMermaidhLink()`,
+        //   `\n\tmermaidId=`, mermaidId,
+        // );
 
-        );
+      }
+    );
+
+  }
+
+  private bindImageLink(
+    host: HTMLElement,
+    $imageId: WritableSignal<string | null>
+  ) {
+
+    host.addEventListener(
+      'ulde:imagelink',
+      (e: any) => {
+
+        const imageId = e.detail.imageId;
+
+        // set $graphLinkgraphId signal to invoke effect in ULDEViewer
+        $imageId.set(imageId);
+
+        // console.log(`Log: [UldeNavigationRuntimeService]`,
+        //   `\n\tbindImageLink()`,
+        //   `\n\timageId=`, imageId,
+        // );
 
       }
     );

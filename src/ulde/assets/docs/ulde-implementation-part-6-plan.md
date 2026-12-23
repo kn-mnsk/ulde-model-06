@@ -1,468 +1,217 @@
-# ULDE Implementation Part 6 --TO BE UPDATED
+# ULDE Implementation Part 6
 
-## § 1. Plan To Do (To be updated)
+## § 1. Goals
 
-ULDE Implementation Part 6
-Runtime Experience, Navigation, Layout, and Viewer Intelligence
-Context
+### 1. ULDE Model 06
 
-Parts 1-4 established the framework core:
+I have already worked on some of the goals, and i am open to your recommendations after your analysis
 
-✅ ULDEExecutionContext
-✅ ULDEArtifacts
-✅ Lifecycle Pipeline
-✅ RenderContextBuilder
-✅ Plugin Registry
-✅ AST Stabilization
-✅ Internal Links
-✅ External Links
-✅ DevTools Foundation
-✅ Runtime Snapshot Model
+1. Resolver Architecture
 
+Introduce resource resolvers:
 
-Part 5 should focus on bringing mature viewer functionality from the older ULDE into the new architecture.
+DocumentResolver
+GraphResolver
+ImageResolver
+MermaidResolver
 
-Part 5 Objectives
-Goal
+so that:
 
-Restore and modernize the viewer/runtime
-features from the legacy ULDE using
-the new architecture.
+graph/eg02/simple-box
 
-NOT redesigning the core.
+can be resolved independently from the actual file location.
 
-Review Phase A
-Project Structure & Ownership
-Deliverables
+2. Resource Registry => Done
 
-Review:
+Introduce registries such as:
 
-Current folder structure
-Current services
-Current engines
-Current plugins
-Current viewer components
-Current devtools
+DOCUMENT_REGISTRY
+GRAPH_REGISTRY
+IMAGE_REGISTRY
+MERMAID_REGISTRY
 
-Questions
-What moved from old ULDE?
+to eliminate direct filesystem discovery.
 
-What still exists?
+Avoid browser-incompatible approaches such as:
 
-What should become plugins?
+fast-glob
+fs
+path
 
-What should remain viewer concerns?
+inside runtime code.
 
-What should move into lifecycle?
+Prefer:
 
-Output
+import.meta.glob()
 
-Updated architecture map:
+or explicit registries.
 
-Folder
- ↓
-Responsibility
- ↓
-Lifecycle ownership
+3. Resource-Oriented AST
 
-Review Phase B
-Navigation & Recovery
-Topics
-Page Recovery
+Future AST nodes may include:
 
-Current URL:
+doc-link => done as plugin
+graph-link => done as plugin
+image-link => done as plugin
+mermaid-node => done as plugin 
+math-node
 
-#pageId:docs/...
+alongside existing Markdown nodes.
 
+4. Content Expansion
 
-Requirements:
+Target supported content types:
 
-Browser refresh
+Documents
+#pageId:docs/... => #pageId:file name without identifier
+BabylonJS Graphs 
+#graphId:graph/... => #graphId:file name without identifier
+Images
+#imageId:image/... => #imageId:file name without identifier
+Mermaid   => #mermaidId:file name without identifier
+```mermaid
+...
+```
+Mathematics
+\frac{\partial r}{\partial \theta}
 
-Back button
+Resource Storage Strategy
 
-Forward button
+Current recommendation:
 
-Direct URL entry
-
-
-Review:
-
-PageRecoveryService
-
-Route Synchronization
-
-Page Context Restoration
-
-Scroll Restoration
-
-Requirements:
-
-Refresh page
-
-Navigate away
-
-Navigate back
-
-Restore previous position
-
-
-Review:
-
-Current implementation
-
-Saved state model
-
-Lifecycle location
-
-DevTools visibility
-
-Deliverable
-
-Possible artifacts:
-
-artifacts.navigation = {
-    pageId,
-    scrollPosition,
-    selectedAnchor
-};
-
-Review Phase C
-Layout Architecture
-Topics
-Viewer Shell
-
-Target:
-
-Header
-
-Sidebar
-
-Content Area
-
-TOC Area
-
-DevTools Overlay
-
-Layout Model
-
-Review whether:
-
-render.layout
-
-
-should evolve into:
-
-ULDELayout
-
+Store all resources inside source control.
 
 Example:
 
-{
-    id: 'docs-layout',
-    type: 'sidebar'
-}
+assets/
+ 
+├─ docs/
+├─ graphs/
+├─ images/
+├─ mermaid/
+└─ registries/
 
-Responsive Behavior
+Advantages:
 
-Review:
+Git versioning
+GitHub integration
+Pull requests
+Branching support
+Offline development
+No database requirements
+Future Growth
 
-Desktop
+Potential future evolution:
 
-Tablet
+ULDE-Core Repository
++
+ULDE-Content Repository
 
-Mobile
+Where:
 
-Deliverable
+ULDE-Core
 
-Layout architecture diagram.
+Contains:
 
-Review Phase D
-ScrollSpy & Active Section Tracking
-Topics
-
-Current artifacts already provide:
-
-artifacts.sections
-
-artifacts.toc
-
-artifacts.anchors
-
-
-These should become the basis of:
-
-Active Section Tracking
-
-TOC Highlighting
-
-Anchor Navigation
-
-ScrollSpy
-
-Questions
-
-Who owns:
-
-Active section
-
-Viewer?
-
-DevTools?
-
-Lifecycle?
-
-Expected Result
-
-New service:
-
-ULDEScrollSpyService
-
-
-or
-
-ULDENavigationRuntimeService
-
-
-depending on findings.
-
-Review Phase E
-Theme System
-Topics
-
-Existing legacy behavior:
-
-Light Theme
-
-Dark Theme
-
-Theme Persistence
-
-Code Theme
-
-Questions
-
-Should themes be:
-
-Viewer only?
-
-Runtime state?
-
-Plugin driven?
-
-Proposed Model
-export interface ULDETheme {
-    id: string;
-    name: string;
-    mode: 'light' | 'dark';
-}
-
-Areas
+Engine
+Pipeline
 Viewer
-
-Panels
-
-Code blocks
-
-Diagrams
-
-Mermaid
-
-KaTeX
-
-Review Phase F
-DevTools Phase 2
-Current Status
-
-Already implemented:
-
-Diagnostics
-
-Timeline
-
-Profiler
-
-Heatmap
-
-Inspector
-
-Review
-
-Verify ownership of:
-
-ULDEDevtoolsSnapshot
-
-
-vs
-
-ULDEArtifacts
-
-Future Tabs
-Navigation
-
-Theme
-
-Links
-
-Sections
-
-Runtime
-
+Renderer
 Plugins
+Resolvers
+ULDE-Content
 
-Review Phase G
-Plugin Audit
+Contains:
 
-Review plugins one-by-one.
+Documents
+Images
+Mermaid
+BabylonJS Graphs
 
-Current candidates:
+5. barrel(or, index) files re-ornazation
 
-Anchor Plugin
+## § 2. Part 6 Folder Structure
 
-TOC Plugin
-
-Section Plugin
-
-External Link Plugin
-
-Mermaid Plugin
-
-KaTeX Plugin
-
-Diagnostics Plugin
-
-
-For each:
-
-Phase
-
-Inputs
-
-Outputs
-
-Artifacts
-
-DevTools support
-
-Future improvements
-
-Expected End State
-
-At the conclusion of Part 5:
-
-Core Architecture
-    Stable
-
-Navigation
-    Stable
-
-Recovery
-    Stable
-
-ScrollSpy
-    Stable
-
-Layout
-    Stable
-
-Theme System
-    Stable
-
-DevTools
-    Enhanced
-
-Plugin Model
-    Mature
-
-First Session of Part 5
-
-When you open the new chat and provide the current folder/file structure, I recommend starting with:
-
-Step 1
-Folder Structure Review
-
-Step 2
-Map old ULDE features
-
-Step 3
-Navigation & Recovery
-
-Step 4
-Scroll Restoration
-
-Step 5
-ScrollSpy
-
-
-because those runtime/navigation concerns usually influence layout, TOC behavior, and DevTools, making them the best foundation for the remainder of Part 5.
-
-## § 2. Current Folder Structure (In Part 4)
-
-```mermaid
----
-title: ULDE Folder Structure
-config:
-  treeView:
-    showIcons: true
----
-
-treeView-beta
+```code
 src/
   app/
-    demo/
-      example01/ :::highlight ## for future use
-        example01.html
-        example01.scss
-        example01.ts
-    .../ :::highlight ## Other folders or files
     app.html
     app.routes.ts
     app.scss
     app.spec.ts
     app.ts
-  .../ :::highlight ## Other folders or files
   ulde/
+    assets/
+      bsjgraphs/
+        components/
+          note: babylobnjs components folder
+        services/
+          bjs.service.ts
+          engine.service.ts
+          index.ts
+        index.ts
+      docs/
+        note: markdown files folder
+      images/
+        note: image files folder
+      mermaid/
+        note: mermaid files folder
+      ../ several folders including babylonjs textures. etc
+      registries/
+        bjsgraphs/
+          bjsgraphs.registry.ts
+          generate-bjsgraphs.registry.ts
+        docs/
+          docs.registry.ts
+          generate-docs.registry.ts
+        images/
+          images.registry.ts
+          generate-images.registry.ts
+        mermaid/
+          mermaid.registry.ts
+          generate-mermaid.registry.ts
+      ../
     configurator/
       index.ts
       ulde-configurator.html
-      ulde-configurator.routes.ts
       ulde-configurator.scss
       ulde-configurator.ts
-      ulde-session-state.service.ts :::highlight ## for part5
-      ulde-theme.service.ts :::highlight ## for part5
+    constants/
+      index.ts
+      ulde-constants.ts
     core/
-      devtools/
-        panels/
-          diagnostics/
-            index.ts
-            ulde-devtools-diagnostics.panel.html
-            ulde-devtools-diagnostics.panel.scss
-            ulde-devtools-diagnostics.panel.ts
-          frame-timeline/
-            index.ts
-            ulde-devtools-frame-timeline.panel.html
-            ulde-devtools-frame-timeline.panel.scss
-            ulde-devtools-frame-timeline.panel.ts
-          plugin-timeline/
-            index.ts
-            ulde-devtools-plugin-timeline.panel.html
-            ulde-devtools-plugin-timeline.panel.scss
-            ulde-devtools-plugin-timeline.panel.ts
-          runtime-inspector/
-            index.ts
-            ulde-devtools-runtime-inspector.panel.html
-            ulde-devtools-runtime-inspector.panel.scss
-            ulde-devtools-runtime-inspector.panel.ts
-          index.ts
-        index.ts
-        ulde-devtools.html
-        ulde-devtools.scss
-        ulde-devtools.service.ts
-        ulde-devtools.ts
       index.ts
       ulde-lifecycle.service.ts
       ulde-plugin-registry.service.ts
       ulde-runtime.service.ts
+    devtools/
+      panels/
+        diagnostics/
+          index.ts
+          ulde-devtools-diagnostics.panel.html
+          ulde-devtools-diagnostics.panel.scss
+          ulde-devtools-diagnostics.panel.ts
+        frame-timeline/
+          index.ts
+          ulde-devtools-frame-timeline.panel.html
+          ulde-devtools-frame-timeline.panel.scss
+          ulde-devtools-frame-timeline.panel.ts
+        plugin-timeline/
+          index.ts
+          ulde-devtools-plugin-timeline.panel.html
+          ulde-devtools-plugin-timeline.panel.scss
+          ulde-devtools-plugin-timeline.panel.ts
+        runtime-inspector/
+          index.ts
+          ulde-devtools-runtime-inspector.panel.html
+          ulde-devtools-runtime-inspector.panel.scss
+          ulde-devtools-runtime-inspector.panel.ts
+        index.ts
+      index.ts
+      ulde-devtools.html
+      ulde-devtools.scss
+      ulde-devtools.service.ts
+      ulde-devtools.ts
     engine/
       index.ts
       ulde-ast-builder.engine.ts
@@ -472,11 +221,12 @@ src/
       ulde-interactive.engine.service.ts
       ulde-layout.engine.service.
       ulde-render-context-builder.engine.service.ts
+    errorhandling
+      page-error/
+      page-not-found/
+      index.ts
     plugins/
-      adaptors/ :::highlight ## depricated
-        index.ts
-        ulde-plugin-hook-adaptor.ts
-      contributor/ :::highlight ## for the future
+      contributor/ note: for the future
       registry/
         index.ts
         ulde-plugin-registry.ts
@@ -501,17 +251,42 @@ src/
         navigation/
           index.ts
           ulde-external-link.plugin.ts
-          ulde-internal-link.plugin.ts
+          ulde-graph-link.plugin.ts
+          ulde-image-link.plugin.ts
+          ulde-interpage-link.plugin.ts
+          ulde-mermaid-link.plugin.ts
           ulde-navigation-breadcrumbs.plugin.ts
         ulde/
          index.ts
-         ulde-devtools-panel.plugin.ts :::highlight ## for future
-         ulde-overlay-custom-panel.plugin.ts :::highlight ## to be depricated
-         ulde-slow-plugin-detector.plugin.ts
+         ulde-devtools-panel.plugin.ts note: for future
+         ulde-overlay-custom-panel.plugin.ts note: to be depricated
+         ulde-slow-plugin-detector.plugin.ts 
          ulde-timeline-profiler.plugin.ts
         index.ts
       index.ts
-    tools/  :::highlight ## to be used soon
+    styles/
+      core/
+        _base.scss
+        _ulde-z-index.scss
+      devtools/
+        _devtools.animation.scss
+        _devtools.drag.scss
+        _devtools.header.scss
+        _devtools.items.scss
+        _devtools.panel.scss
+        _devtools.sections.scss
+        _devtools.variables.scss
+        _devtools.scss
+      theme/
+        _dark.scss
+        _light.scss
+      viewer/
+        _katex.scss
+        _markdwon.scss
+        _mermaid.scss
+      ulde-styles.scss
+    tools/
+      global.ytils.ts
     types/
       context/
         index.ts
@@ -540,22 +315,33 @@ src/
       index.ts
     viewer/
       services/
+        index.ts
+        ulde-navigation-runtime.service.ts
+        ulde-overlay.service.ts
+        ulde-page-restoration.service.ts
+        ulde-popup-mermaid.service.ts
         ulde-renderer.service.ts
-      styles/
-        ulde-viewer-base.scss
-        ulde-viewer-components.scss
-        ulde-viewer-theme-dark.scss
-        ulde-viewer-theme-light.scss
+        ulde-scene-registry.service.ts
+        ulde-scrollspy.service.ts
+        ulde-sessionstate-manage.service.ts
+        ulde-theme.service.ts
+      theme-toggle/
+        index.ts
+        ulde-viewer-theme-toggle.html
+        ulde-viewer-theme-toggle.scss
+        ulde-viewer-theme-toggle.ts
       index.ts
+      ulde-popup-graph.directive.ts
+      ulde-popup-image.directive.ts
+      ulde-popup-mermaid.directive.ts
+      ulde-viewer-toc-resizer.directive.ts
       ulde-viewer.html
       ulde-viewer.scss
       ulde-viewer.ts
     index.ts
-  .../ :::highlight ## Other folders or files
-.../ :::highlight ## Other folders or files
-tsconfig.paths.json
-.../ :::highlight ## Other folders or files
-vite.config.ts
+  ...
+  styles.scss
+  ...  
 
 ```
 

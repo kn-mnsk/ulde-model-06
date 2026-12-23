@@ -2,12 +2,12 @@
 
 import { Injectable } from '@angular/core';
 
-import type { ULDEThemeName } from '@ulde/types/constant';
+import { isBrowser } from '@ulde/tools';
+import type { ULDEThemeName } from '../../constants';
 import {
   ULDE_DEFAULT_PAGE_ID,
   ULDE_DEFAULT_THEME
-} from '@ulde/types/constant';
-import { isBrowser } from '@ulde/tools';
+} from '../../constants';
 
 
 // Session State

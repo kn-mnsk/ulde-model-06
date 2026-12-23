@@ -2,24 +2,18 @@
 
 import { Injectable } from '@angular/core';
 
-
 import mermaid from 'mermaid';
-import Panzoom from '@panzoom/panzoom';
-
-import type { PanzoomHandler } from '../../plugins/system/interactive/ulde-mermaid.plugin';
 import {
   genPostRenderCB,
-  
 } from '../../plugins/system/interactive/ulde-mermaid.plugin';
 
-import { UldeThemeService } from './ulde-theme.service';
-import { isBrowser } from "@ulde/tools";
 import {
-  ULDE_DEFAULT_THEME,
   ULDE_DARK_THEME,
+  ULDE_DEFAULT_THEME,
   ULDEMermaidDarkThemeConfig,
   ULDEMermaidLightThemeConfig
-} from "@ulde/types/constant";
+} from "../../constants";
+import { UldeThemeService } from './ulde-theme.service';
 
 
 @Injectable({
@@ -46,8 +40,8 @@ export class UldePopupMermaidService {
     host.appendChild(pre);
 
     const mermaidNodes = host.querySelectorAll<HTMLElement>(
-        'pre code.language-mermaid'
-      );
+      'pre code.language-mermaid'
+    );
 
     try {
 

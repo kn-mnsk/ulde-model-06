@@ -30,6 +30,7 @@ import {
 import { ULDEPluginRegistryMap } from '../../types/plugin/ulde-plugin.types';
 import { UldeGraphLinkPlugin } from '@ulde/plugins/system/navigation/ulde-graph-link.plugin';
 import { UldeMermaidLinkPlugin } from '@ulde/plugins/system/navigation/ulde-mermaid-link.plugin';
+import { UldeImageLinkPlugin } from '@ulde/plugins/system/navigation/ulde-image-link.plugin';
 
 
 
@@ -73,6 +74,8 @@ export const ULDE_PLUGIN_REGISTRY: ULDEPluginRegistryMap = {
     () => new UldeGraphLinkPlugin(),
 
     () => new UldeMermaidLinkPlugin(),
+
+    () => new UldeImageLinkPlugin(),
   ],
 
   // ULDE system: diagnostics, overlay, performance analysis

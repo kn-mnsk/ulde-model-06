@@ -1,7 +1,7 @@
 // src/ulde/types/frame/ulde-frame.types.ts
 
-import { ULDELifecyclePhaseTiming } from "@ulde/types/lifecycle";
-import { ULDEPluginTiming } from "@ulde/types/timing";
+import type{ ULDELifecyclePhaseTiming } from "../lifecycle/ulde-lifecycle.types";
+import type{ ULDEPluginTiming } from "../timing/ulde-timing.types";
 
 /** runtime measurements
  * role: execution run record, and a frame is not analytics, so a frame is one exxecution measurement

@@ -417,9 +417,6 @@ main.ulde-viewer-main {
   }
 }
 
-
-
-
 // popup-directive specific
 .overlay {
   position: fixed;
@@ -483,7 +480,7 @@ main.ulde-viewer-main {
   z-index: 1000;
 }
 
-.ulde-popup-mermaid {
+.ulde-popup-mermaid, .ulde-popup-image {
   position: relative;
   display: flex;
   flex-direction: column;

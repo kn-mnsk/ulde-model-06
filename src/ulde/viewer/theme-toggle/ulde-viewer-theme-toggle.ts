@@ -2,18 +2,18 @@
 
 import {
   Component,
-  signal,
-  output
+  output,
+  signal
 } from '@angular/core';
 
 // import { UldeThemeService } from '@ulde/viewer';
-import { UldeThemeService } from '../services/ulde-theme.service';
+import type { ULDEThemeName } from '../../constants';
 import {
-  ULDE_DEFAULT_THEME,
   ULDE_DARK_THEME,
+  ULDE_DEFAULT_THEME,
   ULDE_LIGHT_THEME
-} from '@ulde/types/constant';
-import type { ULDEThemeName } from '@ulde/types/constant';
+} from '../../constants';
+import { UldeThemeService } from '../services/ulde-theme.service';
 
 @Component({
   selector: 'ulde-viewer-theme-toggle',
