@@ -7,12 +7,7 @@ import {
   ElementRef,
 } from '@angular/core';
 
-import mermaid from 'mermaid';
-import MermaidError from 'mermaid'
-import renderErrorSvg from 'mermaid'
-
 import { ContentEngineService } from '@ulde/engine';
-import { ULDEMermaidDarkThemeConfig } from '@ulde/types/constant';
 import { UldePopupMermaidService } from '@ulde/viewer/services/ulde-popup-mermaid.service';
 
 @Directive({

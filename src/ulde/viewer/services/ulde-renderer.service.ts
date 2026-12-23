@@ -57,6 +57,7 @@ export class ULDERendererService {
     $interpageId: WritableSignal<string | null>,
     $graphId: WritableSignal<string | null>,
     $mermaidId: WritableSignal<string | null>,
+    $imageId: WritableSignal<string | null>,
     $toc: WritableSignal<ULDETocNode[] | null>,
     debugMsg?: string,
   ): Promise<void | undefined> {
@@ -104,6 +105,7 @@ export class ULDERendererService {
         $interpageId,
         $graphId,
         $mermaidId,
+        $imageId,
       );
 
       // scroll tracking

@@ -7,42 +7,38 @@
  *
  */
 
+import { NgTemplateOutlet, } from '@angular/common';
 import {
   AfterViewInit,
   Component,
   ElementRef,
   OnDestroy,
+  // Signal,
+  OnInit,
   ViewChild,
   computed,
   effect,
   input,
-  signal,
-  Signal,
-  OnInit
+  signal
 } from '@angular/core';
-import { NgTemplateOutlet, } from '@angular/common';
 
-// import { ULDEDevtools } from '@ulde/devtools';
 import { ULDEDevtools } from '../devtools/ulde-devtools';
-// import {
-//   ULDEDevtoolsSnapshot,
-//   ULDETocNode
-// } from '@ulde/types';
-import { ULDEDevtoolsSnapshot, } from '../types/devtools/ulde-devtools.types';
 import { ULDETocNode } from '../types/context/ulde-context.types';
+import { ULDEDevtoolsSnapshot, } from '../types/devtools/ulde-devtools.types';
 
+import { isBrowser } from '@ulde/tools';
 import type { ULDERendererState } from '@ulde/types/renderer';
-import { ULDERendererService, } from './services/ulde-renderer.service';
-import { UldePageRestorationService, } from './services/ulde-page-restoration.service';
-import { UldeScrollspyService, } from './services/ulde-scrollspy.service'
 import { UldeOverlayService, } from './services/ulde-overlay.service';
+import { UldePageRestorationService, } from './services/ulde-page-restoration.service';
+import { ULDERendererService, } from './services/ulde-renderer.service';
+import { UldeScrollspyService, } from './services/ulde-scrollspy.service';
 import { UldeViewerThemeToggle } from './theme-toggle/ulde-viewer-theme-toggle';
-import { UldeViewerTocResizerDirective, } from './ulde-viewer-toc-resizer.directive';
 import { UldePopupGraphDirective, } from './ulde-popup-graph.directive';
 import { UldePopupMermaidDirective } from './ulde-popup-mermaid.directive';
-import { isBrowser } from '@ulde/tools';
+import { UldeViewerTocResizerDirective, } from './ulde-viewer-toc-resizer.directive';
 
-import { ULDE_DEFAULT_PAGE_ID } from '../types/constant/ulde-constant';
+import { UldePopupImageDirective } from '@ulde/viewer/ulde-popup-image.directive';
+import { ULDE_DEFAULT_PAGE_ID } from '../constants/ulde-constant';
 
 @Component({
   selector: 'ulde-viewer',
@@ -54,6 +50,7 @@ import { ULDE_DEFAULT_PAGE_ID } from '../types/constant/ulde-constant';
     UldeViewerThemeToggle,
     UldePopupGraphDirective,
     UldePopupMermaidDirective,
+    UldePopupImageDirective,
     // RouterOutlet
   ],
   templateUrl: 'ulde-viewer.html',
@@ -78,8 +75,13 @@ export class UldeViewer implements
   @ViewChild('markdownHost', { static: true })
   hostRef!: ElementRef<HTMLElement>;
 
-  // $inputRestoredPageId = input<string | null>(null);
   $initialPageId = signal<string | null>(null);
+
+  // $initialPageLoad = computed<{ id: string | null, reloadCount: number }>(() => {
+  //   return { id: this.$initialPageId(), reloadCount: this.$reload() };
+  // });
+  // $reload = signal<number>(0);
+
 
   private $currentRendererState = signal<ULDERendererState | null>(null);
 
@@ -120,17 +122,17 @@ export class UldeViewer implements
   private instanceId = ++UldeViewer.nextId
 
 
-  // graph handling - future use
-  $contentId = signal<{ pageId: string, graphId: string }>({
-    pageId: ULDE_DEFAULT_PAGE_ID,
-    graphId: ''
-  }); // initial value
-
+  // graph componentr handling
   $graphId = signal<string | null>(null);
   $isGraphVisible = signal<boolean>(false);
 
+  // mermaid file handling
   $mermaidId = signal<string | null>(null);
   $isMermaidVisible = signal<boolean>(false);
+
+  // image file handling
+  $imageId = signal<string | null>(null);
+  $isImageVisible = signal<boolean>(false);
 
   constructor(
     public rendererService: ULDERendererService,
@@ -139,46 +141,39 @@ export class UldeViewer implements
     private overlayService: UldeOverlayService,
   ) {
 
-    console.log(
-      `[UldeViewer] constructor`,
-      `\n\tinstanceId=`, this.instanceId,
-    );
+    // console.log(
+    //   `[UldeViewer] constructor`,
+    //   `\n\tinstanceId=`, this.instanceId,
+    // );
 
     // 🔥1 React to $inputPageId
     effect(() => {
 
-      console.log(
-        '[UldeViewer] effect 🔥1',
-        `\n\tinstanceId=`, this.instanceId,
-        `\n\tinitialPageId=`, this.$initialPageId()
-      );
+      const pageId = this.$initialPageId();
+
+      // console.log(
+      //   '[UldeViewer] effect 🔥1',
+      //   `\n\tinstanceId=`, this.instanceId,
+      //   `\n\tinitialPageId=`, pageId
+      // );
 
       /** debug for loop*/
-      this.debugCounter++;
+      // this.debugCounter++;
 
-      console.log(
-        `[UldeViewer]🔥1 effect()`,
-        `\n\tdebug count=`, this.debugCounter
-      );
+      // console.log(
+      //   `[UldeViewer]🔥1 effect()`,
+      //   `\n\tdebug count=`, this.debugCounter,
+      //   `\n\tinitialPageId=`, pageId
+      // );
 
-      if (this.debugCounter > 20) {
-        debugger;
-        throw new Error('Loop detected');
-      }
+      // if (this.debugCounter > 20) {
+      //   debugger;
+      //   throw new Error('Loop detected');
+      // }
+
       /** debug */
 
-      const pageId = this.$initialPageId();
-      // const pageId = this.$inputRestoredPageId();
       if (!pageId) return;
-
-      if (!isBrowser()) return;
-
-
-      // const pageId = this.$inputPageId();
-      // const pageId = this.$initialPageId();
-      // if (!pageId) return;
-
-
 
       this.$currentPageId.set(pageId);
 
@@ -186,11 +181,12 @@ export class UldeViewer implements
         this.pageRestore.lastVisitedPageId
       );
 
-      // const start = new Intl.DateTimeFormat('ja-Jp', {
-      //   dateStyle: "short",
-      //   timeStyle: "long",
-      //   timeZone: "Japan",
-      // }).format(Date.now());
+      if (!isBrowser()) return;
+
+      // if (pageId === this.$currentPageId()) {
+      //   // TBD
+      // }
+
 
       const start = (new Date()).toISOString();
 
@@ -212,7 +208,6 @@ export class UldeViewer implements
         `\n\tstart time=${start}`
       );
 
-
       this.loadAndRender(pageId, debugMsg);
 
     });
@@ -220,14 +215,14 @@ export class UldeViewer implements
     // 🔥2 react to $interpageId
     effect(() => {
 
-      console.log(
-        '[UldeViewer] effect 🔥2',
-        `\n\tinstanceId=`, this.instanceId,
-        `\n\tinitialpageId=`, this.$interpageId()
-      );
-
-
       const pageId = this.$interpageId();
+
+      // console.log(
+      //   '[UldeViewer] effect 🔥2',
+      //   `\n\tinstanceId=`, this.instanceId,
+      //   `\n\tinitialpageId=`, this.$interpageId()
+      // );
+
       if (!pageId) return;
 
       this.$currentPageId.set(pageId);
@@ -245,7 +240,8 @@ export class UldeViewer implements
         `\n\tBegin: react to $interpageId`
       );
 
-      const debugMsg = `Log: [UldeViewer & UldeRendererService]🔥2 effect()` +
+      const debugMsg =
+        `Log: [UldeViewer & UldeRendererService]🔥2 effect()` +
         `\n\n\tEnd: react to $interpageLinkPageId`;
 
       this.loadAndRender(pageId, debugMsg);
@@ -255,15 +251,14 @@ export class UldeViewer implements
     // 🔥3 react to $graphId
     effect(() => {
 
-
-      console.log(
-        '[UldeViewer] effect 🔥3',
-        `\n\tinstanceId=`, this.instanceId,
-        `\n\tgraphId=`, this.$graphId()
-      );
-
-
       const graphId = this.$graphId();
+
+      // console.log(
+      //   '[UldeViewer] effect 🔥3',
+      //   `\n\tinstanceId=`, this.instanceId,
+      //   `\n\tgraphId=`, this.$graphId()
+      // );
+
       if (!graphId) return;
 
       if (!isBrowser()) return;
@@ -282,14 +277,14 @@ export class UldeViewer implements
     // 🔥4 react to $mermaidId
     effect(() => {
 
-
-      console.log(
-        '[UldeViewer] effect 🔥4',
-        `\n\tinstanceId=`, this.instanceId,
-        `\n\tmermaidId=`, this.$mermaidId()
-      );
-
       const mermaidId = this.$mermaidId();
+
+      // console.log(
+      //   '[UldeViewer] effect 🔥4',
+      //   `\n\tinstanceId=`, this.instanceId,
+      //   `\n\tmermaidId=`, this.$mermaidId()
+      // );
+
       if (!mermaidId) return;
 
       if (!isBrowser()) return;
@@ -297,19 +292,44 @@ export class UldeViewer implements
       console.log(
         `Log: [UldeViewer]🔥4 effect()`,
         `\n\tBegin: react to $mermaidId`,
-        `\n\tgraphId=`, mermaidId
+        `\n\timageId=`, mermaidId
       );
 
       this.$isMermaidVisible.set(true);
 
     });
 
-    // 🔥5 react to TOC auto-expand behavior(VS Code)
+
+    // 🔥5 react to $imageId
     effect(() => {
 
+      const imageId = this.$imageId();
+
+      // console.log(
+      //   '[UldeViewer] effect 🔥5',
+      //   `\n\tinstanceId=`, this.instanceId,
+      //   `\n\tmermaidId=`, this.$imageId()
+      // );
+
+      if (!imageId) return;
+
+      if (!isBrowser()) return;
 
       console.log(
-        '[UldeViewer] effect 🔥5',
+        `Log: [UldeViewer]🔥5 effect()`,
+        `\n\tBegin: react to $imageId`,
+        `\n\timageId=`, imageId
+      );
+
+      this.$isImageVisible.set(true);
+
+    });
+
+    // 🔥6 react to TOC auto-expand behavior(VS Code)
+    effect(() => {
+
+      console.log(
+        '[UldeViewer] effect 🔥6',
         `\n\tinstanceId=`, this.instanceId,
       );
 
@@ -325,14 +345,14 @@ export class UldeViewer implements
       }
 
       // console.log(
-      //   `Log: [UldeViewer]🔥4 effect()`,
+      //   `Log: [UldeViewer]🔥6 effect()`,
       //   `\n\tBegin: react to TOC auto-expand behaviors`
       // );
 
       this.rendererService.updateTocCollapseState(tocTree, active);
 
       // console.log(
-      //   `Log: [UldeViewer]🔥4 effect()`,
+      //   `Log: [UldeViewer]🔥6 effect()`,
       //   `\n\tEnd: react to TOC auto-expand behaviors`
       // );
 
@@ -340,12 +360,7 @@ export class UldeViewer implements
 
   }
 
-  ngOnInit(): void {
-
-    // const initialLoadPageId = this.pageRestore.currentPageId;
-    // this.$initialPageId.set(initialLoadPageId);
-
-  }
+  ngOnInit(): void { }
 
   ngAfterViewInit(): void {
 
@@ -457,26 +472,6 @@ export class UldeViewer implements
     this.overlayService.show(this.hostOverlayRef.nativeElement,);
     this.overlayService.show(this.tocOverlayRef.nativeElement);
 
-    // this.rendererService.loadAndRender(
-    //   pageId,
-    //   this.hostContainerRef.nativeElement,
-    //   this.hostRef.nativeElement,
-    //   this.$currentRendererState,
-    //   this.$interpageLinkPageId,
-    //   this.$toc,
-    //   debugMsg
-    // ).then(() => {
-    //   this.overlayService.hide(this.tocOverlayRef.nativeElement);
-    //   this.overlayService.hide(this.hostOverlayRef.nativeElement);
-
-    //   // console.log(
-    //   //   `[UldeViewer]`,
-    //   //   `\n\tloadAndRender()`,
-    //   //   `\n\tmarkdown host=`, this.hostRef.nativeElement,
-    //   // );
-
-    // });
-
     await this.rendererService.loadAndRender(
       pageId,
       this.hostContainerRef.nativeElement,
@@ -485,6 +480,7 @@ export class UldeViewer implements
       this.$interpageId,
       this.$graphId,
       this.$mermaidId,
+      this.$imageId,
       this.$toc,
       debugMsg
     );
@@ -497,8 +493,6 @@ export class UldeViewer implements
     //   `\n\tloadAndRender()`,
     //   `\n\tmarkdown host=`, this.hostRef.nativeElement,
     // );
-
-
 
   }
 
@@ -552,4 +546,13 @@ export class UldeViewer implements
 
   }
 
+
+
+  closePopupImage() {
+    this.$isImageVisible.set(false);
+    this.$imageId.set(null);
+    // restore host screen scrolling
+    document.body.style.overflow = '';
+
+  }
 }

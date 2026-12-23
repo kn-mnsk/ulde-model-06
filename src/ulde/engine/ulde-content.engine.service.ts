@@ -195,7 +195,7 @@ export class ContentEngineService {
         {
           state: {
             title: `[ContentEngineService] loadImage() error`,
-            message: `Failed to image file: ${imageId}`,
+            message: `Failed to load image file path: ${imageId}`,
             url: `Fetch url: ${path}`
           }
         }
@@ -203,15 +203,14 @@ export class ContentEngineService {
       return undefined;
     }
 
-    fetch('image-url')
-      .then(response => response.blob())
-      .then(blob => URL.createObjectURL(blob))
-      .then(url => {
-        const img = document.createElement('img');
-        img.src = url;
-        document.body.appendChild(img);
-      });
-
+    // fetch('image-url')
+    //   .then(response => response.blob())
+    //   .then(blob => URL.createObjectURL(blob))
+    //   .then(url => {
+    //     const img = document.createElement('img');
+    //     img.src = url;
+    //     document.body.appendChild(img);
+    //   });
 
     try {
 

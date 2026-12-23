@@ -3,10 +3,10 @@
 import { Injectable } from '@angular/core';
 
 // import { UldeSessionstateManageService } from '@ulde/viewer';
-import { UldeSessionstateManageService } from './ulde-sessionstate-manage.service';
-import { ULDE_DEFAULT_THEME } from '@ulde/types/constant';
-import type { ULDEThemeName } from '@ulde/types/constant';
 import { isBrowser } from '@ulde/tools';
+import type { ULDEThemeName } from '../../constants';
+import { ULDE_DEFAULT_THEME } from '../../constants';
+import { UldeSessionstateManageService } from './ulde-sessionstate-manage.service';
 
 @Injectable({ providedIn: 'root' })
 export class UldeThemeService {

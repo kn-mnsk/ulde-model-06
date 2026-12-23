@@ -2,7 +2,7 @@
 
 // import { ULDEExecutionContext } from "@ulde/types/context";
 import type{ ULDEExecutionContext } from "../context/ulde-context.types";
-import type{ ULDELifecyclePhase } from "@ulde/types/lifecycle";
+import type{ ULDELifecyclePhase } from "../lifecycle/ulde-lifecycle.types";
 
 // ---------------------------------------------------------
 // ULDE Plugin Kinds

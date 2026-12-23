@@ -127,3 +127,15 @@
 
 } @else {}
 
+
+
+@if($isImageVisible()){
+
+  <div class="overlay">
+    <div class='ulde-popup-image'>
+      <button class="button-close" (click)="closePopupImage()">Close(X)</button>
+      <div  UldePopupImageDirective [$imageId]="$imageId()" [$isVisible]="$isImageVisible()"></div>
+    </div>
+  </div>
+
+} @else {}

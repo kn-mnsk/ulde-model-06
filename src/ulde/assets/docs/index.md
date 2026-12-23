@@ -7,6 +7,8 @@
 
 
 # §3. TEST file
+- [Image Link: chair1](#imageId:chair1)
+- [Image Link: chair2](#imageId:chair2)
 - [Katex test file](#pageId:test.katex)
 - [Stacking Order](#pageId:doc-stackingorder-0100)
 
