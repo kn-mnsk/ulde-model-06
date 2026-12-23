@@ -7,6 +7,7 @@
     "generate:bjsGraphsRegistry": "ts-node --project ./src/ulde/assets/registries/node-ts.config.json ./src/ulde/assets/registries/bjsgraphs/generate-bjsgraphs.registry.ts",
     "generate:mermaidRegistry": "ts-node --project ./src/ulde/assets/registries/node-ts.config.json ./src/ulde/assets/registries/mermaid/generate-mermaid.registry.ts",
     "generate:docsRegistry": "ts-node --project ./src/ulde/assets/registries/node-ts.config.json ./src/ulde/assets/registries/docs/generate-docs.registry.ts",
+    "generate:imagesRegistry": "ts-node --project ./src/ulde/assets/registries/node-ts.config.json ./src/ulde/assets/registries/images/generate-images.registry.ts",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",

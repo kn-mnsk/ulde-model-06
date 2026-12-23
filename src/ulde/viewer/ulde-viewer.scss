@@ -423,14 +423,17 @@ main.ulde-viewer-main {
 // popup-directive specific
 .overlay {
   position: fixed;
-  top: 20px;
+  top: 0;
   left: 0;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   z-index: 1000;
+  text-align: center;
   background: rgb(0, 0, 0, 0.5);
   pointer-events: auto; // alow interaction
   animation: fadeIn 0.3s ease-in-out;
+
+
 }
 
 .popup {
@@ -438,13 +441,14 @@ main.ulde-viewer-main {
   top: 20px;
   left: 0px;
   // transform: translate(-50%, -0%);
-  height: 100vh;
-  width: 90vw;
+  height: 400px;
+  width: 400px;
   align-content: center;
   overflow-y: auto;
   padding: 24px;
   border-radius: 8px;
-  background: white;
+  background: --var(--bg-color);
+  color: --var(--text-color);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
   z-index: 1000;
   pointer-events: auto;
@@ -453,7 +457,7 @@ main.ulde-viewer-main {
 .button-close {
   position: absolute;
   // position: sticky;
-  bottom: 10%;
+  bottom: 0;
   right: 10px;
   // left:10px;
   color: red;
@@ -478,6 +482,24 @@ main.ulde-viewer-main {
   color: #333;
   z-index: 1000;
 }
+
+.ulde-popup-mermaid {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  vertical-align: center;
+
+  top: 20%;
+  left: 20%;
+
+  // align-content: ;
+  width: 40%;
+  height: 40%;
+  background: var(--bg-color);
+  color: var(--text-color);
+  border: --var(--ap-border);
+}
+
 
 /* Fade-in animation */
 @keyframes fadeIn {

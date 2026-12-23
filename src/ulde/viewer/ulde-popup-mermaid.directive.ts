@@ -3,32 +3,32 @@
 import {
   Directive,
   input,
-  // ComponentRef,
-  // ViewContainerRef,
   effect,
   ElementRef,
-  Renderer2,
 } from '@angular/core';
 
-import { ContentEngineService } from '@ulde/engine';
+import mermaid from 'mermaid';
+import MermaidError from 'mermaid'
+import renderErrorSvg from 'mermaid'
 
-// import {}
+import { ContentEngineService } from '@ulde/engine';
+import { ULDEMermaidDarkThemeConfig } from '@ulde/types/constant';
+import { UldePopupMermaidService } from '@ulde/viewer/services/ulde-popup-mermaid.service';
 
 @Directive({
   selector: '[UldePopupMermaidDirective]',
+
 })
 export class UldePopupMermaidDirective {
 
   $mermaidId = input<string | null>(null);
   $isVisible = input<boolean>(false);
-  // private componentRef: ComponentRef<any> | null = null;
 
   constructor(
-    // private host: ElementRef<HTMLElement>,
-    // private renderer: Renderer2,
+    private host: ElementRef<HTMLElement>,
+    private mermaidService: UldePopupMermaidService,
     private contentEngine: ContentEngineService,
-    // public vcr: ViewContainerRef,
-    // private sceneRegistry: UldeSceneRegistryService,
+
   ) {
 
     effect(() => {
@@ -40,7 +40,7 @@ export class UldePopupMermaidDirective {
 
       if (!this.$isVisible()) {
         // host.nativeElement.innerHTML = '';
-        console.log(`[UldePopupMermaidDirective] $isVisible()`, this.$isVisible());
+        console.warn(`[UldePopupMermaidDirective] $isVisible()`, this.$isVisible());
         return;
       }
 
@@ -48,10 +48,30 @@ export class UldePopupMermaidDirective {
 
       this.contentEngine.loadMermaid(id).then(f => {
         if (!f) {
-          console.log(`[UldePopupMermaidDirective] mermaid file not resolved`, id);
+          console.error(`[UldePopupMermaidDirective] mermaid file not resolved`, id);
           return;
         };
-        console.log(`[UldePopupMermaidDirective] mermaid file `, f);
+        // console.log(`[UldePopupMermaidDirective] mermaid file `, f);
+        // host.nativeElement.innerHTML = f;
+
+
+        // mermaid.initialize(ULDEMermaidDarkThemeConfig);
+
+        // // const el = document.querySelector('#diagram');
+
+        // const drawDiagram = async () => {
+
+        //   const { svg, bindFunctions } = await mermaid.render('graphDiv', f);
+        //   host.nativeElement.innerHTML = svg;
+        //   bindFunctions?.(host.nativeElement); // Attach events if defined
+        // };
+
+        // drawDiagram().then(v => console.log(v));
+
+
+        mermaidService.mermaidRender(f, host.nativeElement);
+
+
       });
 
     });
