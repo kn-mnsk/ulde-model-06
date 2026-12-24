@@ -1,3 +1,4 @@
 // /src/ulde/tools/index.ts
 
-export * from "./global.utils";
+export * from "./ulde-utils";
+

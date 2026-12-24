@@ -1,8 +1,13 @@
 // ulde/plugins/interactive/ulde-katex.plugin.ts
 
-import { ULDEPluginInstance, ULDEPluginKind } from '../../../types/plugin/ulde-plugin.types';
+import type{
+  ULDEPluginInstance,
+  ULDEPluginKind
+} from '../../../types/plugin/ulde-plugin.types';
 
-import { ULDEExecutionContext } from "../../../types/context/ulde-context.types";
+import type{
+   ULDEExecutionContext
+  } from "../../../types/context/ulde-context.types";
 import { isBrowser } from "@ulde/tools";
 
 import renderMathInElement from 'katex/contrib/auto-render';
@@ -16,6 +21,7 @@ export class UldeKatexPlugin implements ULDEPluginInstance {
 
   async run(ctx: ULDEExecutionContext): Promise<void> {
 
+    if (ctx.lifecyclePhase !== 'hydrate') return;
     if (!isBrowser()) return;
 
     // console.log(`Log: [UldeKatexPlugin] run() Start`);

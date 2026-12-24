@@ -13,23 +13,26 @@ import {
   WritableSignal
 } from '@angular/core';
 
-// import {
-//   UldeNavigationRuntimeService,
-//   UldeScrollspyService,
-//   UldePageRestorationService
-// } from '@ulde/viewer/services';
-import {  UldeNavigationRuntimeService,} from './ulde-navigation-runtime.service';
-import {  UldeScrollspyService,} from './ulde-scrollspy.service';
-import {  UldePageRestorationService} from './ulde-page-restoration.service';
+import {
+  UldeNavigationRuntimeService
+} from './ulde-navigation-runtime.service';
+import {
+  UldeScrollspyService
+} from './ulde-scrollspy.service';
+import {
+  UldePageRestorationService
+} from './ulde-page-restoration.service';
 
-// import { ULDELifecycleService } from '@ulde/core';
-import { ULDELifecycleService } from '../../core/ulde-lifecycle.service';
-
-import { ULDETocNode } from '@ulde/types/context';
 
 import {
+  ULDELifecycleService
+} from '../../core/ulde-lifecycle.service';
+
+import type { ULDETocNode } from '../..//types/context';
+
+import type {
   ULDERendererState
-} from '@ulde/types/renderer';
+} from '../../types/renderer';
 
 
 @Injectable({ providedIn: 'root' })

@@ -1,8 +1,15 @@
 // src/ulde/plugins/system/ulde/ulde-slow-pluging-detector.plugin.ts
 
-import { ULDEExecutionContext } from "../../../types/context/ulde-context.types";
-import { ULDEPluginInstance, ULDEPluginKind } from '../../../types/plugin/ulde-plugin.types';
-import { ULDEPluginTiming } from "../../../types/timing/ulde-timing.types";
+import type {
+  ULDEExecutionContext
+} from "../../../types/context/ulde-context.types";
+import type {
+  ULDEPluginInstance,
+  ULDEPluginKind
+} from '../../../types/plugin/ulde-plugin.types';
+import type {
+  ULDEPluginTiming
+} from "../../../types/timing/ulde-timing.types";
 
 export class ULDESlowPluginDetectorPlugin implements ULDEPluginInstance {
   pluginKind: ULDEPluginKind = 'ulde';
@@ -37,31 +44,3 @@ export class ULDESlowPluginDetectorPlugin implements ULDEPluginInstance {
   };
 
 }
-
-
-
-
-//legacy
-// export const ULDESlowPluginDetectorPlugin: ULDEPlugin = {
-//   pluginKind: 'ulde',
-//   pluginName: "SlowPluginDetector",
-//   description: "Warns when plugin execution exceeds threshold",
-//   enabled: true,
-//   hooks: {
-//     async onAfterRender(ctx) {
-//       if (ctx.artifacts.frame === undefined) return;
-
-//       const timings: ULDEPluginTiming[] = ctx.artifacts.frame.pluginTimings; // ULDE exposes timing store
-//       // const timings = window.ULDE.timings; // ULDE exposes timing store
-//       const threshold = 8; // ms
-
-//       for (const t of timings) {
-//         if (t.duration > threshold) {
-//           console.warn(
-//             `[ULDE] Plugin "${t.pluginName}" exceeded ${threshold}ms: ${t.duration}ms`
-//           );
-//         }
-//       }
-//     }
-//   }
-// };

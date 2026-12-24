@@ -2,10 +2,9 @@
 
 import { JsonPipe } from '@angular/common';
 import { Component, computed, input, signal } from '@angular/core';
-import { ULDERendererState } from '@ulde/types/renderer';
-import { ULDEAstNode } from '@ulde/types/context';
-import { ULDEFrame } from '@ulde/types/frame';
-import { ULDEDevtoolsInspectorTab, ULDEDevtoolsSnapshot } from '@ulde/types/devtools';
+
+import type{ ULDEAstNode } from '../../../types/context/ulde-context.types';
+import type{ ULDEDevtoolsInspectorTab, ULDEDevtoolsSnapshot } from '../../../types/devtools/ulde-devtools.types';
 
 @Component({
   selector: 'ulde-devtools-runtime-inspector-panel',

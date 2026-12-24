@@ -1,10 +1,23 @@
 // src/ulde/plugins/system/demo/ulde-playground-injector.plugin.ts
 
-import { ULDEPluginInstance, ULDEPluginKind } from '../../../types/plugin/ulde-plugin.types';
+import {
+  createComponent,
+  EnvironmentInjector
+} from "@angular/core";
 
-import { createComponent, EnvironmentInjector } from "@angular/core";
-import { Example01 } from "../../../../app/demo/example01/example01"; // TBD
-import { ULDEExecutionContext } from "../../../types/context/ulde-context.types";
+import type {
+  ULDEPluginInstance,
+  ULDEPluginKind
+} from '../../../types/plugin/ulde-plugin.types';
+
+import type {
+  ULDEExecutionContext
+} from "../../../types/context/ulde-context.types";
+
+import {
+  SimpleBox
+} from "../../../assets/bjsgraphs/components";
+import { isBrowser } from "@ulde/tools";
 
 export class ULDEPlaygroundInjectorPlugin implements ULDEPluginInstance {
   pluginKind: ULDEPluginKind = 'demo';
@@ -15,13 +28,14 @@ export class ULDEPlaygroundInjectorPlugin implements ULDEPluginInstance {
 
     if (ctx.lifecyclePhase !== 'hydrate') return;
     if (!ctx.render) return;
+    if (!isBrowser()) return;
 
     const placeholders = document.querySelectorAll("demo-playground");
     // You must provide the Angular environment injector
     const injector = (window as any).ngEnvironment as EnvironmentInjector;
 
     for (const el of placeholders) {
-      const cmpRef = createComponent(Example01, {
+      const cmpRef = createComponent(SimpleBox, {
         hostElement: el,
         environmentInjector: injector
       });

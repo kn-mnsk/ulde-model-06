@@ -1,7 +1,12 @@
 // src/ulde/plugins/system/content/ulde-frontmatter-normalizer.plugin.ts
 
-import { ULDEExecutionContext } from "../../../types/context/ulde-context.types";
-import { ULDEPluginInstance, ULDEPluginKind } from '../../../types/plugin/ulde-plugin.types';
+import type {
+  ULDEExecutionContext
+} from "../../../types/context/ulde-context.types";
+import {
+  ULDEPluginInstance,
+  ULDEPluginKind
+} from '../../../types/plugin/ulde-plugin.types';
 
 export class ULDEFrontmatterNormalizerPlugin implements ULDEPluginInstance {
   pluginKind: ULDEPluginKind = 'content';

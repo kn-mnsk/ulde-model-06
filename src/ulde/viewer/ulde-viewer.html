@@ -1,14 +1,11 @@
 <!-- src/ulde/viewer/ulde-viewer.html -->
- <!-- <router-outlet/> -->
+
 <div #uldeViewerContainer class="ulde-viewer-container">
 
   <div class="ulde-viewer-marrkdown-container">
 
     <header class="ulde-viewer-header">
       <ulde-viewer-theme-toggle ($onThemeChanged)="onThemeChanged($event)"></ulde-viewer-theme-toggle>
-      <!-- <div class="header-title">
-        <p>Markdown Documentation System - ULDE Model 06</p>
-      </div> -->
       <h3>Markdown Documentation System - ULDE Model 06</h3>
       <div class="header-button-container">
         <button (click)="lastVisitedPage()" [title]=`${$lastVisitedPageId()}`>

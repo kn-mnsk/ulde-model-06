@@ -1,10 +1,15 @@
 // src/ulde/plugins/system/interactive/ulde-dummy-test.plugin.ts
 
-import { ULDEExecutionContext } from "../../../types/context/ulde-context.types";
-import { ULDEPluginInstance, ULDEPluginKind } from '../../../types/plugin/ulde-plugin.types';
+import type {
+  ULDEExecutionContext
+} from "../../../types/context/ulde-context.types";
+import type {
+  ULDEPluginInstance,
+  ULDEPluginKind
+} from '../../../types/plugin/ulde-plugin.types';
 
 export class ULDEDummyTestPlugin implements ULDEPluginInstance {
-  pluginKind: ULDEPluginKind = 'content';
+  pluginKind: ULDEPluginKind = 'interactive';
   pluginName = 'ULDEDummyTestPlugin';
   version = '0.0.1';
   description = 'create dummy test plugin';
@@ -23,32 +28,4 @@ export class ULDEDummyTestPlugin implements ULDEPluginInstance {
   };
 
 }
-
-
-
-
-
-// legacy
-// import { ULDERenderContext } from '@ulde/types/context';
-// import { ULDEPlugin } from '@ulde/types/plugin';
-
-// export const ULDEDummyTestPlugin: ULDEPlugin = {
-//   pluginKind: 'content',
-//   pluginName: 'DummyTestPlugin',
-//   version: '0.0.1',
-//   description: 'create dummy test plugin',
-//   enabled: true,
-//   hooks: {
-
-//     onBeforeRender(ctx: ULDERenderContext) {
-//       const { artifacts } = ctx;
-
-//       /**
-//        * To be coded
-//        */
-
-
-//     },
-//   }
-// };
 

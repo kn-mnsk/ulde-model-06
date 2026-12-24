@@ -1,20 +1,12 @@
-// src/ulde/viewer/services/ulde-scrollspy.service
+// src/ulde/viewer/services/ulde-scrollspy.service.ts
 /**
  * Ownership
  *
   1. Observe visible sections
   2. Determine active section
   3. Determine active anchor
-  4. Update navigation artifact
-  5. Update session state archive
-
-  note: later implementation:
-  1. activeAnchor
-  2. URL synchronization
-  3. ulde:scrollspy event
-  4. history integration
-  5. TOC manipulation
-  6. scroll evvent and tracking
+  4. scroll tracking
+  ...
  */
 
 import {
@@ -25,20 +17,16 @@ import {
 
 } from '@angular/core';
 
-// import {
-//   ULDEExecutionContext,
-//   ULDENavigationArtifact,
-//   ULDETocNode,
-//   ULDETocEntry,
-// } from '@ulde/types';
-import {
+import type {
   ULDEExecutionContext,
   ULDENavigationArtifact,
   ULDETocNode,
   ULDETocEntry,
 } from '../../types/context/ulde-context.types';
 // import { UldePageRestorationService } from '@ulde/viewer';
-import { UldePageRestorationService } from './ulde-page-restoration.service';
+import {
+  UldePageRestorationService
+} from './ulde-page-restoration.service';
 import { isBrowser } from '@ulde/tools';
 
 

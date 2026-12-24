@@ -1,7 +1,11 @@
 // src/ulde/types/renderer/ulde-renderer.types.ts
 
-import { ULDEExecutionContext } from "@ulde/types/context";
-import { ULDEDevtoolsSnapshot } from "@ulde/types/devtools";
+import type {
+  ULDEExecutionContext
+} from "@ulde/types/context";
+import type {
+  ULDEDevtoolsSnapshot
+} from "@ulde/types/devtools";
 
 export interface ULDERendererConfig {
   container: HTMLElement;

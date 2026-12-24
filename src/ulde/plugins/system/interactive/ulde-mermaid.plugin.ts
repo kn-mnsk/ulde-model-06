@@ -3,15 +3,15 @@
 import Panzoom from '@panzoom/panzoom';
 import mermaid from 'mermaid';
 
-// import { UldeThemeService } from '@ulde/viewer';
-import { UldeThemeService } from '../../../viewer/services/ulde-theme.service';
-// import {
-//   ULDEExecutionContext,
-//   ULDEPluginInstance,
-//   ULDEPluginKind
-// } from "@ulde/types";
-import { ULDEExecutionContext } from '../../../types/context/ulde-context.types';
-import { ULDEPluginInstance, ULDEPluginKind, } from '../../../types/plugin/ulde-plugin.types';
+import {
+  UldeThemeService
+ } from '../../../viewer/services/ulde-theme.service';
+import type{
+  ULDEExecutionContext
+} from '../../../types/context/ulde-context.types';
+import type{
+   ULDEPluginInstance,
+   ULDEPluginKind, } from '../../../types/plugin/ulde-plugin.types';
 
 import { isBrowser } from "@ulde/tools";
 import {

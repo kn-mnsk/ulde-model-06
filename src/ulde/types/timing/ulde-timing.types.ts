@@ -1,7 +1,12 @@
 // src/ulde/types/timing/ulde-timing.types.ts
 
-import type{ ULDEPluginKind, ULDEPluginExecutionHook } from "../plugin/ulde-plugin.types";
-import type{ ULDELifecyclePhase } from "../lifecycle/ulde-lifecycle.types";
+import type {
+  ULDEPluginKind,
+  ULDEPluginExecutionHook
+} from "../plugin/ulde-plugin.types";
+import type {
+  ULDELifecyclePhase
+} from "../lifecycle/ulde-lifecycle.types";
 
 
 /**

@@ -1,8 +1,10 @@
 // src/ulde/engine/ulde-ast-renderer.engine.ts
 
-import { escapeHtml } from '@ulde/tools';
+import { escapeHtml } from '../tools/ulde-utils';
 
-import { ULDEAstNode } from '@ulde/types/context';
+import type {
+  ULDEAstNode
+} from '../types/context/ulde-context.types';
 
 export function renderUldeAstToHtml(nodes: ULDEAstNode[]): string {
   const buf: string[] = [];

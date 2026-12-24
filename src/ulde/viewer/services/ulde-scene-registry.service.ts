@@ -1,4 +1,4 @@
-// src/ulde/viewer/services/ulde-scene-registry,service.ts
+// src/ulde/viewer/services/ulde-scene-registry.service.ts
 
 import {
   // signal,
@@ -9,10 +9,9 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 
-// import {
-//   ULDE_BJSGRAPH_REGISTRY
-// } from '@ulde/assets';
-import { ULDE_BJSGRAPH_REGISTRY } from '../../assets/registries/bjsgraphs/bjsgraphs.registry';
+import {
+  ULDE_BJSGRAPH_REGISTRY
+} from '../../assets/registries/bjsgraphs/bjsgraphs.registry';
 
 @Injectable({
   providedIn: 'root',

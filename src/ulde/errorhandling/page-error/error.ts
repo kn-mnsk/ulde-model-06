@@ -1,3 +1,5 @@
+// src/ulde/errorhandling/page-error/error.ts
+
 import { Component } from '@angular/core';
 
 @Component({

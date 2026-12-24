@@ -1,8 +1,11 @@
 // src/ulde/types/plugin/ulde-plugin.types.ts
 
-// import { ULDEExecutionContext } from "@ulde/types/context";
-import type{ ULDEExecutionContext } from "../context/ulde-context.types";
-import type{ ULDELifecyclePhase } from "../lifecycle/ulde-lifecycle.types";
+import type{
+   ULDEExecutionContext
+   } from "../context/ulde-context.types";
+import type{
+  ULDELifecyclePhase
+} from "../lifecycle/ulde-lifecycle.types";
 
 // ---------------------------------------------------------
 // ULDE Plugin Kinds

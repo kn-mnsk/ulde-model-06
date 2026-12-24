@@ -1,12 +1,22 @@
 // src/ulde/engine/ulde-render-context-builder.engine.service.ts
 
 import { Injectable } from '@angular/core';
-import { ULDEExecutionContext } from '@ulde/types/context';
-import { buildUldeAst } from './ulde-ast-builder.engine';
-import { renderUldeAstToHtml } from './ulde-ast-renderer.engine';
-import { ULDELayoutEngineService } from './ulde-layout.engine.service';
 
-import { ULDEDevtoolsService } from '../devtools/ulde-devtools.service';
+import type {
+  ULDEExecutionContext
+} from '../types/context/ulde-context.types';
+import {
+  buildUldeAst
+} from './ulde-ast-builder.engine';
+import {
+  renderUldeAstToHtml
+} from './ulde-ast-renderer.engine';
+import {
+  ULDELayoutEngineService
+} from './ulde-layout.engine.service';
+import {
+  ULDEDevtoolsService
+} from '../devtools/ulde-devtools.service';
 
 
 @Injectable({ providedIn: 'root' })

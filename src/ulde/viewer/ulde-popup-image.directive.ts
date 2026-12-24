@@ -8,8 +8,6 @@ import {
 } from '@angular/core';
 
 import { ContentEngineService } from '@ulde/engine';
-// import { ULDEMermaidDarkThemeConfig } from '@ulde/types/constant';
-// import { UldePopupMermaidService } from '@ulde/viewer/services/ulde-popup-mermaid.service';
 
 @Directive({
   selector: '[UldePopupImageDirective]',
