@@ -1,4 +1,4 @@
-// src/ulde/viewer/services/ulde-scroll-restoration.service
+// src/ulde/viewer/services/ulde-page-restoration.service.ts
 /**
  * Ownership
  *
@@ -13,9 +13,12 @@ import {
   // signal
 } from '@angular/core';
 
-// import { ULDETocNode } from '@ulde/types';
-// //} from '@ulde/viewer';
-import {  UldeSessionstateManageService,  ULDEPagePosition} from './ulde-sessionstate-manage.service';
+import {
+  UldeSessionstateManageService,
+} from './ulde-sessionstate-manage.service';
+import type{
+  ULDEPagePosition
+} from './ulde-sessionstate-manage.service';
 
 import { isBrowser } from '@ulde/tools';
 

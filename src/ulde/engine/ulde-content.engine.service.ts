@@ -3,7 +3,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 
-// import { DOC_REGISTRY, MERMAID_REGISTRY } from '@ulde/assets';
 import { DOC_REGISTRY } from '../assets/registries/docs/docs.registry';
 import { MERMAID_REGISTRY } from '../assets/registries/mermaid/mermaid.registry';
 import { IMAGE_REGISTRY } from '../assets/registries/images/images.registry';
@@ -12,7 +11,7 @@ import { isBrowser } from '@ulde/tools';
 
 import MarkdownIt from 'markdown-it';
 
-import Token from 'markdown-it/lib/token.mjs';
+import type Token from 'markdown-it/lib/token.mjs';
 
 
 @Injectable({

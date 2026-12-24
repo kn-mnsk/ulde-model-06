@@ -1,7 +1,9 @@
 // src/ulde/engine/ulde-ast-builder.engine.ts
 
 import Token from 'markdown-it/lib/token.mjs';
-import { ULDEAstNode, ULDEExternalLinkNode } from '@ulde/types/context';
+import type {
+  ULDEAstNode
+} from '../types/context/ulde-context.types';
 
 export function buildUldeAst(tokens: Token[]): ULDEAstNode[] {
   const root: ULDEAstNode[] = [];

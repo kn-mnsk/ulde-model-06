@@ -2,7 +2,7 @@
 
 ## § 1. Goals
 
-### 1. ULDE Model 06
+### 1. ULDE Model 06 [ULDE model 06 repository](https://github.com/kn-mnsk/ulde-model-06)
 
 I have already worked on some of the goals, and i am open to your recommendations after your analysis
 
@@ -16,8 +16,8 @@ ImageResolver
 MermaidResolver
 
 so that:
-
-graph/eg02/simple-box
+e.g.
+ulde/assets/bjsgraphs/components/bjs001/simple-box
 
 can be resolved independently from the actual file location.
 
@@ -130,6 +130,336 @@ BabylonJS Graphs
 
 5. barrel(or, index) files re-ornazation
 
+
+**Note:**
+
+#### Open Questions for ULDE Implementation Part 6
+
+1. Resource Identifier Design
+
+Current candidates:
+
+pageId
+graphId
+imageId
+mermaidId
+
+Questions:
+
+Should all resources share a common identifier format?
+Should identifiers be hierarchical?
+
+Examples:
+
+doc:docs/index
+ 
+graph:graph/eg03/multiple-boxes
+ 
+image:tensor/sphere
+ 
+mermaid:lifecycle/pipeline
+Should the type be part of the ID?
+Should the type be inferred from context?
+2. Resolver Architecture
+
+How should resources be resolved?
+
+Current possibilities:
+
+Specialized Resolvers
+DocumentResolver
+GraphResolver
+ImageResolver
+MermaidResolver
+Unified Resolver
+resolve(resourceId)
+
+Questions:
+
+Which approach fits the existing plugin architecture best?
+Can resolvers themselves become plugins?
+3. Registry Generation Strategy
+
+How should registries be maintained?
+
+Manual
+GRAPH_REGISTRY
+IMAGE_REGISTRY
+Generated
+Build Script
+↓
+Generate Registry
+Vite import.meta.glob()
+import.meta.glob(...)
+
+Questions:
+
+Which provides the best balance between maintainability and type safety?
+Can registry generation become part of the build pipeline?
+4. Physical Resource Storage
+
+Resources are currently expected to live inside the repository.
+
+Questions:
+
+Single Repository
+ULDE
+ ├─ docs
+ ├─ images
+ ├─ graphs
+ └─ mermaid
+Split Repositories
+ULDE-Core
+ULDE-Content
+External Storage
+Database
+CMS
+Cloud Storage
+
+When should each evolution occur?
+
+5. Graph Resource Architecture
+
+Current graph resources are Angular/BabylonJS components.
+
+Questions:
+
+Should graphs be represented as:
+
+Angular Components
+MultipleBoxes
+Scene Definitions
+SceneDefinition
+Runtime Plugins
+GraphPlugin
+
+Which provides the most flexibility for future graph types?
+
+6. Document Syntax
+
+Current syntax examples:
+
+#pageId:docs/index
+ 
+#graphId:graph/eg03/multiple-boxes
+
+Questions:
+
+Should ULDE define a dedicated syntax?
+
+Example:
+
+[[doc:docs/index]]
+ 
+[[graph:graph/eg03/multiple-boxes]]
+ 
+[[image:tensor/sphere]]
+
+Benefits:
+
+Easier parsing
+Consistent grammar
+Extensible
+7. Editor Integration (ULDE 07)
+
+Future authoring goals:
+
+Viewer
++
+Editor
+
+Questions:
+
+Should the editor be:
+
+Split View
+Markdown
+|
+Preview
+Tab View
+Edit
+Preview
+Integrated WYSIWYG
+Rich Editor
+
+Current recommendation:
+
+Markdown + Live Preview
+8. Resource Authoring Support
+
+Future editor assistance:
+
+Auto-complete docId
+Auto-complete graphId
+Auto-complete imageId
+
+Questions:
+
+How will the editor discover available resources?
+
+Through:
+
+Registry
+Resolver
+Index Service
+9. Resource Metadata
+
+Current resources contain only identifiers.
+
+Future possibilities:
+
+interface ResourceMetadata {
+ 
+  id: string;
+ 
+  title: string;
+ 
+  summary: string;
+ 
+  tags: string[];
+ 
+}
+
+Questions:
+
+Should metadata become a first-class concept?
+
+Could metadata improve:
+
+Search
+Navigation
+TOC
+Editor Assistance
+10. Search and Knowledge Navigation
+
+Future content volume may include:
+
+Hundreds of documents
+Hundreds of images
+Dozens of Babylon scenes
+Many Mermaid diagrams
+
+Questions:
+
+Should ULDE provide:
+
+Full-text search
+Tag search
+Cross-reference search
+Graph relationship view
+11. AST Evolution
+
+Current focus:
+
+Markdown -> AST -> Render
+
+Questions:
+
+Should the AST gain dedicated nodes?
+
+DocumentReferenceNode
+GraphReferenceNode
+ImageReferenceNode
+MermaidNode
+MathNode
+
+instead of treating all references as generic Markdown links.
+
+12. Long-Term Vision of ULDE
+
+Current direction suggests ULDE may evolve into:
+
+Technical Publishing Platform
++
+Visualization Framework
++
+Knowledge Management System
+
+Questions:
+
+Is ULDE primarily:
+
+A documentation viewer?
+A document runtime?
+A publishing platform?
+A learning platform?
+
+The answer will influence most architectural decisions in Part 6 and beyond.
+
+Proposed Theme for Part 6
+
+"Resource-Oriented Architecture"
+
+The primary objective of Part 6 is to evolve ULDE from a file-oriented Markdown system into a resource-oriented document platform capable of resolving and rendering documents, graphs, images, mathematics, Mermaid diagrams, and future content types through a unified resolver and registry architecture.
+
+
+### 2. ULDE Model 07 Candidate Goals
+
+Markdown Editor
+
+Introduce an authoring environment.
+
+Viewer
++
+Editor
+
+The initial implementation should be:
+
+Markdown Source Editor
++
+Live Preview
+
+rather than a full WYSIWYG editor.
+
+Recommended architecture:
+
+Markdown Editor
+      ↓
+ULDE Pipeline
+      ↓
+ULDE Viewer
+
+This allows reuse of:
+
+Existing parsers
+Existing AST pipeline
+Existing lifecycle execution
+Existing renderers
+Resource-Aware Authoring
+
+Future editor support may include:
+
+Page References
+#pageId:
+Babylon Graph References
+#graphId:
+Image References
+#imageId:
+Mermaid Authoring
+```mermaid
+```
+Mathematical Authoring
+$$ ... $$
+
+
+with live preview.
+
+Long-Term Vision
+ULDE
+├─ Content Repository
+├─ Resource Registry
+├─ Resolver Framework
+├─ Markdown Viewer
+├─ Markdown Editor
+├─ Mathematics Engine
+├─ Mermaid Engine
+├─ BabylonJS Engine
+├─ Plugin System
+└─ Developer Tools
+
+ULDE's long-term direction is to evolve from a Markdown documentation viewer into a structured technical publishing platform capable of combining text, mathematics, diagrams, BabylonJS visualizations, images, and cross-document navigation through a unified resource-based architecture
+
+
 ## § 2. Part 6 Folder Structure
 
 ```code
@@ -144,7 +474,21 @@ src/
     assets/
       bsjgraphs/
         components/
-          note: babylobnjs components folder
+          bjs001/ =>   note: babylobnjs components folder
+            index.ts
+            simple-scene.html
+            simple-scene.scss
+            simple-scene.spec.ts
+            simple-scene.ts
+          bjs002/ => simple-box
+          bjs003/ => multiple-boxes
+          bjs004/ => shooting-boxes
+          bjs005/ => cloth
+          bjs006/ => softball
+          bjs007/ => simpleball
+          bjs008/ => centrifugal
+          bjs009/ => rotatingdisc
+          bjs010/ => spheresurface
         services/
           bjs.service.ts
           engine.service.ts
@@ -223,7 +567,15 @@ src/
       ulde-render-context-builder.engine.service.ts
     errorhandling
       page-error/
+        error.html
+        error.scss
+        error.spec.ts
+        error.ts
       page-not-found/
+        page-not-found.html
+        page-not-found.scss
+        page-not-found.spec.ts
+        page-not-found.ts
       index.ts
     plugins/
       contributor/ note: for the future
@@ -258,8 +610,8 @@ src/
           ulde-navigation-breadcrumbs.plugin.ts
         ulde/
          index.ts
-         ulde-devtools-panel.plugin.ts note: for future
-         ulde-overlay-custom-panel.plugin.ts note: to be depricated
+         ulde-devtools-panel.plugin.ts => note: for future
+         ulde-overlay-custom-panel.plugin.ts => note: to be depricated
          ulde-slow-plugin-detector.plugin.ts 
          ulde-timeline-profiler.plugin.ts
         index.ts
@@ -347,98 +699,82 @@ src/
 
 ## § 3. File contents by the folder structure
 
-### 1. app/
+### 1. src/app/
 
-#### 1-1. demo/example01-01/example-01.html
-```html
-<!-- src/app/demo/example01/example01.html -->
-
-<p>example01 works!</p>
-
-```
-
-#### 1-2.  demo/example01-01/example-01.scss
-```scss
-// src/app/demo/example01/example01.scss
-
-// for future
-
-
-```
-
-#### 1-3. demo/example01-01/example-01.ts
-```ts
-// src/app/demo/example01/example01.ts
-
-import { Component } from '@angular/core';
-
-@Component({
-  selector: 'app-example01',
-  imports: [],
-  templateUrl: './example01.html',
-  styleUrl: './example01.scss',
-})
-export class Example01 {}
-
-```
-
-#### 1-4. app.html
+1. app.html
 ```ts
 <!-- src/app/app.html -->
 
-<!-- <p>App Works!</p> -->
-<ulde-configurator></ulde-configurator>
+<router-outlet />
 
 ```
 
-#### 1-5. app.routes.ts
+2. app.routes.ts
 ```ts
 // src/app/app.routes.ts
 
-import type { Routes } from '@angular/router';;
-
+import type { Routes } from '@angular/router';
+// import { App } from './app';
+import { PageNotFound, Error } from '@ulde/errorhandling';
+import { UldeConfigurator } from '@ulde/configurator';
 
 export const routes: Routes = [
-
+  {
+    path: 'home',
+    component: UldeConfigurator,
+    // loadComponent: () =>
+    //   import('../ulde/configurator')
+    //     .then(m => m.UldeConfigurator)
+  },
+  {
+    path: 'PageNotFound',
+    component: PageNotFound,
+  },
+  {
+    path: 'PageError',
+    title: 'PageError',
+    component: Error,
+  },
   {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full'
   },
   {
-    path: 'home',
-    loadComponent: () =>
-      import('./app')
-        .then(m => m.App)
-  },
-  {
-    path: 'PageNotFound',
-    loadComponent: () => import('./page-not-found/page-not-found').then(m => m.PageNotFound)
-  },
-
-  {
     path: '**',
-    redirectTo: 'PageNotFound'
+    component: PageNotFound,
   }
 ];
 
 ```
 
-#### 1-6. app.scss
+3. app.scss
 
-None
+// src/app/app.scss
+
+:host {
+  // display: flex;
+
+  min-height: 0;
+  background: var(--bg-color);
+  color: var(-text-color);
+}
 
 
-#### 1-7. app.ts
+4. app.ts
 ```ts
 // src/app/app.ts
 
+// src/app/app.ts
+
 import { Component, signal } from '@angular/core';
-import { UldeConfigurator } from '../ulde/configurator/ulde-configurator';
+import {RouterOutlet} from '@angular/router';
 
 @Component({
   selector: 'app-root',
-  imports: [UldeConfigurator],
+  imports: [
+    RouterOutlet,
+],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
@@ -449,86 +785,1364 @@ export class App {
 
 ```
 
+### 2. src/ulde/
 
-### 2. src/ulde/configurator/
-
-#### 2-1. index.ts
+1. index.ts (to be reorganized)
 ```ts
-/// src/ulde/configurator/index.ts
+// src/ulde/index.ts
 
-export * from "./ulde-configurator";
-export * from "./ulde-session-state.service";
-export * from "./ulde-theme.service";
-
+// export * from './assets';
+export * from './configurator';
+export * from './core';
+export * from './devtools';
+export * from './engine';
+export * from './errorhandling';
+export * from './plugins';
+export * from './tools';
+export * from './types';
+export * from './viewer';
 
 ```
 
-#### 2-2. ulde-configurator.html
+#### 2-0 assets/
+
+1. index.ts (To be reorganized)
 ```ts
+// src/ulde/assets/index.ts
+
+export * from "./bjsgraphs/";
+export * from "./physics/**/";
+export * from "./registries/";
+
+```
+#### 2-1. assets/bjsgrahs/components/bjs001/
+
+1. index.ts (to be reorganized)
+```ts
+// src/ulde/assets/bjsgraph/components/bjs001/index.ts
+
+export * from './simple-scene';
+
+```
+
+2. simple-scene.html
+```html
+<!-- src/ulde/assets/bjsgraph/components/bjs001/index.ts -->
+
+<canvas class="renderCanvas" #rendererCanvas></canvas>
+
+```
+
+3. simple-scene.scss
+
+**None**
+
+
+4. simple-scene.spec.ts
+
+**Omittion**
+
+5. simple-scene.ts
+```ts
+// src/ulde/assets/bjsgraps/components/bjs001/simple-scene.ts
+
+import {
+  Component,
+  OnInit,
+  AfterViewInit,
+  ViewChild,
+  ElementRef,
+  OnDestroy,
+} from '@angular/core';
+
+import { Subscription } from 'rxjs';
+
+import {
+  ArcRotateCamera,
+  Camera,
+  HemisphericLight,
+  MeshBuilder,
+  Tools,
+  Vector3,
+  HavokPlugin,
+  Space,
+  StandardMaterial,
+  Color3,
+  Material,
+} from '@babylonjs/core';
+import { HavokPhysicsWithBindings } from "@babylonjs/havok";
+
+import {
+  EngineService,
+  BjsService
+} from '../../services';
+import { isBrowser } from '@ulde/tools';
+
+@Component({
+  selector: 'app-simple-scene',
+  standalone: true,
+  imports: [],
+  templateUrl: './simple-scene.html',
+  styleUrl: './simple-scene.scss'
+})
+export class SimpleScene
+  implements OnInit, AfterViewInit, OnDestroy {
+
+  static readonly graphId: string = 'bjs001';
+  static readonly title = `${SimpleScene.graphId}: Simple Scene`;
+
+  @ViewChild('rendererCanvas', { static: true })
+  public rendererCanvas!: ElementRef<HTMLCanvasElement>;
+
+  private camera!: ArcRotateCamera;
+  private light!: HemisphericLight;
+
+  private havokPhysicsSubscription!: Subscription;
+
+  constructor(
+    private engineService: EngineService,
+    private bjsService: BjsService,
+  ) { }
+
+
+  ngOnInit() { }
+
+  ngAfterViewInit() {
+
+    if (!isBrowser()) return;
+
+    this.initializeEngineAndScene();
+
+  }
+
+  private async initializeEngineAndScene(): Promise<void> {
+
+    await this.engineService.init(
+      this.rendererCanvas.nativeElement,
+      1080,
+      700
+    );
+    this.subscribeToHavokPhysics();
+
+  }
+
+  private subscribeToHavokPhysics(): void {
+
+    this.havokPhysicsSubscription = this.engineService.getHavokPhysicsObserbable().subscribe({
+      next: hk => this.setupPhysics(hk),
+      error: (er) => console.error(
+        `Error ${SimpleScene.title} subscribeToHavokPhysics()`,
+        er
+      ),
+      complete: () => this.finalizeSceneSetup()
+    });
+
+  }
+
+  private setupPhysics(
+    hk: HavokPhysicsWithBindings
+  ): void {
+
+    const havokPlugin = new HavokPlugin(true, hk);
+    // Enable physics in the scene with gravity
+    this.engineService.getScene()?.enablePhysics(
+      new Vector3(0, -9.8, 0),
+      havokPlugin
+    );
+    // console.log('HavokPhysics initialized:', hk);
+  }
+
+  private finalizeSceneSetup(): void {
+    const scene = this.engineService.getScene();
+    if (!scene) return;
+    this.createScene();
+    this.engineService.startRenderLoop();
+  }
+
+  ngOnDestroy(): void {
+
+    if (this.havokPhysicsSubscription) {
+      this.havokPhysicsSubscription?.unsubscribe();
+    }
+
+    this.engineService.dispose();
+
+    console.log(`Debug ${SimpleScene.title} ngOnDestroy completed`);
+
+  }
+
+
+
+  /**
+   * https://playground.babylonjs.com/#Z8HTUN#1
+   * @param canvasRef
+   */
+  private createScene() {
+
+    const scene = this.engineService.getScene();
+    const canvas = this.engineService.getCanvas();
+    if (
+      scene === null ||
+      canvas === null
+    ) return;
+
+    // console.log(`Debug SimpleSceneComponent eg01 createScne`);    // This creates a light, aiming 0,1,0 - to the sky (non-mesh)
+    var light = new HemisphericLight(
+      "light",
+      new Vector3(0, 1, 0),
+      scene
+    );
+    // Default intensity is 1. Let's dim the light a small amount
+    light.intensity = 0.7;
+
+    this.camera = new ArcRotateCamera(
+      "ArcRotateCamera",
+      Tools.ToRadians(60),
+      Tools.ToRadians(80), 10,
+      new Vector3(0, 0, 0),
+      scene
+    );
+    this.camera.attachControl(canvas, true);
+    this.camera.lowerRadiusLimit = 1.0;
+    this.camera.upperRadiusLimit = 5000;
+    this.camera.pinchDeltaPercentage = 0.01;
+    this.camera.wheelDeltaPercentage = 0.01;
+    this.camera.fov = Tools.ToRadians(45); // default
+    this.camera.fovMode = Camera.FOVMODE_HORIZONTAL_FIXED;
+
+    // Our built-in 'ground' shape.
+    const groundSize = 5;
+    const ground = MeshBuilder.CreateGround(
+      "ground",
+      {
+        width: groundSize,
+        height: groundSize
+      },
+      scene
+    );
+    const groundMat = new StandardMaterial(
+      "groundMat",
+      scene
+    );
+    groundMat.diffuseColor = new Color3(0, 1, 1);
+    groundMat.transparencyMode = Material.MATERIAL_ALPHATESTANDBLEND;
+    groundMat.alpha = 0.3;
+    ground.material = groundMat;
+
+    const sphere = MeshBuilder.CreateSphere(
+      "sphere",
+      {
+        diameter: 2,
+        segments: 16
+      },
+      scene
+    );
+
+    // // Move the sphere upward at 4 units
+    // sphere.position.y = 1;
+
+    // // Create a static box shape.
+    // const groundAggregate = new PhysicsAggregate(ground, PhysicsShapeType.BOX, { mass: 0 }, this.scene);
+
+    // // Create a sphere shape and the associated body. Size will be determined automatically.
+    // const sphereAggregate = new PhysicsAggregate(sphere, PhysicsShapeType.SPHERE, { mass: 1, restitution: 0.75 }, this.scene);
+
+
+    // World axis
+    const world = this.bjsService.Axes(
+      (groundSize / 2) * 1, "Arial",
+      36,
+      Space.WORLD,
+      scene
+    );
+
+  }
+
+}
+
+export default SimpleScene;
+
+```
+
+#### 2-2. assets/bjsgrahs/components/bjs002/ to 2-10. assets/bjsgrahs/components/bjs010/
+
+**Omittion**
+
+#### 2-11. assets/docs/
+
+**Markdown raw files Omitted**
+
+#### 2-12. assets/images/
+
+**Image files Omitted**
+
+#### 2-13. assets/mermaid/
+
+**Mermaid files(.mmd) Omitted**
+
+#### 2-14. assets/registries/bjsgraphs/
+
+1. bjsgraphs.registry.ts
+```ts
+
+// src/ulde/assets/registries/bjsgraphs/bjsgraps.registry.ts
+
+/*
+* Programatically generated by ./generate-bjsgraphs.registry.ts
+* Date generated: 2026/12/20 11:49:50 JST
+*/
+
+import {Type} from '@angular/core';
+
+export interface ULDEBjsGraphResource {
+  graphId: string;
+  fileName: string;
+  loader: () => Promise<Type<any>>;
+};
+
+/**
+ * key: graphId
+ */
+export const ULDE_BJSGRAPH_REGISTRY: Record<string, ULDEBjsGraphResource> = {
+
+    'bjs001':
+      {
+        graphId: 'bjs001',
+        fileName: 'simple-scene',
+        loader: () => import('../../bjsgraphs/components/bjs001/simple-scene').then(m => m.default)
+      },
+
+    'bjs002':
+      {
+        graphId: 'bjs002',
+        fileName: 'simple-box',
+        loader: () => import('../../bjsgraphs/components/bjs002/simple-box').then(m => m.default)
+      },
+
+    'bjs003':
+      {
+        graphId: 'bjs003',
+        fileName: 'multiple-boxes',
+        loader: () => import('../../bjsgraphs/components/bjs003/multiple-boxes').then(m => m.default)
+      },
+
+    'bjs004':
+      {
+        graphId: 'bjs004',
+        fileName: 'shooting-boxes',
+        loader: () => import('../../bjsgraphs/components/bjs004/shooting-boxes').then(m => m.default)
+      },
+
+    'bjs005':
+      {
+        graphId: 'bjs005',
+        fileName: 'cloth',
+        loader: () => import('../../bjsgraphs/components/bjs005/cloth').then(m => m.default)
+      },
+
+    'bjs006':
+      {
+        graphId: 'bjs006',
+        fileName: 'softball',
+        loader: () => import('../../bjsgraphs/components/bjs006/softball').then(m => m.default)
+      },
+
+    'bjs007':
+      {
+        graphId: 'bjs007',
+        fileName: 'simpleball',
+        loader: () => import('../../bjsgraphs/components/bjs007/simpleball').then(m => m.default)
+      },
+
+    'bjs008':
+      {
+        graphId: 'bjs008',
+        fileName: 'centrifugal',
+        loader: () => import('../../bjsgraphs/components/bjs008/centrifugal').then(m => m.default)
+      },
+
+    'bjs009':
+      {
+        graphId: 'bjs009',
+        fileName: 'rotatingdisc',
+        loader: () => import('../../bjsgraphs/components/bjs009/rotatingdisc').then(m => m.default)
+      },
+
+    'bjs010':
+      {
+        graphId: 'bjs010',
+        fileName: 'spheresurface',
+        loader: () => import('../../bjsgraphs/components/bjs010/spheresurface').then(m => m.default)
+      },
+};
+```
+
+2. generate-bjsgraphs.registry.ts
+```ts
+// src/ulde/assets/registies/bjsgraphs/generate-bjsgraphs.registry.ts
+
+import fg from 'fast-glob';
+import fs from 'fs';
+import path from 'path';
+
+
+// const files = fg.sync('src/app/babylon/eg**/**/!(*.spec).component.ts');
+const files = fg.sync('./src/ulde/assets/bjsgraphs/components/bjs**/!(*.spec).ts', { ignore: ['./src/ulde/assets/bjsgraphs/components/bjs**/index.ts'] }); // angular v20 and later
+const registry: string[] = [];
+
+// console.log(files);
+
+files.forEach((file) => {
+
+  const fileName = path.basename(file, '.ts');
+  const graphId = path.dirname(file).match(/bjs\d{3}/); // with 3 digits e.g., 000 to 999
+  // https://regextutorial.org/regex-for-numbers-and-ranges.php
+  // const graphId = "bjsgraphs/components/" + path.dirname(file).match(/bjs\d{3}/) + `/${fileName}`; // with 3 digits e.g., 000 to 999
+
+  const importPath = file.replace('./src/ulde/assets', '../..').replace(/\\/g, '/').replace(".ts", "");
+
+  registry.push(`
+    '${graphId}':
+      {
+        graphId: '${graphId}',
+        fileName: '${fileName}',
+        loader: () => import('${importPath}').then(m => m.default)
+      },`
+  );
+});
+
+/**
+ * @see https://v17.angular.io/guide/dynamic-component-loader
+ *
+ * https://stackoverflow.com/questions/60971689/how-to-dynamically-lazy-load-module-without-router-angular-9
+ */
+
+const dateGenerated = new Intl.DateTimeFormat('ja-Jp', {
+  dateStyle: "short",
+  timeStyle: "long",
+  timeZone: "Japan",
+}).format(Date.now());
+
+const output = `
+// src/ulde/assets/registries/bjsgraphs/bjsgraps.registry.ts
+
+/*
+* Programatically generated by ./generate-bjsgraphs.registry.ts
+* Date generated: ${dateGenerated}
+*/
+
+import {Type} from '@angular/core';
+
+export interface ULDEBjsGraphResource {
+  graphId: string;
+  fileName: string;
+  loader: () => Promise<Type<any>>;
+};
+
+/**
+ * key: graphId
+ */
+export const ULDE_BJSGRAPH_REGISTRY: Record<string, ULDEBjsGraphResource> = {\n${registry.join('\n')}\n};\
+`;
+
+fs.writeFileSync('./src/ulde/assets/registries/bjsgraphs/bjsgraphs.registry.ts', output);
+
+```
+
+#### 2-15. assets/registries/docs/
+
+1. docs.registry.ts
+```ts
+
+// src/ulde/assets/registries/docs/docs.registry.ts
+
+/*
+* Programatically generated by ./generate-docs.registry.ts
+* Date generated: 2026/12/20 11:48:00 JST
+*/
+
+export interface ULDEDocResource {
+  pageId: string;
+  fileName: string;
+  filePath: string;
+};
+
+/**
+ * key: pageId
+ */
+export const DOC_REGISTRY: Record<string, ULDEDocResource> = {
+
+    'angular-readme':
+      {
+        pageId: 'angular-readme',
+        fileName: 'angular-readme',
+        filePath: 'ulde/assets/docs/angular-readme.md'
+      },
+
+    'application-readme':
+      {
+        pageId: 'application-readme',
+        fileName: 'application-readme',
+        filePath: 'ulde/assets/docs/application-readme.md'
+      },
+
+    'github-readme':
+      {
+        pageId: 'github-readme',
+        fileName: 'github-readme',
+        filePath: 'ulde/assets/docs/github-readme.md'
+      },
+
+    'index':
+      {
+        pageId: 'index',
+        fileName: 'index',
+        filePath: 'ulde/assets/docs/index.md'
+      },
+
+    'ulde-document-system-spec':
+      {
+        pageId: 'ulde-document-system-spec',
+        fileName: 'ulde-document-system-spec',
+        filePath: 'ulde/assets/docs/ulde-document-system-spec.md'
+      },
+
+    'ulde-documentsystem':
+      {
+        pageId: 'ulde-documentsystem',
+        fileName: 'ULDE-DocumentSystem',
+        filePath: 'ulde/assets/docs/ULDE-DocumentSystem.md'
+      },
+
+    'ulde-implementation-part-6-plan':
+      {
+        pageId: 'ulde-implementation-part-6-plan',
+        fileName: 'ulde-implementation-part-6-plan',
+        filePath: 'ulde/assets/docs/ulde-implementation-part-6-plan.md'
+      },
+
+    'ulde-implementation':
+      {
+        pageId: 'ulde-implementation',
+        fileName: 'ULDE-Implementation',
+        filePath: 'ulde/assets/docs/ULDE-Implementation.md'
+      },
+
+    'ulde-overlay-spec':
+      {
+        pageId: 'ulde-overlay-spec',
+        fileName: 'ULDE-Overlay-Spec',
+        filePath: 'ulde/assets/docs/ULDE-Overlay-Spec.md'
+      },
+
+    'ulde-readme':
+      {
+        pageId: 'ulde-readme',
+        fileName: 'ULDE-README',
+        filePath: 'ulde/assets/docs/ULDE-README.md'
+      },
+
+    'doc-angular-0100':
+      {
+        pageId: 'doc-angular-0100',
+        fileName: 'doc-angular-0100',
+        filePath: 'ulde/assets/docs/supplements/doc-angular-0100.md'
+      },
+
+    'doc-app-0200':
+      {
+        pageId: 'doc-app-0200',
+        fileName: 'doc-app-0200',
+        filePath: 'ulde/assets/docs/supplements/doc-app-0200.md'
+      },
+
+    'doc-github-0100':
+      {
+        pageId: 'doc-github-0100',
+        fileName: 'doc-github-0100',
+        filePath: 'ulde/assets/docs/supplements/doc-github-0100.md'
+      },
+
+    'doc-marked-0100':
+      {
+        pageId: 'doc-marked-0100',
+        fileName: 'doc-marked-0100',
+        filePath: 'ulde/assets/docs/supplements/doc-marked-0100.md'
+      },
+
+    'doc-marked-0200':
+      {
+        pageId: 'doc-marked-0200',
+        fileName: 'doc-marked-0200',
+        filePath: 'ulde/assets/docs/supplements/doc-marked-0200.md'
+      },
+
+    'doc-stackingorder-0100':
+      {
+        pageId: 'doc-stackingorder-0100',
+        fileName: 'doc-stackingorder-0100',
+        filePath: 'ulde/assets/docs/supplements/doc-stackingorder-0100.md'
+      },
+
+    'doc-ulde-0100':
+      {
+        pageId: 'doc-ulde-0100',
+        fileName: 'doc-ulde-0100',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde-0100.md'
+      },
+
+    'doc-ulde-0110':
+      {
+        pageId: 'doc-ulde-0110',
+        fileName: 'doc-ulde-0110',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde-0110.md'
+      },
+
+    'doc-ulde-0120':
+      {
+        pageId: 'doc-ulde-0120',
+        fileName: 'doc-ulde-0120',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde-0120.md'
+      },
+
+    'doc-ulde-0130':
+      {
+        pageId: 'doc-ulde-0130',
+        fileName: 'doc-ulde-0130',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde-0130.md'
+      },
+
+    'doc-ulde-0140':
+      {
+        pageId: 'doc-ulde-0140',
+        fileName: 'doc-ulde-0140',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde-0140.md'
+      },
+
+    'doc-ulde-0150':
+      {
+        pageId: 'doc-ulde-0150',
+        fileName: 'doc-ulde-0150',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde-0150.md'
+      },
+
+    'doc-ulde-0160':
+      {
+        pageId: 'doc-ulde-0160',
+        fileName: 'doc-ulde-0160',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde-0160.md'
+      },
+
+    'doc-ulde-0170':
+      {
+        pageId: 'doc-ulde-0170',
+        fileName: 'doc-ulde-0170',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde-0170.md'
+      },
+
+    'doc-ulde-0180':
+      {
+        pageId: 'doc-ulde-0180',
+        fileName: 'doc-ulde-0180',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde-0180.md'
+      },
+
+    'doc-ulde-0182':
+      {
+        pageId: 'doc-ulde-0182',
+        fileName: 'doc-ulde-0182',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde-0182.md'
+      },
+
+    'doc-ulde-artifacts-0010':
+      {
+        pageId: 'doc-ulde-artifacts-0010',
+        fileName: 'doc-ulde-artifacts-0010',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde-artifacts-0010.md'
+      },
+
+    'doc-ulde-ownership-0100':
+      {
+        pageId: 'doc-ulde-ownership-0100',
+        fileName: 'doc-ulde-ownership-0100',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde-ownership-0100.md'
+      },
+
+    'doc-ulde-ownership-0110':
+      {
+        pageId: 'doc-ulde-ownership-0110',
+        fileName: 'doc-ulde-ownership-0110',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde-ownership-0110.md'
+      },
+
+    'doc-ulde-ownership-0120':
+      {
+        pageId: 'doc-ulde-ownership-0120',
+        fileName: 'doc-ulde-ownership-0120',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde-ownership-0120.md'
+      },
+
+    'doc-ulde-ownership-0130':
+      {
+        pageId: 'doc-ulde-ownership-0130',
+        fileName: 'doc-ulde-ownership-0130',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde-ownership-0130.md'
+      },
+
+    'doc-ulde-ownership-0200':
+      {
+        pageId: 'doc-ulde-ownership-0200',
+        fileName: 'doc-ulde-ownership-0200',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde-ownership-0200.md'
+      },
+
+    'doc-ulde-ownership-0300':
+      {
+        pageId: 'doc-ulde-ownership-0300',
+        fileName: 'doc-ulde-ownership-0300',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde-ownership-0300.md'
+      },
+
+    'doc-ulde-ownership-0400':
+      {
+        pageId: 'doc-ulde-ownership-0400',
+        fileName: 'doc-ulde-ownership-0400',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde-ownership-0400.md'
+      },
+
+    'doc-ulde-ownership-0500':
+      {
+        pageId: 'doc-ulde-ownership-0500',
+        fileName: 'doc-ulde-ownership-0500',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde-ownership-0500.md'
+      },
+
+    'doc-ulde-ownership-0510-diagram':
+      {
+        pageId: 'doc-ulde-ownership-0510-diagram',
+        fileName: 'doc-ulde-ownership-0510-diagram',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde-ownership-0510-diagram.md'
+      },
+
+    'doc-ulde2-0200':
+      {
+        pageId: 'doc-ulde2-0200',
+        fileName: 'doc-ulde2-0200',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde2-0200.md'
+      },
+
+    'doc-ulde2-0210':
+      {
+        pageId: 'doc-ulde2-0210',
+        fileName: 'doc-ulde2-0210',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde2-0210.md'
+      },
+
+    'doc-ulde2-0220':
+      {
+        pageId: 'doc-ulde2-0220',
+        fileName: 'doc-ulde2-0220',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde2-0220.md'
+      },
+
+    'doc-ulde2-0222':
+      {
+        pageId: 'doc-ulde2-0222',
+        fileName: 'doc-ulde2-0222',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde2-0222.md'
+      },
+
+    'doc-ulde2-0230':
+      {
+        pageId: 'doc-ulde2-0230',
+        fileName: 'doc-ulde2-0230',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde2-0230.md'
+      },
+
+    'doc-ulde2-0240':
+      {
+        pageId: 'doc-ulde2-0240',
+        fileName: 'doc-ulde2-0240',
+        filePath: 'ulde/assets/docs/supplements/doc-ulde2-0240.md'
+      },
+
+    'doc-webapi-0100':
+      {
+        pageId: 'doc-webapi-0100',
+        fileName: 'doc-webapi-0100',
+        filePath: 'ulde/assets/docs/supplements/doc-webapi-0100.md'
+      },
+
+    'doc-webapi-0120':
+      {
+        pageId: 'doc-webapi-0120',
+        fileName: 'doc-webapi-0120',
+        filePath: 'ulde/assets/docs/supplements/doc-webapi-0120.md'
+      },
+
+    'doc-webapi-0130-queuemicrotask':
+      {
+        pageId: 'doc-webapi-0130-queuemicrotask',
+        fileName: 'doc-webapi-0130-queueMicrotask',
+        filePath: 'ulde/assets/docs/supplements/doc-webapi-0130-queueMicrotask.md'
+      },
+
+    'doc10-app-0110':
+      {
+        pageId: 'doc10-app-0110',
+        fileName: 'doc10-app-0110',
+        filePath: 'ulde/assets/docs/supplements/doc10-app-0110.md'
+      },
+
+    'doc10-app-0140':
+      {
+        pageId: 'doc10-app-0140',
+        fileName: 'doc10-app-0140',
+        filePath: 'ulde/assets/docs/supplements/doc10-app-0140.md'
+      },
+
+    'doc10-app-0150':
+      {
+        pageId: 'doc10-app-0150',
+        fileName: 'doc10-app-0150',
+        filePath: 'ulde/assets/docs/supplements/doc10-app-0150.md'
+      },
+
+    'doc10-app-0151':
+      {
+        pageId: 'doc10-app-0151',
+        fileName: 'doc10-app-0151',
+        filePath: 'ulde/assets/docs/supplements/doc10-app-0151.md'
+      },
+
+    'test.angularreadme':
+      {
+        pageId: 'test.angularreadme',
+        fileName: 'test.ANGULARREADME',
+        filePath: 'ulde/assets/docs/test/test.ANGULARREADME.md'
+      },
+
+    'test.appreadme':
+      {
+        pageId: 'test.appreadme',
+        fileName: 'test.APPREADME',
+        filePath: 'ulde/assets/docs/test/test.APPREADME.md'
+      },
+
+    'test.doc-angular-0100':
+      {
+        pageId: 'test.doc-angular-0100',
+        fileName: 'test.doc-angular-0100',
+        filePath: 'ulde/assets/docs/test/test.doc-angular-0100.md'
+      },
+
+    'test.doc-app-0200':
+      {
+        pageId: 'test.doc-app-0200',
+        fileName: 'test.doc-app-0200',
+        filePath: 'ulde/assets/docs/test/test.doc-app-0200.md'
+      },
+
+    'test.getting-started':
+      {
+        pageId: 'test.getting-started',
+        fileName: 'test.getting-started',
+        filePath: 'ulde/assets/docs/test/test.getting-started.md'
+      },
+
+    'test.index':
+      {
+        pageId: 'test.index',
+        fileName: 'test.index',
+        filePath: 'ulde/assets/docs/test/test.index.md'
+      },
+
+    'test.katex':
+      {
+        pageId: 'test.katex',
+        fileName: 'test.katex',
+        filePath: 'ulde/assets/docs/test/test.katex.md'
+      },
+
+    'test.mermaid':
+      {
+        pageId: 'test.mermaid',
+        fileName: 'test.mermaid',
+        filePath: 'ulde/assets/docs/test/test.mermaid.md'
+      },
+
+    'vector-tensor-analysis.index':
+      {
+        pageId: 'vector-tensor-analysis.index',
+        fileName: 'vector-tensor-analysis.index',
+        filePath: 'ulde/assets/docs/VectorTensorAnalysis/vector-tensor-analysis.index.md'
+      },
+
+    'chap02-readme':
+      {
+        pageId: 'chap02-readme',
+        fileName: 'chap02-readme',
+        filePath: 'ulde/assets/docs/VectorTensorAnalysis/chap02/chap02-readme.md'
+      },
+
+    'chap02-sec01':
+      {
+        pageId: 'chap02-sec01',
+        fileName: 'chap02-sec01',
+        filePath: 'ulde/assets/docs/VectorTensorAnalysis/chap02/chap02-sec01.md'
+      },
+
+    'chap02-sec02':
+      {
+        pageId: 'chap02-sec02',
+        fileName: 'chap02-sec02',
+        filePath: 'ulde/assets/docs/VectorTensorAnalysis/chap02/chap02-sec02.md'
+      },
+
+    'chap02-sec03':
+      {
+        pageId: 'chap02-sec03',
+        fileName: 'chap02-sec03',
+        filePath: 'ulde/assets/docs/VectorTensorAnalysis/chap02/chap02-sec03.md'
+      },
+
+    'chap03-readme':
+      {
+        pageId: 'chap03-readme',
+        fileName: 'chap03-readme',
+        filePath: 'ulde/assets/docs/VectorTensorAnalysis/chap03/chap03-readme.md'
+      },
+
+    'chap03-sec01':
+      {
+        pageId: 'chap03-sec01',
+        fileName: 'chap03-sec01',
+        filePath: 'ulde/assets/docs/VectorTensorAnalysis/chap03/chap03-sec01.md'
+      },
+
+    'home-readme':
+      {
+        pageId: 'home-readme',
+        fileName: 'home-readme',
+        filePath: 'ulde/assets/docs/VectorTensorAnalysis/home/home-readme.md'
+      },
+};
+
+```
+
+2. generate-docs.registry.ts
+```ts
+// src/ulde/assets/registies/docs/generate-docs.registry.ts
+
+import fg from 'fast-glob';
+import fs from 'fs';
+import path from 'path';
+
+
+// const files = fg.sync('src/app/babylon/eg**/**/!(*.spec).component.ts');
+const files = fg.sync('./src/ulde/assets/docs/**/*.md'); // angular v20 and later
+const registry: string[] = [];
+
+// console.log(files);
+
+files.forEach((file) => {
+
+  // https://regextutorial.org/regex-for-numbers-and-ranges.php
+
+  const fileName = path.basename(file, '.md');
+  const pageId = fileName.toLowerCase();
+  const filePath = file.replace('./src/', '');
+
+  registry.push(`
+    '${pageId}':
+      {
+        pageId: '${pageId}',
+        fileName: '${fileName}',
+        filePath: '${filePath}'
+      },`
+  );
+
+});
+
+/**
+ * @see https://v17.angular.io/guide/dynamic-component-loader
+ *
+ * https://stackoverflow.com/questions/60971689/how-to-dynamically-lazy-load-module-without-router-angular-9
+ */
+const dateGenerated = new Intl.DateTimeFormat('ja-Jp', {
+  dateStyle: "short",
+  timeStyle: "long",
+  timeZone: "Japan",
+}).format(Date.now());
+
+const output = `
+// src/ulde/assets/registries/docs/docs.registry.ts
+
+/*
+* Programatically generated by ./generate-docs.registry.ts
+* Date generated: ${dateGenerated}
+*/
+
+export interface ULDEDocResource {
+  pageId: string;
+  fileName: string;
+  filePath: string;
+};
+
+/**
+ * key: pageId
+ */
+export const DOC_REGISTRY: Record<string, ULDEDocResource> = {\n${registry.join('\n')}\n};\n
+`;
+
+fs.writeFileSync('./src/ulde/assets/registries/docs/docs.registry.ts', output);
+
+```
+
+#### 2-16. assets/registries/images/
+
+1. images.registry.ts
+```ts
+
+// src/ulde/assets/registries/images/iamges.registry.ts
+
+/*
+* Programatically generated by ./generate-images.registry.ts
+* Date generated: 2026/12/22 16:19:33 JST
+*/
+
+export interface ULDEImageResource {
+  imageId: string;
+  fileName: string;
+  filePath: string;
+};
+
+/**
+ * key: imageId
+ */
+export const IMAGE_REGISTRY: Record<string, ULDEImageResource> = {
+
+    'chair1':
+      {
+        imageId: 'chair1',
+        fileName: 'chair1',
+        filePath: 'ulde/assets/images/chair1.png'
+      },
+
+    'chair2':
+      {
+        imageId: 'chair2',
+        fileName: 'chair2',
+        filePath: 'ulde/assets/images/chair2.png'
+      },
+
+    'favicon':
+      {
+        imageId: 'favicon',
+        fileName: 'favicon',
+        filePath: 'ulde/assets/images/favicon.ico'
+      },
+
+    'stacking-01':
+      {
+        imageId: 'stacking-01',
+        fileName: 'stacking-01',
+        filePath: 'ulde/assets/images/stacking-01.png'
+      },
+
+    'stacking-02':
+      {
+        imageId: 'stacking-02',
+        fileName: 'stacking-02',
+        filePath: 'ulde/assets/images/stacking-02.png'
+      },
+
+    'stacking-03':
+      {
+        imageId: 'stacking-03',
+        fileName: 'stacking-03',
+        filePath: 'ulde/assets/images/stacking-03.png'
+      },
+
+    'task-queues':
+      {
+        imageId: 'task-queues',
+        fileName: 'task-queues',
+        filePath: 'ulde/assets/images/task-queues.png'
+      },
+};
+
+```
+
+2. generate-images.registry.ts
+```ts
+// src/ulde/assets/registies/images/generate-images.registry.ts
+
+import fg from 'fast-glob';
+import fs from 'fs';
+import path from 'path';
+
+
+const files = fg.sync('./src/ulde/assets/images/**/*.*'); // angular v20 and later
+const registry: string[] = [];
+
+console.log(files);
+
+files.forEach((file) => {
+
+  // https://regextutorial.org/regex-for-numbers-and-ranges.php
+
+  const fileName = path.basename(file).split('.')[0];
+  const imageId = fileName.toLowerCase();
+  const filePath = file.replace('./src/', '');
+
+  registry.push(`
+    '${imageId}':
+      {
+        imageId: '${imageId}',
+        fileName: '${fileName}',
+        filePath: '${filePath}'
+      },`
+  );
+
+});
+
+/**
+ * @see https://v17.angular.io/guide/dynamic-component-loader
+ *
+ * https://stackoverflow.com/questions/60971689/how-to-dynamically-lazy-load-module-without-router-angular-9
+ */
+const dateGenerated = new Intl.DateTimeFormat('ja-Jp', {
+  dateStyle: "short",
+  timeStyle: "long",
+  timeZone: "Japan",
+}).format(Date.now());
+
+const output = `
+// src/ulde/assets/registries/images/iamges.registry.ts
+
+/*
+* Programatically generated by ./generate-images.registry.ts
+* Date generated: ${dateGenerated}
+*/
+
+export interface ULDEImageResource {
+  imageId: string;
+  fileName: string;
+  filePath: string;
+};
+
+/**
+ * key: imageId
+ */
+export const IMAGE_REGISTRY: Record<string, ULDEImageResource> = {\n${registry.join('\n')}\n};\n
+`;
+
+fs.writeFileSync('./src/ulde/assets/registries/images/images.registry.ts', output);
+
+```
+
+#### 2-16. assets/registries/mermaid/
+
+1. mermaid.registry.ts
+```ts
+
+// src/ulde/assets/registries/mermaid/mermaid.registry.ts
+
+/*
+* Programatically generated by ./generate-mermaid.registry.ts
+* Date generated: 2026/12/22 14:15:56 JST
+*/
+
+export interface ULDEMermaidResource {
+  mermaidId: string;
+  fileName: string;
+  filePath: string;
+};
+
+/**
+ * key: mermaidId
+ */
+export const MERMAID_REGISTRY: Record<string, ULDEMermaidResource> = {
+
+    'test.diagram001':
+      {
+        mermaidId: 'test.diagram001',
+        fileName: 'test.diagram001',
+        filePath: 'ulde/assets/mermaid/test.diagram001.mmd'
+      },
+
+    'test.diagram002':
+      {
+        mermaidId: 'test.diagram002',
+        fileName: 'test.diagram002',
+        filePath: 'ulde/assets/mermaid/test.diagram002.mmd'
+      },
+
+    'test.diagram003':
+      {
+        mermaidId: 'test.diagram003',
+        fileName: 'test.diagram003',
+        filePath: 'ulde/assets/mermaid/test.diagram003.mmd'
+      },
+
+    'test.diagram004':
+      {
+        mermaidId: 'test.diagram004',
+        fileName: 'test.diagram004',
+        filePath: 'ulde/assets/mermaid/test.diagram004.mmd'
+      },
+};
+
+```
+
+2. generate-mermaid.registry.ts
+```ts
+// src/ulde/assets/registies/mermaid/generate-mermaid.registry.ts
+
+import fg from 'fast-glob';
+import fs from 'fs';
+import path from 'path';
+
+
+const files = fg.sync('./src/ulde/assets/mermaid/**/*.mmd'); // angular v20 and later
+const registry: string[] = [];
+
+console.log(files);
+
+files.forEach((file) => {
+
+  // https://regextutorial.org/regex-for-numbers-and-ranges.php
+
+  const fileName = path.basename(file, '.mmd');
+  const mermaidId = fileName.toLowerCase();
+  const filePath = file.replace('./src/', '');
+
+  registry.push(`
+    '${mermaidId}':
+      {
+        mermaidId: '${mermaidId}',
+        fileName: '${fileName}',
+        filePath: '${filePath}'
+      },`
+  );
+
+});
+
+/**
+ * @see https://v17.angular.io/guide/dynamic-component-loader
+ *
+ * https://stackoverflow.com/questions/60971689/how-to-dynamically-lazy-load-module-without-router-angular-9
+ */
+const dateGenerated = new Intl.DateTimeFormat('ja-Jp', {
+  dateStyle: "short",
+  timeStyle: "long",
+  timeZone: "Japan",
+}).format(Date.now());
+
+const output = `
+// src/ulde/assets/registries/mermaid/mermaid.registry.ts
+
+/*
+* Programatically generated by ./generate-mermaid.registry.ts
+* Date generated: ${dateGenerated}
+*/
+
+export interface ULDEMermaidResource {
+  mermaidId: string;
+  fileName: string;
+  filePath: string;
+};
+
+/**
+ * key: mermaidId
+ */
+export const MERMAID_REGISTRY: Record<string, ULDEMermaidResource> = {\n${registry.join('\n')}\n};\n
+`;
+
+fs.writeFileSync('./src/ulde/assets/registries/mermaid/mermaid.registry.ts', output);
+
+```
+
+#### 2-17. assets/registries/
+
+1. index.ts (To be reorganized)
+```ts
+// src/ulde/assets/registies/index.ts
+
+export * from "./bjsgraphs/bjsgraphs.registry";
+export * from "./docs/docs.registry";
+export * from "./mermaid/mermaid.registry";
+
+```
+
+2. node-ts.configuration.json
+
+For package.json script to run registry generation program
+```json
+// src/ulde/assets/registies/index.ts
+
+export * from "./bjsgraphs/bjsgraphs.registry";
+export * from "./docs/docs.registry";
+export * from "./mermaid/mermaid.registry";
+
+```
+
+
+### 3. src/ulde/configurator/
+
+1. index.ts (To be reorganized)
+```ts
+// src/ulde/configurator/index.ts
+
+export * from "./ulde-configurator";
+
+```
+
+2. ulde-congigurator.html
+```html
 <!-- src/ulde/configurator/ulde-configurator.html -->
- 
-<diV class="ulde-configurator-container" #configurator>
 
-  <div class="ulde-markdwon-viewer-container">
-    <ulde-viewer [$rendererState]="$rendererStateMarkdownViewer()"
-      ($stateChange)="onMarkdownViewerStateChange($event)" ($error)="onErrorMarkdownViewer($event)">
-    </ulde-viewer>
-  </div>
+<diV class="ulde-configurator-container" #configuratorContainer>
 
-  <!-- hidden for the time being: To be changed as Directive -->
-  <div class="ulde-graph-viewer-container" draggable="true" [class.visible]="false">
-    <div #graphDirective> </div>
-  </div>
+  <ulde-viewer [class.visible]="true" />
 
-
-  <div class="ulde-devtools-viewer-container" [class.hidden]="$visibility()==='hidden' ? true : false">
-    <ulde-devtools [$rendererState]="$rendererStateDevtoolsViewer()"></ulde-devtools>
-  </div>
-
+  <!-- comment out for the time being: To be implemented-->
+  <!--
+  <ulde-editor [class.visible]="false">
+  </ulde-editor>
+  -->
 
 </diV>
 
 ```
 
-#### 2-3. ulde-configurator.routes.ts
-```ts
-// src/ulde/configurator/ulde-configurator.routes.ts
+3. ulde-configurator.scss
+```css
+//src/ulde/configurator.scss
 
+:host {
+  min-height: 0;
+  background: var(--bg-color);
+  color: var(-text-color);
+}
 
-import type { Routes } from '@angular/router';
-import { UldeConfigurator } from '@ulde/configurator';
-
-export const PRODUCT_CONFIGURATOR_ROUTES: Routes = [
-  {
-    path: '',
-    component: UldeConfigurator
-  }
-];
-
-```
-
-#### 2-4. ulde-configurator.scss
-```scss
 .ulde-configurator-container {
-  display: flex;
-  flex-direction: column;
+  position: relative;
+  // display: flex;
+  // flex-direction: column;
+  // flex: 1;
+  min-height: 0;
+  width: auto;
+  // max-width: 800px;
 }
 
-.ulde-markdown-viewer-container {
-  display: flex;
-
-  .viewer-host {
-    padding-left: 15px;
-    min-height: 400px;
-  }
-
-}
 
 .ulde-graph-viewer-container {
   display: flex;
   align-content: center;
   visibility: hidden;
-  cursor:pointer;
+  cursor: pointer;
 
   &.visible {
     width: 600px;
@@ -538,464 +2152,147 @@ export const PRODUCT_CONFIGURATOR_ROUTES: Routes = [
 
 }
 
-
-.ulde-devtools-viewer-container {
-  position: fixed;
-  top: 0;
-  right: 0;
-  width: 650px;
-  height: 90vh;
-  background: rgba(20, 20, 20, 0.85); // var(--ulde-background
-  color: #eee;
-  font-family: system-ui, sans-serif;
-  border-radius: 8px 8px 8px 8px;
-  padding: 12px;
-  box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(6px);
-  transition: all 0.5s ease-in-out;
-  // transition: visibility 2s 500ms;// ease-in-out;
-  opacity: 1.0;
-  visibility: visible;
-
-  &.hidden {
-    padding: 0;
-    display: flex;
-    width: 0%;
-    height: 0%;
-    visibility: hidden;
-  }
-
-}
-
 ```
 
-#### 2-5. ulde-configurator.ts
+4. ulde-configurator.ts
 ```ts
 // src/ulde/configurator/configurator.ts
 
-import { AfterViewInit, Component, computed, effect, ElementRef, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
+/**
+ * Ownership
+ *
+ * Document
+ * ULDE Home Menu
+ *  1. Two functionalities
+ *  1-1. Markdoen viewer
+ *  1-2. Markdown editor?
+ *    To be IMplemented
 
-import { ULDELifecycleService } from '@ulde/core';
-import { ULDEPageContext } from '@ulde/types/context';
+ */
 
-import { ULDEDevtools } from '@ulde/devtools';
-import { ContentEngineService } from '@ulde/engine';
-import { ULDERendererState } from '@ulde/types/renderer/ulde-renderer.types';
-import { UldeViewer } from '@ulde/viewer';
-import { isBrowser } from '../../app/global.utils/global.utils';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  signal,
+  ViewChild,
+} from '@angular/core';
+import { UldeViewer } from '../viewer/ulde-viewer';
+import { isBrowser } from '@ulde/tools';
 
 @Component({
   selector: 'ulde-configurator',
   standalone: true,
   imports: [
-    UldeViewer, ULDEDevtools
+    UldeViewer,
+
   ],
   templateUrl: 'ulde-configurator.html',
   styleUrl: 'ulde-configurator.scss',
 })
-export class UldeConfigurator implements AfterViewInit, OnInit, OnDestroy {
+export class UldeConfigurator implements AfterViewInit {
 
   component = 'UldeConfigurator';
-
-
-
-  // renderContext: ULDERenderContext | undefined = undefined;
-
-  // for future use
-  $contentId = signal<{ pageId: string, graphId: string }>({
-    pageId: 'docs/index',
-    graphId: ''
-  }); // initial value
-
-  $pageId = signal<string>('docs/index'); // initila value
-
-  $reload = signal<number>(0);
-  $page = computed(() => {
-    return { id: this.$pageId(), reload: this.$reload() };
-  })
-
-
-  $rendererStateMarkdownViewer = signal<ULDERendererState>({
-    modelId: 'ulde-demo-01',
-    variantId: 'default',
-    zoom: 1,
-    rotation: { x: 0, y: 0, z: 0 },
-
-    executionContext: undefined,
-    devtoolsSnapshot: undefined
-  });
-
-  $rendererStateDevtoolsViewer = signal<ULDERendererState>(this.$rendererStateMarkdownViewer());
-  // private md = new MarkdownIt();
-
-  $theme = signal<string>('dark');
   $visibility = signal<'visible' | 'hidden'>('hidden');
 
-
-
-
-  @ViewChild('configurator', { static: true })
+  @ViewChild('configuratorContainer', { static: true })
   configuratorRef!: ElementRef<HTMLElement>;
 
-  constructor(
-    private contenEngine: ContentEngineService,
-    private lifecycleService: ULDELifecycleService) {
+  constructor() { }
 
-    effect(() => {
+  ngAfterViewInit() {
 
-      if (!isBrowser()) return;
-
-      this.UldeLoadAndRender();
-
-    });
-
-  }
-
-
-  private handleKey = (e: KeyboardEvent) => void {};
-
-  private async buildPageContext(pageId: string): Promise<ULDEPageContext | void> {
-
-    // load markdown file
-    const markdown = await this.contenEngine.load(pageId);
-    if (!markdown) return;
-
-    // const tokens = await this.contenEngine.transform(markdown);
-    // const tokens = this.md.parse(markdown, {});
-
-    return {
-      pageId: this.$page().id,
-      source: {
-        raw: markdown,
-        tokens: [],
-        // tokens: tokens
-      },
-      meta: {},
-    };
-  }
-
-  private async uldeRun() {
-    const pageContext = await this.buildPageContext(this.$pageId());
-    if (!pageContext) return undefined;
-
-    const executionContext = await this.lifecycleService.executeLifecycle(pageContext);
-    // const renderContext = executionContext?.render;
-
-    // console.log(`Log: [UldeConfigurator] uldeLoadAndRender executionContext=\n`, executionContext);
-
-
-    return executionContext;
-  }
-
-
-  private async UldeLoadAndRender() {
-
-    const executionContext = await this.uldeRun();
-    if (!executionContext) {
-      console.error(`Error: [${this.component}] UldeLoadAndRender() Render context is not available.`);
-      return;
-    }
-
-
-    this.$rendererStateMarkdownViewer.update(state => ({ ...state, executionContext }));
-
-    console.log(`Log: [${this.component}] ngAfterViewInit\n rendererState:`, this.$rendererStateMarkdownViewer());
-
-  }
-
-
-  async ngOnInit() {
-    this.$reload.update(n => n + 1); // load current pageId
-  }
-
-  async ngAfterViewInit() {
     if (!isBrowser()) return;
-
-    // await this.UldeLoadAndRender();
-    // const executionContext = await this.uldeRun(this.lifecycleService);
-    // if (!executionContext) {
-    //   console.error('Error: [${this.component}] Render context is not available.');
-    //   return;
-    // }
-
-    // this.$rendererStateMarkdownViewer.update(state => ({ ...state, executionContext }));
-
-    // console.log(`Log: [${this.component}] ngAfterViewInit\n rendererState:`, this.$rendererStateMarkdownViewer());
-
-
-
-    document.addEventListener('keydown', this.onKeyDown);
-    // this.configuratorRef.nativeElement.addEventListener('keydown', this.handleKey.bind(this.onKeyDown));
-
   }
-
-  async ngOnDestroy() {
-    if (isBrowser()) {
-      document.removeEventListener('keypress', this.onKeyDown);
-    }
-    // this.configuratorRef.nativeElement.removeEventListener('keydown', this.onKeyDown);
-  }
-
-  //React
-  async onMarkdownViewerStateChange(state: ULDERendererState) {
-
-
-    this.$rendererStateDevtoolsViewer.set(state);
-
-    if (state.executionContext) {
-      this.$pageId.set(state.executionContext.page.pageId);
-      // this.$reload.update(n => n + 1)
-
-      // await this.UldeLoadAndRender()
-    }
-    console.log(`Log: [${this.component}] onViewerStateChanged state=`, state);
-    // sync UI or analytics
-  }
-
-  onErrorMarkdownViewer(error: Error) {
-    console.error(`Log: [${this.component}] onError error=`, JSON.stringify(error, null, 2));
-
-  }
-
-
-  /**
-   * Theme Switcher
-   * @param theme
-   */
-  setTheme(theme: 'light' | 'dark') {
-
-    this.$theme.set(theme);
-
-    // coding
-    /**
-     * use local session
-     * Reload from the lifecyclephase 'hydrate', by theme plugin */
-
-    // this.hostRef.nativeElement.setAttribute('data-theme', theme);
-  }
-
-
-  private onKeyDown = (e: KeyboardEvent) => {
-    // e.preventDefault();
-
-    if (e.ctrlKey && e.key === 'k') {
-      // if (e.ctrlKey && e.shiftKey && e.key === 'd') {
-      e.preventDefault();
-      console.log(`Log: [${this.component}] onkeyDown`, e);
-      this.$visibility.update(b =>
-        b == 'hidden' ? 'visible' : 'hidden'
-      );
-    }
-
-  };
-
 
 }
 
 ```
 
-#### 2-6. ulde-session-state.service.ts
+### 4. src/ulde/constants/
+
+1. index.ts (To be reorganized)
 ```ts
-// src/ulde/configurator/ulde-session-state.service.ts
+// src/ulde/constants/index.ts
 
-import { signal } from '@angular/core';
+export * from "./ulde-constant";
 
-// Session State
-export type SessionSelector = 'app-root' | 'app-docs-viewer' | 'app-ulde-viewer';
-export interface SessionState {
-  selector: SessionSelector;
-  docId: string | null;
-  prevDocId: string | null;
-  scrollTop: number;
-  prevScrollTop: number;
-  refreshed: boolean;
-  docTheme: string;
-}
-const SESSION_STATE_KEY = 'sessionState';
-const SESSION_STATE_DEFAULT: SessionState = {
-  selector: 'app-docs-viewer',
-  docId: 'docs/index',
-  prevDocId: 'docs/index',
-  scrollTop: 0,
-  prevScrollTop: 0,
-  refreshed: false,
-  docTheme: 'dark',
+```
+
+2. ulde-constants.ts
+```ts
+// src/ulde/constants/ulde-constant.ts
+
+export const ULDE_DEFAULT_PAGE_ID = 'index';
+
+export type ULDEThemeName = 'light' | 'dark';
+export const ULDE_DARK_THEME: ULDEThemeName = 'dark';
+export const ULDE_LIGHT_THEME: ULDEThemeName = 'light';
+export const ULDE_DEFAULT_THEME: ULDEThemeName = ULDE_DARK_THEME;
+
+/* ---------------------------------------------------------
+   Mermaid Theme Configs
+--------------------------------------------------------- */
+// Mermaid dark theme
+
+import type { MermaidConfig } from 'mermaid';
+export const ULDEMermaidDarkThemeConfig: MermaidConfig = {
+  startOnLoad: false,
+  securityLevel: 'strict',
+  theme: 'neo-dark',
+  look: 'neo',
+  themeVariables: {
+    fontSize: '18px',
+    fontFamily: 'Trebuchet MS, Verdana, Arial, Sans-Serif',
+    primaryColor: '#2d3748',
+    primaryTextColor: '#e2e8f0',
+    primaryBorderColor: '#63b3ed',
+    secondaryColor: '#4a5568',
+    tertiaryColor: '#2c5282',
+    lineColor: '#63b3ed',
+    nodeTextSize: '20px',
+    edgeLabelFontSize: '14px',
+    labelTextSize: '16px',
+    background: '#1e1e1e',
+    clusterBkg: '#2d3748',
+    clusterBorder: '#63b3ed'
+  },
+  flowchart: { htmlLabels: true, curve: 'linear' },
+  state: { radius: 10 },
+  sequence: { noteFontSize: '20px' }
+};
+
+// Mermaid light theme
+export const ULDEMermaidLightThemeConfig: MermaidConfig = {
+  startOnLoad: false,
+  securityLevel: 'strict',
+  theme: 'neo',
+  look: 'neo',
+  themeVariables: {
+    fontSize: '16px',
+    fontFamily: 'Trebuchet MS, Verdana, Arial, Sans-Serif',
+    primaryColor: '#f0f9ff',
+    primaryTextColor: '#1a202c',
+    primaryBorderColor: '#3182ce',
+    secondaryColor: '#bee3f8',
+    tertiaryColor: '#90cdf4',
+    lineColor: '#3182ce',
+    nodeTextSize: '18px',
+    edgeLabelFontSize: '14px',
+    labelTextSize: '16px',
+    background: '#ffffff',
+    clusterBkg: '#edf2f7',
+    clusterBorder: '#3182ce'
+  },
+  flowchart: { htmlLabels: true, curve: 'basis' }
 };
 
 
-const $title = signal<string>('[session-state.manage]');
-// -------------------------
-// Session state helpers
-// -------------------------
-
-export function readSessionState(isBrowser: boolean): SessionState {
-
-  if (!isBrowser) {
-    return SESSION_STATE_DEFAULT;
-  }
-
-  const raw = localStorage.getItem(SESSION_STATE_KEY);
-  if (!raw) {
-    return SESSION_STATE_DEFAULT;
-  }
-
-  try {
-    const parsed = JSON.parse(raw) as Partial<SessionState>;
-    return {
-      selector: parsed.selector ?? 'app-docs-viewer',
-      docId: parsed.docId ?? null,
-      prevDocId: parsed.prevDocId ?? null,
-      scrollTop: parsed.scrollTop ?? 0,
-      prevScrollTop: parsed.prevScrollTop ?? 0,
-      refreshed: parsed.refreshed ?? false,
-      docTheme: parsed.docTheme ?? 'dark',
-    };
-  } catch {
-    return SESSION_STATE_DEFAULT;
-  }
-}
-
-export function writeSessionState(partial: Partial<SessionState>, isBrowser: boolean): void {
-  if (!isBrowser) return;
-
-  const current = readSessionState(isBrowser);
-  const next: SessionState = {
-    ...current,
-    ...partial,
-  };
-  localStorage.setItem(SESSION_STATE_KEY, JSON.stringify(next));
-
-  // console.log(`Log: ${$title()} writeSessionState called, \ncurrent=${JSON.stringify(current, null, 2)}, \nnext=${JSON.stringify(next, null, 2)}`)
-
-}
-
-export function clearSessionState(isBrowser: boolean): void {
-  if (!isBrowser) return;
-  localStorage.removeItem(SESSION_STATE_KEY);
-  console.log(`Log: ${$title()} clearSessionState()`);
-}
-
 ```
 
+### 5. src/ulde/core/
 
-#### 2-7. ulde-theme.service.ts
-```ts
-// src/ulde/configurator/ulde-theme.service.ts
-
-import { Injectable } from '@angular/core';
-import { isBrowser } from '../../app/global.utils/global.utils';
-import { readSessionState, writeSessionState } from '@ulde/configurator';
-
-export type ThemeName = 'light' | 'dark';
-export const defaultThemeName: ThemeName = 'dark';
-
-@Injectable({ providedIn: 'root' })
-export class ThemeService {
-
-
-  private readonly attrName = 'data-theme';
-
-  constructor() {
-    if (!isBrowser()) return;
-    const { docTheme } = readSessionState(isBrowser());
-    const saved = docTheme as ThemeName || defaultThemeName;
-    // const saved = (sessionStorage.getItem(this.storageKey) as ThemeName) || 'light';
-    this.applyTheme(saved, { animate: false });
-  }
-
-  get currentTheme(): ThemeName {
-    if (!isBrowser()) {
-      return defaultThemeName;
-    };
-    let attr: ThemeName | null = null;
-    try {
-      const { docTheme } = readSessionState(isBrowser());
-      attr = docTheme as ThemeName | null;
-      // attr = document.documentElement.getAttribute(this.attrName) as ThemeName | null;
-    } catch (err) {
-      console.error('Error: [ThemeService]:', err);
-    }
-    return attr ?? defaultThemeName;;
-
-  }
-
-  toggleTheme(theme: ThemeName): void {
-    // const next: ThemeName = theme;
-    // this.applyTheme(theme, { animate: false });
-    this.applyTheme(theme, { animate: true });
-    writeSessionState({ docTheme: theme }, isBrowser());
-    // console.log(`Log: [ThemeService] ToggleTheme new theme=`, next)
-  }
-
-  setTheme(theme: ThemeName): void {
-    // this.applyTheme(theme, { animate: false });
-    this.applyTheme(theme, { animate: true });
-    writeSessionState({ docTheme: theme }, isBrowser());
-    // writeSessionState({ docTheme: theme as string }, isBrowser());
-    // sessionStorage.setItem(this.storageKey, theme as string);
-    // console.log(`Log: [ThemeService] setTheme =`, theme);
-  }
-
-  private applyTheme(theme: ThemeName, opts: { animate: boolean }) {
-
-    // Apply attribute for CSS + Angular Material theming
-    document.documentElement.setAttribute(this.attrName, theme);
-
-    // Body fade-in (uses your @keyframes fade-in)
-    if (opts.animate) {
-      this.animateBodyFade();
-    }
-
-    // Artifacts panel micro animation
-    if (opts.animate) {
-      this.animateArtifactsPanelTheme();
-    }
-    // Mermaid micro animation
-    if (opts.animate) {
-      this.animateMermaid();
-    }
-  }
-
-  private animateBodyFade() {
-    const body = document.body;
-    if (!body) return;
-
-    // Restart animation
-    body.style.animation = 'none';
-    // Force reflow
-    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-    body.offsetHeight;
-    body.style.animation = 'fade-in 0.7s forwards ease-in-out';
-  }
-
-  private animateArtifactsPanelTheme() {
-    const panel = document.querySelector('.ulde-artifacts-panel-content') as HTMLElement | null;
-    if (!panel) return;
-
-    panel.classList.add('theme-enter');
-    setTimeout(() => panel.classList.remove('theme-enter'), 180);
-  }
-
-  // test implementation
-  private animateMermaid() {
-    // const mermaidSvgs = document.querySelectorAll('.language-mermaid');
-    const mermaidSvgs = document.querySelectorAll('code.language-mermaid svg');
-    mermaidSvgs.forEach(s => {
-      s.classList.add('theme-enter');
-
-      // console.log(`Log: mermaidSvg=`, s);
-
-      setTimeout(() => s.classList.remove('theme-enter'), 700);
-    });
-
-  }
-}
-
-```
-
-### 3. src/ulde/core/
-
-#### 3-1. index.ts
+1. index.ts (To be reoganized)
 ```ts
 // src/ulde/core/index.ts
 
@@ -1005,17 +2302,26 @@ export * from "./ulde-runtime.service";
 
 ```
 
-#### 3-2. ulde-lifecycle.service.ts
+2. ulde-lifecycle.service.ts
 ```ts
 // src/ulde/core/ulde-lifecycle.service.ts
 
 import { Injectable } from '@angular/core';
-import { ULDEPluginRegistryService, ULDERuntimeService } from '@ulde/core';
-import { ULDEArtifacts, ULDEExecutionContext, ULDEPageContext } from '@ulde/types/context';
-import { ULDELifecyclePhase } from '@ulde/types/lifecycle';
-import { ULDEDevtoolsService } from '../devtools';
 
-import { ContentEngineService, ULDERenderContextBuilderService } from '@ulde/engine';
+import { ULDEPluginRegistryService} from './ulde-plugin-registry.service';
+import { ULDERuntimeService } from './ulde-runtime.service';
+
+
+
+import { ULDEExecutionContext, ULDEPageContext } from '@ulde/types/context';
+import { ULDELifecyclePhase } from '@ulde/types/lifecycle';
+import { ULDEDevtoolsService } from '../devtools/ulde-devtools.service';
+
+import { ContentEngineService} from '../engine/ulde-content.engine.service';
+import {ULDERenderContextBuilderService } from '../engine/ulde-render-context-builder.engine.service';
+
+import { ULDERendererState } from '../types/renderer/ulde-renderer.types';
+
 
 @Injectable({ providedIn: 'root' })
 export class ULDELifecycleService {
@@ -1029,6 +2335,31 @@ export class ULDELifecycleService {
   ) { }
 
 
+  private async buildPageContext(
+    pageId: string
+  ): Promise<ULDEPageContext | undefined> {
+
+    // load markdown file
+    const markdown =
+      await this.contentEngine.loadPage(pageId);
+      // await this.contentEngine.load(pageId);
+
+    if (!markdown) {
+      console.log(`[ULDELifeCycleService] markdown undefined`);
+      return undefined;
+    }
+
+    return {
+      pageId: pageId,
+      source: {
+        raw: markdown,
+        tokens: [],
+      },
+      meta: {},
+    };
+  }
+
+
   /**
    * Wrap lifecycle phase start/end with devtoolsService timing.
    */
@@ -1036,15 +2367,12 @@ export class ULDELifecycleService {
     lifecyclePhase: ULDELifecyclePhase,
     executionCtx: ULDEExecutionContext
   ) {
-    this.devtoolsService.startPhase(lifecyclePhase);
 
-    // const { diagnostics } = executionCtx.artifacts;
+    this.devtoolsService.startPhase(lifecyclePhase);
 
     try {
 
-
       await this.pluginRegistry.runPhase(executionCtx);
-
 
       this.devtoolsService.endPhase(lifecyclePhase);
     } catch (err) {
@@ -1059,46 +2387,74 @@ export class ULDELifecycleService {
 
   }
 
+
   /**
-  * Full lifecycle execution for a page.
-  */
-  async executeLifecycle(pageContext: ULDEPageContext): Promise<ULDEExecutionContext | undefined> {
-    // async executeLifecycle(pageContext: ULDEPageContext): Promise<ULDERenderContext | undefined> {
+   * Full lifecycle execution for a page
+   * @param pageId
+   * @param host
+   * @param areAllPluginsCompletedSignal
+   * @returns
+   */
+  async executeLifecycle(
+    pageId: string,
+    host: HTMLElement,
+  ): Promise<ULDERendererState | undefined> {
 
-    // INIT
-    const artifacts: ULDEArtifacts = {
-      internalLinks: [],
-      externalLinks: [],
-      toc: [],
-      anchors: [],
-      sections: [],
-      codeBlocks: [],
-      diagnostics: [],
-      pluginData: {}
-    };
+    // Build ULDEPageContext Object
+    const pageContext = await this.buildPageContext(pageId);
 
+
+
+    // console.log(`[UldeLifeCycleService] pagecontext`)
+    if (pageContext === undefined) {
+      return undefined;
+      // throw Error;
+      return;
+    }
+
+    // ULDEExecuinContext initial object
     const executionContext: ULDEExecutionContext = {
       lifecyclePhase: 'init',
       page: pageContext,
-      artifacts: artifacts
+      artifacts: {
+        internalLinks: [],
+        externalLinks: [],
+        toc: [],
+        anchors: [],
+        sections: [],
+        codeBlocks: [],
+        diagnostics: [],
+        navigation: {
+          pageId: pageContext.pageId,
+          scrollPosition: 0
+        },
+        pluginData: {}
+      },
     }
 
+    // INIT-Phase Plugin
     executionContext.lifecyclePhase = 'init';
     await this.runPluginByLifecyclePhase('init', executionContext);
 
-    // LOAD (content + navigation plugins)
+    // LOAD(content + navigation plugins)-Phase Plugin
     executionContext.lifecyclePhase = 'load';
     await this.runPluginByLifecyclePhase('load', executionContext);
 
-    // generate markdown-it tokens for the next step
+    // GENERATE markdown-it tokens for the next step
     executionContext.page.source.tokens = await this.contentEngine.transform(executionContext.page.source.raw);
 
-    console.log(`Log: [ULDELifecycleService] executeLifecycle() generated markdown-it tokens=\n`, executionContext.page.source.tokens);
+    // console.log(
+    //   `Log: [ULDELifecycleService]`,
+    //   `\n\texecuteLifecyclePipeline()`,
+    //   `\n\tgenerated markdown-it tokens=\n\t`,
+    //   executionContext.page.source.tokens
+    // );
 
-    // RENDER
+    // RENDER-Phase Plugin
     // 1. Build initial AST
     const initialAst = this.renderContextBuilder.buildInitialAst(executionContext);
 
+    // ULDERendererContext Object
     executionContext.render = {
       pageId: pageContext.pageId,
       ast: initialAst,
@@ -1106,16 +2462,37 @@ export class ULDELifecycleService {
       layout: undefined
     };
 
-    // console.log(`Log: [ULDELifecycleService] initialAst : \n`, initialAst);
+    // console.log(
+    //   `Log: [ULDELifecycleService]`,
+    //   `\n\tinitialAst=\n\t`,
+    //   initialAst
+    // );
 
     // 2. Run render phase plugins on AST
     executionContext.lifecyclePhase = 'render';
     await this.runPluginByLifecyclePhase('render', executionContext);
-    // console.log(`Log: [ULDELifecycleService] rendercontex after run render phase plugins on AST : \n`, executionContext.render);
+    // console.log(
+    // `Log: [ULDELifecycleService]`,
+    // `\n\trendercontex(after run render phase plugins on AST)=\n\t
+    // `, executionContext.render
+    // );
 
     // 3. Build final context (sections + diagnostics + HTML)
     this.renderContextBuilder.buildFinalContext(executionContext);
-    // console.log(`Log: [ULDELifecycleService] rendercontex after .buildFinalContext : \n`, executionContext.render);
+    // console.log(
+    // `Log: [ULDELifecycleService]`,
+    // `\n\trendercontex (after buildFinalContext())=\n\t`,
+    // executionContext.render.html
+    // );
+
+    // generate host DOM here for later lifecycle phases
+    const html = executionContext.render.html;
+    host.innerHTML = html ?? `<p>HTML undefined</p>`;
+    // console.log(
+    // `Log: [ULDELifecycleService]`,
+    // `\n\thost DOM=\n\t`,
+    // host
+    // );
 
     // HYDRATE (interactive plugins)
     executionContext.lifecyclePhase = 'hydrate';
@@ -1133,33 +2510,47 @@ export class ULDELifecycleService {
     const diagnostics = this.devtoolsService.$diagnostics();
     executionContext.artifacts.diagnostics.push(...diagnostics);
 
-    // console.log(`Log: [ULDELifecycleService] final rendercontext: \n`, executionContext.render);
+    // console.log(
+    // `Log: [ULDELifecycleService]`,
+    // `\n\tfinal rendercontext=\n\t`,
+    // executionContext.render
+    // );
 
-    return executionContext;
-    // return executionContext.render;
-    // return renderContext;
+    // Generate ULDEDevtoolsSpapshot Object
+    const devtoolsSnapshot = this.devtoolsService.$generateDevtoolsSnapshot(executionContext)();
+
+    // Buld ULDERndererState Object
+    const rendererState: ULDERendererState = {
+      executionContext: executionContext,
+      devtoolsSnapshot: devtoolsSnapshot
+    };
+
+    return rendererState;
+
   }
+
 }
 
 ```
 
-#### 3-3. ulde-plugin-registry.service.ts
+3. ulde-plugin-registry.service.ts
 ```ts
-// src/ulde/core/ulde-plugin-registry.service.ts
 // src/ulde/core/ulde-plugin-registry.service.ts
 
 import { Injectable } from '@angular/core';
-import { ULDEDevtoolsService } from '@ulde/devtools';
-import { ULDEPluginInstance, ULDEPluginFactory } from '@ulde/types/plugin';
-// import { ULDEPluginInstance, ULDEPlugin, ULDEPluginFactory } from '@ulde/types/plugin';
 
-import { ULDE_PLUGIN_REGISTRY } from '@ulde/plugins/registry'; // updated registry
-// import { ULDEPluginHookAdapter } from '@ulde/plugins/adaptors';
-import { ULDEExecutionContext } from '@ulde/types';
+// import { ULDEDevtoolsService } from '@ulde/devtools';
+import { ULDEDevtoolsService } from '../devtools/ulde-devtools.service';
+
+// import { ULDEPluginInstance, ULDEPluginFactory } from '@ulde/types/plugin';
+import { ULDEPluginInstance, ULDEPluginFactory } from '../types/plugin/ulde-plugin.types';
+
+// import { ULDE_PLUGIN_REGISTRY } from '@ulde/plugins/registry';
+import { ULDE_PLUGIN_REGISTRY } from '../plugins/registry/ulde-plugin-registry';
+import { ULDEExecutionContext } from '../types/context';
 
 @Injectable({ providedIn: 'root' })
 export class ULDEPluginRegistryService {
-
 
   /**
    * All instantiated plugins (run‑based instances).
@@ -1177,7 +2568,7 @@ export class ULDEPluginRegistryService {
   private instantiateAllPlugins() {
     this.instances = Object.values(ULDE_PLUGIN_REGISTRY)
       .flat()
-      .map(factory => this.instantiateFromFactory(factory))
+      .map((factory: any) => this.instantiateFromFactory(factory))
       .filter(plugin => plugin.enabled !== false);
   }
 
@@ -1188,12 +2579,6 @@ export class ULDEPluginRegistryService {
   private instantiateFromFactory(factory: ULDEPluginFactory): ULDEPluginInstance {
     const raw = factory();
 
-    // Legacy plugin: has "hooks"
-    // if ((raw as ULDEPlugin).hooks) {
-    //   return new ULDEPluginHookAdapter(raw as ULDEPlugin);
-    // }
-
-    // New plugin: already run‑based
     return raw as ULDEPluginInstance;
   }
 
@@ -1202,17 +2587,13 @@ export class ULDEPluginRegistryService {
    */
   async runPhase(executionCtx: ULDEExecutionContext): Promise<void> {
 
-    // const { diagnostics } = executionCtx.artifacts;
     const phase = executionCtx.lifecyclePhase;
     const factories = ULDE_PLUGIN_REGISTRY[phase] || [];
 
     for (const factory of factories) {
       const raw: ULDEPluginInstance = factory();
-      // const raw: ULDEPlugin | ULDEPluginInstance = factory();
+
       const plugin = raw as ULDEPluginInstance;
-      // const plugin = ('hooks' in raw) ?
-      //   new ULDEPluginHookAdapter(raw as ULDEPlugin)
-      //   : (raw as ULDEPluginInstance);
 
       if (!plugin) continue;
 
@@ -1221,7 +2602,7 @@ export class ULDEPluginRegistryService {
       try {
 
         await plugin.run(executionCtx);
-        // await plugin.destroy?.(); // did not exist before
+
       } catch (err) {
         this.devtoolsService.addDiagnostic({
           level: 'error',
@@ -1248,7 +2629,6 @@ export class ULDEPluginRegistryService {
    * Destroy all plugins (called at end of lifecycle).
    */
   async destroyAll() {
-    // const { diagnostics } = executionCtx.artifacts;
 
     for (const plugin of this.instances) {
       if (!plugin.destroy) continue;
@@ -1291,12 +2671,12 @@ export class ULDEPluginRegistryService {
 
 ```
 
-#### 3-4. ulde-runtime.service.ts
+4. ulde-runtime.service.ts
 ```ts
 // src/ulde/core/ulde-runtime.service.ts
 
 import { Injectable } from '@angular/core';
-import {ULDEDevtoolsService } from '@ulde/devtools';
+import {ULDEDevtoolsService } from '../devtools/ulde-devtools.service';
 import { ULDEFrame } from '@ulde/types/frame';
 
 
@@ -1381,7 +2761,7 @@ export class ULDERuntimeService {
 
 #### 4-1. panels/diagnostics/
 
-##### 4-1-1. index.ts
+1. index.ts (To be reorganized)
 ```ts
 // src/ulde/devtools/panels/diagnostics/index.ts
 
@@ -1389,7 +2769,7 @@ export * from "./ulde-devtools-diagnostics.panel";
 
 ```
 
-##### 4-1-2. ulde-devtools-diagnostics.panel.html
+2. ulde-devtools-diagnostics.panel.html
 ```html
 <!-- src/ulde/devtools/panels/diagnostics/ulde-devtools-diagnostics.panel.html -->
 
@@ -1425,8 +2805,8 @@ export * from "./ulde-devtools-diagnostics.panel";
 
 ```
 
-###### 4-1-3. ulde-devtools-diagnostics.panel.scss
-```scss
+3. ulde-devtools-diagnostics.panel.scss
+```css
 // src/ulde/devtools/panels/diagnostics/ulde-devtools-diagnostics.panel.scss
 
 .ulde-diagnostics-panel-root {
@@ -1530,7 +2910,7 @@ export * from "./ulde-devtools-diagnostics.panel";
 
 ```
 
-###### 4-1-3. ulde-devtools-diagnostics.panel.ts
+3. ulde-devtools-diagnostics.panel.ts
 ```ts
 // src/ulde/devtools/panels/diagnostics/ulde-devtools-diagnostics.panel.ts
 
@@ -1582,7 +2962,7 @@ export class UldeDevToolsDiagnosticsPanel {
 
 #### 4-2. panels/frame-timeline/
 
-##### 4-2-1. index.ts
+1. index.ts (To be reorganized)
 ```ts
 // src/ulde/devtools/panels/frame-timeline/index.ts
 
@@ -1590,7 +2970,7 @@ export * from './ulde-devtools-frame-timeline.panel';
 
 ```
 
-##### 4-2-2. ulde-devtools-frame-timeline.panel.html
+2. ulde-devtools-frame-timeline.panel.html
 ```html
 <!-- src/ulde/devtools/panels/frame-timeline/ulde-devtools-frame-timeline.panel.html -->
 
@@ -1645,7 +3025,7 @@ export * from './ulde-devtools-frame-timeline.panel';
 
 ```
 
-##### 4-2-3. ulde-devtools-frame-timeline.panel.scss
+3. ulde-devtools-frame-timeline.panel.scss
 ```scss
 //src/ulde/devtools/panels/frame-timeline/ulde-devtools-frame-timeline.panel.scss
 
@@ -1751,13 +3131,15 @@ export * from './ulde-devtools-frame-timeline.panel';
 
 ```
 
-###### 4-2-4. ulde-devtools-frame-timeline.panel.ts
+4. ulde-devtools-frame-timeline.panel.ts
 ```ts
 // src/ulde/devtools/panels/frame-timeline/ulde-devtools-frame-timeline.panel.ts
 
 import { Component, input } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { ULDELifecyclePhase, ULDETimelinePoint } from '@ulde/types';
+
+import { ULDELifecyclePhase } from "../../../types/lifecycle/ulde-lifecycle.types";
+import { ULDETimelinePoint } from "../../../types/devtools/ulde-devtools.types";
 
 @Component({
   selector: 'ulde-devtools-frame-timeline-panel',
@@ -1788,7 +3170,7 @@ export class UldeDevtoolsFrameTimelinePanel {
 
 #### 4-3. panels/plugin-timeline/
 
-##### 4-3-1. index.ts
+1. index.ts (To be reorganized)
 ```ts
 // src/ulde/devtools/panels/plugin-timeline/index.ts
 
@@ -1796,8 +3178,8 @@ export * from './ulde-devtools-plugin-timeline.panel';
 
 ```
 
-##### 4-3-2. ulde-devtools-plugin-timeline.panel.html
-```ts
+2. ulde-devtools-plugin-timeline.panel.html
+```html
 <!-- src/ulde/devtools/panels/plugin-timeline/ulde-devtools-plugin-timeline.panel.html -->
 
 <!-- <p>ulde-plugin-timeline-panel works!</p> -->
@@ -1837,8 +3219,8 @@ export * from './ulde-devtools-plugin-timeline.panel';
 
 ```
 
-##### 4-3-3. ulde-devtools-plugin-timeline.panel.scss
-```scss
+3. ulde-devtools-plugin-timeline.panel.scss
+```css
 // src/ulde/devtools/panels/plugin-timeline/ulde-devtools-plugin-timeline.panel.scss
 
 .ulde-plugin-timeline-panel-root {
@@ -1921,13 +3303,13 @@ export * from './ulde-devtools-plugin-timeline.panel';
 
 ```
 
-##### 4-3-4. ulde-devtools-plugin-timeline.panel.ts
+4. ulde-devtools-plugin-timeline.panel.ts
 ```ts
 // src/ulde/devtools/panels/plugin-timeline/ulde-devtools-plugin-timeline.panel.ts
 
 import { Component, computed, input } from '@angular/core';
-import { ULDEPluginKind } from '@ulde/types/plugin';
-import { ULDEPluginTiming } from '@ulde/types/timing';
+import type{ ULDEPluginKind } from '../../../types/plugin/ulde-plugin.types';
+import type{ ULDEPluginTiming } from '../../../types/timing/index';
 
 @Component({
   selector: 'ulde-devtools-plugin-timeline-panel',
@@ -1977,10 +3359,9 @@ function pluginColor(kind: ULDEPluginKind) {
 
 ```
 
-
 #### 4-4. panels/runtime-inspector/
 
-##### 4-4-1. index.ts
+1. index.ts (To be reorganized)
 ```ts
 // src/ulde/devtools/panels/runtime-inspector/index.ts
 
@@ -1988,7 +3369,7 @@ export * from './ulde-devtools-runtime-inspector.panel';
 
 ```
 
-##### 4-4-2. ulde-devtools-runtime-inspector.panel.html
+2. ulde-devtools-runtime-inspector.panel.html
 ```html
 <!-- src/ulde/devtools/panels/runtime-inspector/ulde-devtools-runtime-inspector.panel.html -->
 
@@ -1998,11 +3379,11 @@ export * from './ulde-devtools-runtime-inspector.panel';
 
   <div class="header">
     <span><strong>Runtime Inspector Panel</strong></span>
-    <span class="meta">model: {{ $rendererState()?.modelId }}</span>
-    <span class="meta">variant: {{ $rendererState()?.variantId }}</span>
+    <!-- <span class="meta">model: {{ $rendererState()?.modelId }}</span>
+    <span class="meta">variant: {{ $rendererState()?.variantId }}</span> -->
   </div>
 
-  @if($rendererState()){
+  @if($devtoolsSnapshot()){
 
   <div class="tabs">
     <button class="tab" [class.active]="$activeTab() === 'ast'" (click)="setTab('ast')">AST</button>
@@ -2068,8 +3449,8 @@ export * from './ulde-devtools-runtime-inspector.panel';
 
 ```
 
-##### 4-4-3. ulde-devtools-runtime-inspector.panel.scss
-```scss
+3. ulde-devtools-runtime-inspector.panel.scss
+```css
 // src/ulde/devtools/panels/runtime-inspector/ulde-devtools-runtime-inspector.panel.scss
 
 .devtools-runtime-inspector-panel-root {
@@ -2156,16 +3537,15 @@ code {
 
 ```
 
-##### 4-4-4. ulde-devtools-runtime-inspector.panel.ts
+4. ulde-devtools-runtime-inspector.panel.ts
 ```ts
 // src/ulde/devtools/panels/runtime-inspector/ulde-devtools-runtime-inspector.panel.ts
 
 import { JsonPipe } from '@angular/common';
 import { Component, computed, input, signal } from '@angular/core';
-import { ULDERendererState } from '@ulde/types/renderer';
-import { ULDEAstNode } from '@ulde/types/context';
-import { ULDEFrame } from '@ulde/types/frame';
-import { ULDEDevtoolsInspectorTab } from '@ulde/types/devtools';
+
+import type{ ULDEAstNode } from '../../../types/context/ulde-context.types';
+import type{ ULDEDevtoolsInspectorTab, ULDEDevtoolsSnapshot } from '../../../types/devtools/ulde-devtools.types';
 
 @Component({
   selector: 'ulde-devtools-runtime-inspector-panel',
@@ -2175,15 +3555,15 @@ import { ULDEDevtoolsInspectorTab } from '@ulde/types/devtools';
 })
 export class UldeDevtoolsRuntimeInspectorPanel {
 
-  $rendererState = input<ULDERendererState>();
+  $devtoolsSnapshot = input<ULDEDevtoolsSnapshot>();
 
-  $frame = input<ULDEFrame>();
+  $frame = computed(() => this.$devtoolsSnapshot()?.executionContext.artifacts.frame);
   // $frame = input<ULDEFrame | null>(null);
 
   $activeTab = signal<ULDEDevtoolsInspectorTab>('ast');
 
-  $astNodes = computed(() => this.$rendererState()?.executionContext?.render?.ast ?? []);
-  $layout = computed(() => this.$rendererState()?.executionContext?.render?.layout ?? null);
+  $astNodes = computed(() => this.$devtoolsSnapshot()?.executionContext?.render?.ast ?? []);
+  $layout = computed(() => this.$devtoolsSnapshot()?.executionContext?.render?.layout ?? null);
   // $frame = computed(() => this.$rendererState()?.frame ?? null);
   $sections = computed(() => this.extractSections(this.$astNodes()));
   $toc = computed(() => this.extractToc(this.$astNodes()));
@@ -2213,7 +3593,7 @@ export class UldeDevtoolsRuntimeInspectorPanel {
     const tocs: { href: string; label: string }[] = [];
 
     function walk(node: ULDEAstNode) {
-      if (node.type === 'internalLink') {
+      if (node.type === 'intraPageLink') {
         tocs.push({
           href: node.href,
           label: node.children?.filter(n => n.type === 'text').map(n => n.value).join('') ?? ''
@@ -2288,7 +3668,7 @@ export class UldeDevtoolsRuntimeInspectorPanel {
 
 ```
 
-#### 4-5. panels/index.ts
+5. panels/index.ts (To be reorganized)
 ```ts
 // src/ulde/devtools/panels/index.ts
 
@@ -2299,7 +3679,7 @@ export * from "./runtime-inspector";
 
 ```
 
-#### 4-6. index.ts
+#### 4-5. index.ts (To be reorganized)
 ```ts
 // src/ulde/devtools/index.ts
 
@@ -2309,7 +3689,7 @@ export * from "./ulde-devtools";
 
 ```
 
-#### 4-7. udel-devtools.html
+#### 4-6. udel-devtools.html
 ```html
 <!-- src/ulde/devtools/ulde-devtools.html -->
 
@@ -2412,8 +3792,7 @@ export * from "./ulde-devtools";
     @if($activeTab() === 'inspector'){
     <!-- Inspector -->
     <div class="inspector-tab">
-      <ulde-devtools-runtime-inspector-panel [$rendererState]="$rendererState()"
-        [$frame]="$snapshot()?.executionContext?.artifacts?.frame"></ulde-devtools-runtime-inspector-panel>
+      <ulde-devtools-runtime-inspector-panel [$devtoolsSnapshot]="$snapshot()"></ulde-devtools-runtime-inspector-panel>
     </div>
     }
 
@@ -2476,41 +3855,22 @@ export * from "./ulde-devtools";
 
 ```
 
-#### 4-8. udel-devtools.scss
-```scss
+#### 4-7. udel-devtools.scss
+```css
 // src/ulde/devtools/ulde-devtools.scss
 
 .ulde-devtools-root {
-  // position: fixed;
-  // top: 0;
-  // right: 0;
-  // // width: 650px;
-  // // height: 90vh;
-  // background: rgba(20, 20, 20, 0.85); // var(--ulde-background
-  // color: #eee;
-  // font-family: system-ui, sans-serif;
-  // border-radius: 8px 8px 8px 8px;
+
   display: flex;
   flex-direction: column;
-  // padding: 12px;
-  // box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
-  // backdrop-filter: blur(6px);
   transition: opacity 0.2s ease;
-  // opacity: 1.0;
-  // visibility: visible;
 
   &.hidden {
-    // position: relative;
-    // display: flex;
-    // flex-direction: row;
     right: 0;
     width: 300px;
     height: 5vh;
     background: var(--ulde-background);
     color: rgb(20, 16, 16); //
-    // opacity: 0;
-    // visibility: hidden;
-    // pointer-events: none;
   }
 
 }
@@ -2824,16 +4184,28 @@ header.header {
 
 ```
 
-#### 4-9. udel-devtools.service.ts
+#### 4-8. udel-devtools.service.ts
 ```ts
 // src/ulde/devtools/ulde-devtools.service.ts
 
 import { computed, Injectable, signal, Signal } from '@angular/core';
-import { ULDEDevtoolsSnapshot, ULDEExecutionContext, ULDEHeatmapCell, ULDEPluginKind, ULDEPluginStatistics, ULDETimelinePoint, ULDETrendSnapshot } from '@ulde/types';
-import { ULDEDiagnostic } from '@ulde/types/diagnostics';
-import { ULDEFrame } from '@ulde/types/frame';
-import { ULDELifecyclePhase, ULDELifecyclePhaseTiming } from '@ulde/types/lifecycle';
-import { ULDEPluginTiming } from '@ulde/types/timing';
+
+import type { ULDEExecutionContext } from '../types/context';
+import type { ULDEPluginKind } from '../types/plugin/ulde-plugin.types';
+import type {
+  ULDEDevtoolsSnapshot,
+  ULDEHeatmapCell,
+  ULDEPluginStatistics,
+  ULDETimelinePoint,
+  ULDETrendSnapshot
+} from '../types/devtools/ulde-devtools.types';
+import type { ULDEDiagnostic } from '../types/diagnostics/ulde-diagnostics.types';
+import type { ULDEFrame } from '../types/frame/ulde-frame.types';
+import type {
+  ULDELifecyclePhase,
+  ULDELifecyclePhaseTiming
+} from '../types/lifecycle/ulde-lifecycle.types';
+import type { ULDEPluginTiming } from '../types/timing/ulde-timing.types';
 
 @Injectable({ providedIn: 'root' })
 export class ULDEDevtoolsService {
@@ -3207,29 +4579,52 @@ function safeCompare(a: string | null, b: string | null): number {
 ```
 
 
-#### 4-10. udel-devtools.ts
+#### 4-9. udel-devtools.ts
 ```ts
 // src/ulde/devtools/ulde-devtools.ts
 
-import { DatePipe, DecimalPipe, JsonPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { ULDERendererState } from '@ulde/types';
-import { ULDEDevToolsTab } from '@ulde/types/devtools';
-import { ULDEDiagnostic } from '@ulde/types/diagnostics';
-import { ULDEFrame } from '@ulde/types/frame';
-import { ULDELifecyclePhaseTiming } from '@ulde/types/lifecycle';
-import { UldeDevToolsDiagnosticsPanel, UldeDevtoolsFrameTimelinePanel, UldeDevtoolsPluginTimelinePanel, UldeDevtoolsRuntimeInspectorPanel, ULDEDevtoolsService } from '.';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  output,
+  signal
+} from '@angular/core';
+import {
+  DatePipe,
+  DecimalPipe,
+  JsonPipe
+} from '@angular/common';
+
+import type {
+  ULDEDevtoolsSnapshot,
+  ULDEDevToolsTab
+} from '../types/devtools/ulde-devtools.types';
+import type { ULDEDiagnostic } from '../types/diagnostics/ulde-diagnostics.types';
+import type { ULDEFrame } from '../types/frame/ulde-frame.types';
+import type { ULDELifecyclePhaseTiming } from '../types/lifecycle/ulde-lifecycle.types';
+import {
+  UldeDevToolsDiagnosticsPanel,
+  UldeDevtoolsFrameTimelinePanel,
+  UldeDevtoolsPluginTimelinePanel,
+  UldeDevtoolsRuntimeInspectorPanel,
+} from './panels';
+import {
+  ULDEDevtoolsService
+} from './ulde-devtools.service';
 
 @Component({
   selector: 'ulde-devtools',
   standalone: true,
   imports: [
-    DecimalPipe, DatePipe, JsonPipe,
+    DecimalPipe,
+    DatePipe,
+    JsonPipe,
     UldeDevToolsDiagnosticsPanel,
     UldeDevtoolsFrameTimelinePanel,
     UldeDevtoolsRuntimeInspectorPanel,
     UldeDevtoolsPluginTimelinePanel,
-
   ],
   templateUrl: './ulde-devtools.html',
   styleUrl: './ulde-devtools.scss',
@@ -3237,12 +4632,12 @@ import { UldeDevToolsDiagnosticsPanel, UldeDevtoolsFrameTimelinePanel, UldeDevto
 })
 export class ULDEDevtools {
 
-  $rendererState = input<ULDERendererState>()
+  $devtoolsSnapshot = input<ULDEDevtoolsSnapshot>()
 
   $highlight = output<string>();
 
   // Declare signals
-  $snapshot = computed(() => this.$rendererState()?.devtoolsSnapshot);
+  $snapshot = computed(() => this.$devtoolsSnapshot());
   $sparklinePoints!: typeof this.devtoolsService.$sparklinePoints;
 
   $visible!: typeof this.devtoolsService.$visible;
@@ -3319,7 +4714,7 @@ export class ULDEDevtools {
 
 ### 5. src/ulde/engine/
 
-#### 5-1. index.ts
+1. index.ts (To be reorganized)
 ```ts
 // src/ulde/engine/index.ts
 
@@ -3333,12 +4728,14 @@ export * from "./ulde-render-context-builder.engine.service";
 
 ```
 
-#### 5-2. ulde-ast-builder.engine.ts
+2. ulde-ast-builder.engine.ts
 ```ts
 // src/ulde/engine/ulde-ast-builder.engine.ts
 
 import Token from 'markdown-it/lib/token.mjs';
-import { ULDEAstNode, ULDEExternalLinkNode } from '@ulde/types/context';
+import type {
+  ULDEAstNode
+} from '../types/context/ulde-context.types';
 
 export function buildUldeAst(tokens: Token[]): ULDEAstNode[] {
   const root: ULDEAstNode[] = [];
@@ -3428,63 +4825,70 @@ export function buildUldeAst(tokens: Token[]): ULDEAstNode[] {
         break;
 
       // Tables
-      case 'table_open':
+      case 'table_open': {
         open({ type: 'table' });
         break;
+      }
 
-      case 'table_close':
+      case 'table_close': {
         close();
         break;
+      }
 
-      // case 'thead_open':
-      // case 'tbody_open':
-      //   // treat as section-like containers if needed
-      //   open({ type: 'section', id: t.type });
-      //   open({ type: 'section', id: t.type });
-      //   break;
+      case 'thead_open': {
+        open({ type: 'tableHead' });
+        break;
+      }
 
-      // case 'thead_close':
-      // case 'tbody_close':
-      //   close();
-      //   break;
+      case 'thead_close': {
+        close();
+        break;
+      }
 
-      case 'tr_open':
+      case 'tbody_open': {
+        open({ type: 'tableBody' });
+        break;
+      }
+
+      case 'tbody_close': {
+        close();
+        break;
+      }
+
+      case 'tr_open': {
         open({ type: 'tableRow' });
         break;
+      }
 
-      case 'tr_close':
+      case 'tr_close': {
         close();
         break;
+      }
 
       case 'th_open':
-      case 'td_open':
+      case 'td_open': {
         open({ type: 'tableCell' });
         break;
+      }
 
       case 'th_close':
-      case 'td_close':
+      case 'td_close': {
         close();
         break;
-
-      // // table -revised
-
-      // case 'table':
-      //   for (const child of t.children ||[]){
-
-      //   }
-      //   break;
+      }
 
       // Code blocks (fence)
-      case 'fence':
+      case 'fence': {
         push({
           type: 'code',
           lang: t.info || undefined,
           value: t.content,
         });
         break;
+      }
 
       // Inline tokens
-      case 'inline':
+      case 'inline': {
 
         for (const child of t.children || []) {
 
@@ -3502,32 +4906,37 @@ export function buildUldeAst(tokens: Token[]): ULDEAstNode[] {
                 value
               });
 
-              console.log(`Log: [buildUldeAst] inline -> text type \nvalue=`, value);
+              // console.log(`Log: [buildUldeAst] inline -> text type \nvalue=`, value);
 
               // push({ type: 'text', value: child.content });
 
               break;
             }
 
-            case 'html_inline':
+            case 'html_inline': {
               // reserved for future ULDEHtmlNode
               break;
+            }
 
-            case 'strong_open':
+            case 'strong_open': {
               open({ type: 'strong' });
               break;
+            }
 
-            case 'strong_close':
+            case 'strong_close': {
               close();
               break;
+            }
 
-            case 'em_open':
+            case 'em_open': {
               open({ type: 'emphasis' });
               break;
+            }
 
-            case 'em_close':
+            case 'em_close': {
               close();
               break;
+            }
 
             case 'link_open': {
 
@@ -3545,7 +4954,7 @@ export function buildUldeAst(tokens: Token[]): ULDEAstNode[] {
               } else {
 
                 open({
-                  type: 'internalLink',
+                  type: 'interPageLink',
                   href,
                   title
                 });
@@ -3555,31 +4964,40 @@ export function buildUldeAst(tokens: Token[]): ULDEAstNode[] {
               break;
             }
 
-            case 'link_close':
+            case 'link_close': {
               close();
               break;
 
-            case 'code_inline':
+            }
+            case 'code_inline': {
               push({
                 type: 'inlineCode',
                 value: child.content,
               });
               break;
 
+            }
             case 'softbreak':
-            case 'hardbreak':
+            case 'hardbreak': {
               push({ type: 'break' });
               break;
-          }
-        }
-        break;
+            }
 
+          }
+
+        }
+
+        break;
+      }
       // Default: ignore or log
-      default:
+      default: {
         // you can optionally push a meta node for unknown tokens
         push({ type: 'meta', meta: { tokenType: t.type } });
         break;
+      }
+
     }
+
   }
 
   return root;
@@ -3609,11 +5027,15 @@ function isExternalLink(
 
 ```
 
-#### 5-3. ulde-ast-renderer.engine.ts
+3. ulde-ast-renderer.engine.ts
 ```ts
 // src/ulde/engine/ulde-ast-renderer.engine.ts
 
-import { ULDEAstNode } from '@ulde/types/context';
+import { escapeHtml } from '../tools/global.utils';
+
+import type{
+  ULDEAstNode
+} from '../types/context/ulde-context.types';
 
 export function renderUldeAstToHtml(nodes: ULDEAstNode[]): string {
   const buf: string[] = [];
@@ -3700,15 +5122,19 @@ export function renderUldeAstToHtml(nodes: ULDEAstNode[]): string {
         break;
       }
 
-      case 'internalLink': {
-
+      case 'interPageLink': {
+        // console.log(`Log: [AstRenderer] intraPagelLink \nnode=`, node);
         const href = escapeHtml(node.href ?? '');
+        // const href = ` href="${escapeHtml(node.href ?? '')}"`;
 
         const title = node.title
           ? ` title="${escapeHtml(node.title)}"`
-          : '';
-
+          // : '';
+          : ` title="interPageLink: ${href.replace('#pageId:', '')}"`;
+        // :  ` data-title="${href.replace('#pageId:', '')}"`;
+        // const style = ` style="color: red;"`
         buf.push(`<a href="${href}"${title}>`);
+        // buf.push(`<a href="${href}"${title}${style}>`);
 
         node.children?.forEach(renderNode);
 
@@ -3723,15 +5149,13 @@ export function renderUldeAstToHtml(nodes: ULDEAstNode[]): string {
           escapeHtml(node.href);
 
         const title =
-          node.title
-            ? ` title="${escapeHtml(node.title)}"`
-            : ` title="External Site (opens in a new tab)"`;
+          node.title ?
+            ` title="${escapeHtml(node.title)}"` :
+            ` title="External Site (opens in a new tab)"`
+          ;
 
         buf.push(
-          `<a href="${href}"
-       target="_blank"
-       rel="noopener noreferrer"
-       ${title}>`
+          `<a href="${href}" target="_blank" rel="noopener noreferrer"${title}>`
         );
 
         node.children?.forEach(
@@ -3742,34 +5166,6 @@ export function renderUldeAstToHtml(nodes: ULDEAstNode[]): string {
 
         break;
       }
-
-      // case 'externalLink': {
-      //   // console.log(`Log: [AstRenderer] externalLink \nnode=`, node);
-
-      //   const href = escapeHtml(node.href);
-      //   const title = node.title
-      //     ? ` title="${escapeHtml(node.title)}"`
-      //     : ` title="External Sit On New Tab"`;
-
-      //   // force new tab
-      //   const target = ' target="_blank"';
-      //   // const target = node.target
-      //   //   ? ` target="${escapeHtml(node.target)}"`
-      //   //   : ' target="_blank"';
-
-      //   // for the security to force "nonopener nonreferrer"'
-      //   const rel = ' rel="noopener noreferrer"';
-      //   // const rel = node.rel
-      //   //   ? ` rel="${escapeHtml(node.rel)}"`
-      //   //   : ' rel="nonopener nonreferrer"'
-
-      //   buf.push(`<a href="${href}"${title}${target}${rel}>`);
-      //   node.children?.forEach(renderNode);
-      //   // buf.push(escapeHtml(node.text));
-      //   buf.push(`</a>`);
-
-      //   break;
-      // }
 
       case 'image': {
         const src = escapeHtml(node.src ?? '');
@@ -3809,6 +5205,8 @@ export function renderUldeAstToHtml(nodes: ULDEAstNode[]): string {
       // ---------------------------------------------------------
       // ULDE custom nodes (minimal handling)
       // ---------------------------------------------------------
+
+      // for future
       case 'admonition': {
         const kind = node.kind ?? 'info';
         const title = node.title ?? '';
@@ -3822,6 +5220,7 @@ export function renderUldeAstToHtml(nodes: ULDEAstNode[]): string {
         break;
       }
 
+      // for future
       case 'uldeBlock': {
         const name = node.name ?? 'block';
         buf.push(`<div class="ulde-block ulde-block-${escapeHtml(name)}">`);
@@ -3830,6 +5229,7 @@ export function renderUldeAstToHtml(nodes: ULDEAstNode[]): string {
         break;
       }
 
+      // for future
       case 'demo': {
         const id = node.id ?? '';
         buf.push(`
@@ -3853,20 +5253,21 @@ export function renderUldeAstToHtml(nodes: ULDEAstNode[]): string {
 
       case 'anchor': {
         const id = node.id ?? '';
-        buf.push(`<a id="${escapeHtml(id)}" data-ulde-anchor="${escapeHtml(id)}"></a>`);
-
-        // console.log(`Log: [ulde-ast-renderer.engine.ts renderUldeAstToHtml()]  \nnode type=anchor`, id);
-        // buf.push(`<a id="${escapeHtml(id)}"></a>`);
+        buf.push(`<a id="${escapeHtml(id)}" data-anchor-id="${escapeHtml(id)}"></a>`);
         break;
       }
 
       case 'section': {
-        buf.push('<section>');
+        const id = node.id ?? '';
+
+        // const depth = (node.depth)?.toString() ?? '';
+        buf.push(`<section id="section-${escapeHtml(id)}" data-section-id="section-${escapeHtml(id)}">`);
         node.children?.forEach(renderNode);
         buf.push('</section>');
         break;
       }
 
+      // for future
       case 'diagnostic': {
         const level = node.level ?? 'info';
         const message = escapeHtml(node.message ?? '');
@@ -3892,6 +5293,20 @@ export function renderUldeAstToHtml(nodes: ULDEAstNode[]): string {
         buf.push('<table class="markdown-table">')
         node.children?.forEach(renderNode);
         buf.push('</table>')
+        break;
+      }
+
+      case 'tableHead': {
+        buf.push('<thead class="markdown-table-head">')
+        node.children?.forEach(renderNode);
+        buf.push('</thead>')
+        break;
+      }
+
+      case 'tableBody': {
+        buf.push('<tbody class="markdown-table-body">')
+        node.children?.forEach(renderNode);
+        buf.push('</tbody>')
         break;
       }
 
@@ -3929,22 +5344,15 @@ export function renderUldeAstToHtml(nodes: ULDEAstNode[]): string {
   return html;
 }
 
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
 ```
 
-#### 5-4. ulde-ast-visitor.engine.ts
+4. ulde-ast-visitor.engine.ts
 ```ts
 // src/ulde/engine/ulde-ast-visitor.engine.ts
 
-import { ULDEAstNode } from '@ulde/types/context';
+import type{
+  ULDEAstNode
+ } from '../types/context/ulde-context.types';
 
 export type ULDEAstVisitorFn = (
   node: ULDEAstNode,
@@ -3959,6 +5367,9 @@ export interface ULDEAstVisitorOptions {
 /**
  * ULDE AST Visitor
  * Walks the AST tree and allows mutation, replacement, or removal of nodes.
+ * @param nodes ULDEAstNode[]
+ * @param options ULDEAstVisitorOptions
+ * @returns
  */
 export function visitUldeAst(
   nodes: ULDEAstNode[],
@@ -3967,7 +5378,10 @@ export function visitUldeAst(
 
   const { pre, post } = options;
 
-  const walk = (node: ULDEAstNode, parent: ULDEAstNode | null): ULDEAstNode | null => {
+  const walk = (
+    node: ULDEAstNode,
+    parent: ULDEAstNode | null
+  ): ULDEAstNode | null => {
 
     // PRE-VISIT (before children)
     if (pre) {
@@ -3984,10 +5398,13 @@ export function visitUldeAst(
 
     // Visit children
     if (node.children && node.children.length > 0) {
+
       const newChildren: ULDEAstNode[] = [];
 
       for (const child of node.children) {
+
         const visited = walk(child, node);
+
         if (visited !== null) {
           newChildren.push(visited);
         }
@@ -3998,6 +5415,7 @@ export function visitUldeAst(
 
     // POST-VISIT (after children)
     if (post) {
+
       const result = post(node, parent);
 
       if (result === null) {
@@ -4016,10 +5434,13 @@ export function visitUldeAst(
   const result: ULDEAstNode[] = [];
 
   for (const node of nodes) {
+
     const visited = walk(node, null);
+
     if (visited !== null) {
       result.push(visited);
     }
+
   }
 
   return result;
@@ -4027,19 +5448,22 @@ export function visitUldeAst(
 
 ```
 
-#### 5-5. ulde-content.engine.service.ts
+5. ulde-content.engine.service.ts
 ```ts
 // src/ulde/engine/ulde-content.engine.service.ts
 
-import { inject, Injectable } from '@angular/core';
-
-import { navigate } from '../../app/global.utils/global.utils';
+import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
+
+import { DOC_REGISTRY } from '../assets/registries/docs/docs.registry';
+import { MERMAID_REGISTRY } from '../assets/registries/mermaid/mermaid.registry';
+import { IMAGE_REGISTRY } from '../assets/registries/images/images.registry';
+import { isBrowser } from '@ulde/tools';
 
 
 import MarkdownIt from 'markdown-it';
 
-import Token from 'markdown-it/lib/token.mjs';
+import type Token from 'markdown-it/lib/token.mjs';
 
 
 @Injectable({
@@ -4049,33 +5473,251 @@ export class ContentEngineService {
 
   title = "ContentEngineService";
 
-  async load(pageId: string): Promise<string | undefined> {
-    /* existing loader */
+  constructor(
+    private router: Router,
+  ) { }
+
+  async loadPage(
+    pageId: string
+  ): Promise<string | undefined> {
+
+    if (!isBrowser()) return undefined;
 
 
-    const url = `assets/${pageId}.md`;
+    const url = DOC_REGISTRY[pageId]?.filePath;
+    if (!url) {
+      const ok = await this.router.navigate(
+        ['/PageError'],
+        {
+          state: {
+            title: `[ContentEngineService] loadPage() error`,
+            message: `Failed to load markdown file: ${pageId}`,
+            url: `Fetch url: ${url}`
+          }
+        }
+      );
+      return undefined
+
+    }
+    //  const url = `ulde/assets/${pageId}.md`;
+    // const url = 'ulde/assets/does-not-exist.md';
 
     try {
-      const response = await fetch(url);
 
-      if (response.redirected) {
-        const router = inject(Router);
-        navigate(router, ['PageNotFound']);
-        throw new Error(`Invalid URL: ${url}`);
-      }
+      const response = await fetch(url);
 
       const raw = await response.text();
 
-      // console.log(`Log: ${this.title} load \npageId=`, pageId, `\nmarkdwon raw=\n`, raw);
+      if (raw.startsWith('<!DOCTYPE html')) {
+
+        console.log(
+          'Before navigation',
+          this.router.url
+        );
+
+        const ok = await this.router.navigate(
+          ['/PageError'],
+          {
+            state: {
+              title: `[ContentEngineService] loadPage() error`,
+              message: `Failed to load markdown file: ${pageId}`,
+              url: `Fetch url: ${url}`
+            }
+          }
+        );
+
+        // const ok = await this.router.navigate(
+        //   [{ outlets: { pageerror: ['PageError']}}]
+        // );
+
+        console.log(
+          'Navigation result',
+          ok
+        );
+
+        throw new Error('Received HTML instead of Markdown');
+      }
 
       return raw;
 
     } catch (err) {
-      console.error(`${this.title} load() pageId=${pageId} error:`, err);
+
+      console.error(`fetch: ${url}`, err);
+
+      console.log(
+        'After navigation',
+        this.router.url
+      );
+
+      // throw new Error('Received HTML instead of Markdown');
       return undefined;
     }
 
   }
+
+  async loadMermaid(
+    mermaidId: string
+  ): Promise<string | undefined> {
+
+    if (!isBrowser()) return undefined;
+
+
+    const url = MERMAID_REGISTRY[mermaidId]?.filePath;
+    if (!url) {
+      const ok = await this.router.navigate(
+        ['/PageError'],
+        {
+          state: {
+            title: `[ContentEngineService] loadMermaid() error`,
+            message: `Failed to load Mermaid file: ${mermaidId}`,
+            url: `Fetch url: ${url}`
+          }
+        }
+      );
+      return undefined
+
+    }
+    //  const url = `ulde/assets/${pageId}.md`;
+    // const url = 'ulde/assets/does-not-exist.md';
+
+    try {
+
+      const response = await fetch(url);
+
+      const raw = await response.text();
+
+      if (raw.startsWith('<!DOCTYPE html')) {
+
+        console.log(
+          'Before navigation',
+          this.router.url
+        );
+
+        const ok = await this.router.navigate(
+          ['/PageError'],
+          {
+            state: {
+              title: `[ContentEngineService] loadPage() error`,
+              message: `Failed to load mermaid file: ${mermaidId}`,
+              url: `Fetch url: ${url}`
+            }
+          }
+        );
+
+        // const ok = await this.router.navigate(
+        //   [{ outlets: { pageerror: ['PageError']}}]
+        // );
+
+        console.log(
+          'Navigation result',
+          ok
+        );
+
+        throw new Error('Received HTML instead of Mermaid');
+      }
+
+      return raw;
+
+    } catch (err) {
+
+      console.error(`fetch: ${url}`, err);
+
+      console.log(
+        'After navigation',
+        this.router.url
+      );
+
+      // throw new Error('Received HTML instead of Markdown');
+      return undefined;
+    }
+
+  }
+
+  async loadImage(imageId: string): Promise<HTMLElement | undefined> {
+
+
+    if (!isBrowser()) return undefined;
+
+
+    const path = IMAGE_REGISTRY[imageId]?.filePath;
+    if (!path) {
+      const ok = await this.router.navigate(
+        ['/PageError'],
+        {
+          state: {
+            title: `[ContentEngineService] loadImage() error`,
+            message: `Failed to load image file path: ${imageId}`,
+            url: `Fetch url: ${path}`
+          }
+        }
+      );
+      return undefined;
+    }
+
+    // fetch('image-url')
+    //   .then(response => response.blob())
+    //   .then(blob => URL.createObjectURL(blob))
+    //   .then(url => {
+    //     const img = document.createElement('img');
+    //     img.src = url;
+    //     document.body.appendChild(img);
+    //   });
+
+    try {
+
+      const response = await fetch(path);
+
+      if (!response.ok) {
+
+        console.log(
+          'Before navigation',
+          this.router.url
+        );
+
+        const ok = await this.router.navigate(
+          ['/PageError'],
+          {
+            state: {
+              title: `[ContentEngineService] loadImage() error`,
+              message: `Failed to load image file: ${imageId}`,
+              url: `Fetch url: ${path}`
+            }
+          }
+        );
+
+        console.log(
+          'Navigation result',
+          ok
+        );
+
+        throw new Error(`Response = ${response.ok}`);
+      }
+
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const img = document.createElement('img');
+      img.src = url;
+
+
+      return img
+
+    } catch (err) {
+
+      console.error(`fetch: ${path}`, err);
+
+      console.log(
+        'After navigation',
+        this.router.url
+      );
+
+      return undefined;
+    }
+
+
+
+  }
+
+
   async transform(raw: string): Promise<Token[]> {
     /* existing parser */
 
@@ -4094,7 +5736,7 @@ export class ContentEngineService {
 
 ```
 
-#### 5-6. ulde-interactive.engine.service.ts
+6. ulde-interactive.engine.service.ts
 ```ts
 // src/ulde/engine/ulde-interactive.engine.service.ts
 
@@ -4113,12 +5755,19 @@ export class InteractiveEngineService {
 
 ```
 
-#### 5-7. ulde-layout.engine.service.ts
+7. ulde-layout.engine.service.ts
 ```ts
 // src/ulde/engine/ulde-layout.engine.service.ts
 
 import { Injectable } from '@angular/core';
-import { ULDEAstNode, ULDESectionNode, ULDEHeadingNode } from '@ulde/types/context';
+
+import type{
+  ULDEAstNode,
+  ULDEHeadingNode,
+  ULDESectionNode
+} from '../types/context/ulde-context.types';
+
+import { slugify } from '@ulde/tools';
 
 @Injectable({ providedIn: 'root' })
 export class ULDELayoutEngineService {
@@ -4132,7 +5781,7 @@ export class ULDELayoutEngineService {
         // start a new section
         const section: ULDESectionNode = {
           type: 'section',
-          id: slugify(collectHeadingText(node)),
+          id: slugify(collectHeadingText(node)) ?? undefined,
           depth: (node as ULDEHeadingNode).depth,
           children: [node]
         };
@@ -4159,24 +5808,33 @@ function collectHeadingText(node: ULDEAstNode): string {
     .join('');
 }
 
-function slugify(s: string) {
-  return s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-}
+// function slugify(s: string) {
+//   return s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+// }
 
 ```
 
-
-#### 5-8. ulde-render-context-builder.engine.service.ts
+8. ulde-render-context-builder.engine.service.ts
 ```ts
 // src/ulde/engine/ulde-render-context-builder.engine.service.ts
 
 import { Injectable } from '@angular/core';
-import { ULDEExecutionContext } from '@ulde/types/context';
-import { buildUldeAst } from './ulde-ast-builder.engine';
-import { renderUldeAstToHtml } from './ulde-ast-renderer.engine';
-import { ULDELayoutEngineService } from './ulde-layout.engine.service';
 
-import { ULDEDevtoolsService } from '../devtools';
+import type {
+  ULDEExecutionContext
+} from '../types/context/ulde-context.types';
+import {
+  buildUldeAst
+} from './ulde-ast-builder.engine';
+import {
+  renderUldeAstToHtml
+} from './ulde-ast-renderer.engine';
+import {
+  ULDELayoutEngineService
+} from './ulde-layout.engine.service';
+import {
+  ULDEDevtoolsService
+} from '../devtools/ulde-devtools.service';
 
 
 @Injectable({ providedIn: 'root' })
@@ -4217,10 +5875,11 @@ export class ULDERenderContextBuilderService {
     if (!ast) return;
     const sectionAst = this.layoutEngine.buildSections(ast);
 
-    
+    // 2. Inject diagnostics into AST
     const diagnostics = this.devtoolsService.$diagnostics();
-  
+
     const finalAst = sectionAst;
+    // const finalAst = [...sectionAst, ...diagnosticNodes];
 
     // 3. Render HTML from final AST
     const html = renderUldeAstToHtml(finalAst);
@@ -4237,75 +5896,149 @@ export class ULDERenderContextBuilderService {
 
     const currentFrame = this.devtoolsService.$currentFrame() ?? undefined;
     executionCtx.artifacts.frame = currentFrame;
+
   }
 
 }
 
-}
-
-
 ```
 
-### 6. src/ulde/plugins/
+### 6. src/ulde/errorhandling/
 
-#### 6-1. adaptors/ // Depricated
-
-##### 6-1-1. index.ts ***DELETED***
+1. index.ts (to be reorganized)
 ```ts
-// src/ulde/plugins/adaptors/index.ts
+// src/ulde/errorhandling/index.ts
 
-export * from './ulde-plugin-hook-adaptor';
+export * from "./page-error/error";
+export * from "./page-not-found/page-not-found";
 
 ```
 
-##### 6-1-2. ulde-plugin-hook-adaptor.ts  ***DELETED***
-```ts
-// src/ulde/plugins/adaptors/ulde-plugin-hook-adaptor.ts
+#### 6-1. page-error/
 
-import { ULDEPluginInstance, ULDEPluginKind, ULDEPlugin } from "@ulde/types";
+1. error.html
+```html
+<!-- src/ulde/errorhandling/page-error/error.html -->
 
-export class ULDEPluginHookAdapter implements ULDEPluginInstance {
-  pluginKind: ULDEPluginKind;
-  pluginName: string;
-  enabled?: boolean;
+<div class="page-error">
+  <h1>Error Page</h1>
+  <h2> {{title}} </h2>
+  <p>{{message}}</p>
+  <p>{{error}}</p>
+  <p>{{url}}</p>
+</div>
 
-  constructor(private legacy: ULDEPlugin) {
-    this.pluginKind = legacy.pluginKind;
-    this.pluginName = legacy.pluginName;
-    this.enabled = legacy.enabled;
-  }
+```
 
-  async run(ctx: any) {
-    const phase = ctx.lifecyclePhase;
+2. error.scss
+```css
+// src/ulde/errorhandling/page-error/error.scss
 
-    switch (phase) {
-      case 'init':
-        return this.legacy.hooks.onInit?.();
-      case 'load':
-        return this.legacy.hooks.onPageLoad?.(ctx);
-      case 'render':
-        return this.legacy.hooks.onBeforeRender?.(ctx);
-      case 'hydrate':
-        return this.legacy.hooks.onAfterRender?.(ctx);
-      case 'afterRender':
-        return this.legacy.hooks.onDestroy?.();
-    }
-  }
+.page-error {
+  // position: absolute;
+  // inset: 0;
+  // pointer-events: none;
 
-  async destroy() {
-    return this.legacy.hooks.onDestroy?.();
-  }
+  height: 100%;
+  align-content: center;
+  position: relative;
+  color: var(--text-color);
+  text-align: center;
+  background-color: var(--bg-color);
+  // z-index: var(--z-overlay)
 }
 
 ```
 
-#### 6-2. contributor/
+3. error.ts
+```ts
+// src/ulde/errorhandling/page-error/error.ts
+
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-error',
+  imports: [],
+  templateUrl: './error.html',
+  styleUrl: './error.scss'
+})
+export class Error {
+
+  title = history.state.title ?? `Error`;
+
+  message = history.state.message ?? `Unknown Message`;
+
+  error = history.state.error ?? `Unknown Error`;
+
+  url = history.state.url ?? 'unknown';
+
+}
+
+```
+#### 6-2. page-not-found/
+
+1. page-not-found.html
+```html
+ <!-- src/ulde/errorhandling/page-not-found/page-not-found.html -->
+
+<div class="page-not-found">
+  <h1>Page not found</h1>
+  <p><strong>This is a Error Page</strong></p>
+</div>
+
+```
+
+2. page-not-found.scss
+```css
+// src/ulde/errorhandling/page-not-found/page-not-found.scss
+
+.page-not-found{
+ height: 680px;
+  align-content: center;
+  position: relative;
+  color: red;
+  text-align: center;
+}
+
+```
+
+3. page-not-found.ts
+```ts
+// src/ulde/errorhandling/page-not-found/page-not-found.ts
+
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-page-not-found',
+  imports: [],
+  templateUrl: './page-not-found.html',
+  styleUrl: './page-not-found.scss'
+})
+export class PageNotFound {
+
+}
+
+```
+
+### 7. src/ulde/plugins/
+
+1. index.ts
+```ts
+// src/ulde/plugins/index.ts
+
+// export * from "./adaptors/index";
+export * from "./registry/index";
+export * from "./system/index";
+
+```
+
+#### 7-1. contributor/
 
 Maybe for the future
 
-#### 6-3. registry/
+#### 7-2. registry/
 
-##### 6-3-1. index.ts
+1. index.ts (To be reorganized)
 ```ts
 // src/ulde/plugins/registry/index.ts
 
@@ -4313,34 +6046,63 @@ export * from './ulde-plugin-registry';
 
 ```
 
-##### 6-3-2. ulde-plugin-registry.ts
+2. ulde-plugin-registry.ts
 ```ts
 // src/ulde/plugins/registry/ulde-plugin-registry.ts
 
+// import { UldeSessionstateManageService } from '@ulde/viewer';
 import {
-  ULDECodeblockPlugin, ULDEFrontmatterNormalizerPlugin
-} from '@ulde/plugins/system/content';
+  UldeSessionstateManageService
+ } from '../../viewer/services/ulde-sessionstate-manage.service';
+// import { UldeThemeService } from '@ulde/viewer';
+import {
+   UldeThemeService
+   } from '../../viewer/services/ulde-theme.service';
+import {
+  ULDECodeblockPlugin,
+  ULDEFrontmatterNormalizerPlugin
+} from '../system/content';
 
 import {
-  ULDEDemoPlugin, ULDEPlaygroundInjectorPlugin
-} from '@ulde/plugins/system/demo';
-
-import { ULDEDummyTestPlugin, UldeMermaidPlugin, UldeKatexPlugin } from '@ulde/plugins/system/interactive';
-
-import {
-  ULDEAnchorPlugin, ULDETocPlugin
-} from '@ulde/plugins/system/layout';
+  ULDEDemoPlugin,
+  ULDEPlaygroundInjectorPlugin
+} from '../system/demo';
 
 import {
-  ULDENavigationBreadcrumbsPlugin, UldeInternalLinkPlugin,
+  ULDEDummyTestPlugin,
+  UldeMermaidPlugin,
+  UldeKatexPlugin
+} from '../system/interactive';
+
+import {
+  ULDEAnchorPlugin,
+  ULDETocPlugin
+} from '../system/layout';
+
+import {
+  ULDENavigationBreadcrumbsPlugin,
+  UldeInterPageLinkPlugin,
   ULDEExternalLinkPlugin
-} from '@ulde/plugins/system/navigation';
+} from '../system/navigation';
 
 import {
-  ULDEOverlayCustomPanelPlugin, ULDESlowPluginDetectorPlugin, ULDETimelineProfilerPlugin
-} from '@ulde/plugins/system/ulde';
+  ULDEOverlayCustomPanelPlugin,
+  ULDESlowPluginDetectorPlugin,
+  ULDETimelineProfilerPlugin
+} from '../system/ulde';
+import {
+   UldeGraphLinkPlugin
+  } from '../system/navigation/ulde-graph-link.plugin';
+import {
+  UldeMermaidLinkPlugin
+} from '../system/navigation/ulde-mermaid-link.plugin';
+import {
+  UldeImageLinkPlugin
+} from '../system/navigation/ulde-image-link.plugin';
 
-import { ULDEPluginRegistryMap } from '@ulde/types/plugin';
+import type{
+  ULDEPluginRegistryMap
+ } from '../../types/plugin/ulde-plugin.types';
 
 
 
@@ -4360,6 +6122,7 @@ export const ULDE_PLUGIN_REGISTRY: ULDEPluginRegistryMap = {
     () => new ULDEDemoPlugin(),
     () => new ULDEDummyTestPlugin(),
     () => new ULDENavigationBreadcrumbsPlugin(),
+
   ],
 
   // Layout: operate on AST structure (sections, anchors, TOC)
@@ -4370,10 +6133,21 @@ export const ULDE_PLUGIN_REGISTRY: ULDEPluginRegistryMap = {
 
   // Interactive: operate on rendered HTML / DOM
   hydrate: [
-    () => new UldeInternalLinkPlugin(),
     () => new ULDEPlaygroundInjectorPlugin(),
-    () => new UldeMermaidPlugin(),
+    () => new UldeMermaidPlugin(
+      new UldeThemeService(
+        new UldeSessionstateManageService()
+      )
+    ),
     () => new UldeKatexPlugin(),
+
+    () => new UldeInterPageLinkPlugin(),
+
+    () => new UldeGraphLinkPlugin(),
+
+    () => new UldeMermaidLinkPlugin(),
+
+    () => new UldeImageLinkPlugin(),
   ],
 
   // ULDE system: diagnostics, overlay, performance analysis
@@ -4389,11 +6163,23 @@ export const ULDE_PLUGIN_REGISTRY: ULDEPluginRegistryMap = {
 
 ```
 
-#### 6-4. system/
+#### 7-3. system/
 
-##### 6-4-1. content/
+1. index.ts
+```ts
+// src/ulde/plugins/system/index.ts
 
-###### 6-4-1-1. index.ts
+export * from "./content/index";
+export * from "./demo/index";
+export * from "./interactive/index";
+export * from "./layout/index";
+export * from "./navigation/index";
+export * from "./ulde/index";
+```
+
+##### 7-3-1. content/
+
+1. index.ts (to be reorganized)
 ```ts
 // src/ulde/plugins/system/content/index.ts
 
@@ -4402,12 +6188,12 @@ export * from "./ulde-frontmatter-normalizer.plugin";
 
 ```
 
-###### 6-4-1-2. ulde-codeblock.plugin.ts
+2. ulde-codeblock.plugin.ts
 ```ts
 // src/ulde/plugins/system/content/ulde-codeblock.plugin.ts
 
-import { ULDEExecutionContext } from "@ulde/types";
-import {ULDEPluginInstance, ULDEPluginKind } from "@ulde/types/plugin";
+import { ULDEExecutionContext } from "../../../types/context/ulde-context.types";
+import {ULDEPluginInstance, ULDEPluginKind } from "../../../types/plugin/ulde-plugin.types";
 
 export class ULDECodeblockPlugin implements ULDEPluginInstance {
   pluginKind: ULDEPluginKind = 'content';
@@ -4420,25 +6206,30 @@ export class ULDECodeblockPlugin implements ULDEPluginInstance {
     if (ctx.page.source.raw === undefined) return;
 
 
-    console.log('Log: [ULDECodeblockPlugin] run');
+    // console.log('Log: [ULDECodeblockPlugin] run');
 
     ctx.page.source.raw = ctx.page.source.raw.replace(/```(\w+)/g, ((m: any, lang: any) => {
       return `\`\`\`${lang} data-lang="${lang}"`;
     }));
 
-    console.log('Log: [ULDECodeblockPlugin] finished');
+    // console.log('Log: [ULDECodeblockPlugin] finished');
   }
 
 }
 
 ```
 
-###### 6-4-1-3. ulde-frontmatter-normalizer.plugin.ts
+3. ulde-frontmatter-normalizer.plugin.ts
 ```ts
 // src/ulde/plugins/system/content/ulde-frontmatter-normalizer.plugin.ts
 
-import { ULDEExecutionContext } from '@ulde/types';
-import { ULDEPluginInstance, ULDEPluginKind } from '@ulde/types/plugin';
+import type {
+  ULDEExecutionContext
+} from "../../../types/context/ulde-context.types";
+import {
+  ULDEPluginInstance,
+  ULDEPluginKind
+} from '../../../types/plugin/ulde-plugin.types';
 
 export class ULDEFrontmatterNormalizerPlugin implements ULDEPluginInstance {
   pluginKind: ULDEPluginKind = 'content';
@@ -4449,7 +6240,7 @@ export class ULDEFrontmatterNormalizerPlugin implements ULDEPluginInstance {
 
     if (ctx.lifecyclePhase !== 'load') return;
 
-    console.log('Log: [ULDEFrontmatterNormalizerPlugin] run');
+    // console.log('Log: [ULDEFrontmatterNormalizerPlugin] run');
 
     // How and what to be Coded???
     // ctx.meta['title'] ??= "Untitled";
@@ -4461,18 +6252,17 @@ export class ULDEFrontmatterNormalizerPlugin implements ULDEPluginInstance {
 
     ctx.artifacts.pluginData['frontmatter'] = frontmatter;
 
-    console.log('Log: [ULDEFrontmatterNormalizerPlugin] finished');
+    // console.log('Log: [ULDEFrontmatterNormalizerPlugin] finished');
 
 
   }
 }
 
-
 ```
 
-##### 6-4-2. demo/
+##### 7-3-2. demo/
 
-###### 6-4-2-1. index.ts
+1. index.ts (To be reorganized)
 ```ts
 // src/ulde/plugins/system/demo/index.ts
 
@@ -4481,13 +6271,20 @@ export * from "./ulde-playground-injector.plugin";
 
 ```
 
-###### 6-4-2-2. ulde-demo.plugin.ts
+2. ulde-demo.plugin.ts
 ```ts
 // src/ulde/plugins/system/demo/ulde-demo.plugin.ts
 
-import { ULDEPluginInstance, ULDEPluginKind } from '@ulde/types/plugin';
-import { visitUldeAst } from '@ulde/engine';
-import { ULDEExecutionContext } from '@ulde/types';
+import type{
+   ULDEPluginInstance,
+    ULDEPluginKind
+  } from '../../../types/plugin/ulde-plugin.types';
+import type{
+  ULDEExecutionContext
+} from "../../../types/context/ulde-context.types";
+import {
+  visitUldeAst
+ } from '../../../engine';
 
 export class ULDEDemoPlugin implements ULDEPluginInstance {
   pluginKind: ULDEPluginKind = 'demo';
@@ -4524,15 +6321,28 @@ export class ULDEDemoPlugin implements ULDEPluginInstance {
 
 ```
 
-###### 6-4-2-3. ulde-playground-injector.plugin.ts
+3. ulde-playground-injector.plugin.ts
 ```ts
 // src/ulde/plugins/system/demo/ulde-playground-injector.plugin.ts
 
-import { ULDEPluginInstance, ULDEPluginKind } from "@ulde/types/plugin";
+import {
+  createComponent,
+  EnvironmentInjector
+} from "@angular/core";
 
-import { createComponent, EnvironmentInjector } from "@angular/core";
-import { Example01 } from "../../../../app/demo/example01/example01"; // TBD
-import { ULDEExecutionContext } from "@ulde/types";
+import type {
+  ULDEPluginInstance,
+  ULDEPluginKind
+} from '../../../types/plugin/ulde-plugin.types';
+
+import type {
+  ULDEExecutionContext
+} from "../../../types/context/ulde-context.types";
+
+import {
+  SimpleBox
+} from "../../../assets/bjsgraphs/components";
+import { isBrowser } from "@ulde/tools";
 
 export class ULDEPlaygroundInjectorPlugin implements ULDEPluginInstance {
   pluginKind: ULDEPluginKind = 'demo';
@@ -4543,13 +6353,14 @@ export class ULDEPlaygroundInjectorPlugin implements ULDEPluginInstance {
 
     if (ctx.lifecyclePhase !== 'hydrate') return;
     if (!ctx.render) return;
+    if (!isBrowser()) return;
 
     const placeholders = document.querySelectorAll("demo-playground");
     // You must provide the Angular environment injector
     const injector = (window as any).ngEnvironment as EnvironmentInjector;
 
     for (const el of placeholders) {
-      const cmpRef = createComponent(Example01, {
+      const cmpRef = createComponent(SimpleBox, {
         hostElement: el,
         environmentInjector: injector
       });
@@ -4559,12 +6370,11 @@ export class ULDEPlaygroundInjectorPlugin implements ULDEPluginInstance {
   }
 }
 
-
 ```
 
-##### 6-4-3. interactive/
+##### 7-3-3. interactive/
 
-###### 6-4-3-1. index.ts
+1. index.ts (To be reorganized)
 ```ts
 // src/ulde/plugins/system/interactive/index.ts
 
@@ -4574,12 +6384,17 @@ export * from "./ulde-mermaid.plugin";
 
 ```
 
-###### 6-4-3-2. ulde-dummy-test.plugin.ts
+2. ulde-dummy-test.plugin.ts
 ```ts
 // src/ulde/plugins/system/interactive/ulde-dummy-test.plugin.ts
 
-import { ULDEExecutionContext } from '@ulde/types/context';
-import { ULDEPluginInstance, ULDEPluginKind } from '@ulde/types/plugin';
+import type {
+  ULDEExecutionContext
+} from "../../../types/context/ulde-context.types";
+import type {
+  ULDEPluginInstance,
+  ULDEPluginKind
+} from '../../../types/plugin/ulde-plugin.types';
 
 export class ULDEDummyTestPlugin implements ULDEPluginInstance {
   pluginKind: ULDEPluginKind = 'content';
@@ -4604,14 +6419,19 @@ export class ULDEDummyTestPlugin implements ULDEPluginInstance {
 
 ```
 
-###### 6-4-3-3. ulde-katex.plugin.ts
+3. ulde-katex.plugin.ts
 ```ts
 // ulde/plugins/interactive/ulde-katex.plugin.ts
 
-import { ULDEPluginInstance, ULDEPluginKind } from "@ulde/types/plugin";
+import type{
+  ULDEPluginInstance,
+  ULDEPluginKind
+} from '../../../types/plugin/ulde-plugin.types';
 
-import { ULDEExecutionContext } from "@ulde/types";
-import { isBrowser } from "../../../../app/global.utils/global.utils";
+import type{
+   ULDEExecutionContext
+  } from "../../../types/context/ulde-context.types";
+import { isBrowser } from "@ulde/tools";
 
 import renderMathInElement from 'katex/contrib/auto-render';
 
@@ -4624,9 +6444,10 @@ export class UldeKatexPlugin implements ULDEPluginInstance {
 
   async run(ctx: ULDEExecutionContext): Promise<void> {
 
+    if (ctx.lifecyclePhase !== 'hydrate') return;
     if (!isBrowser()) return;
 
-    console.log(`Log: [UldeKatexPlugin] run() Start`);
+    // console.log(`Log: [UldeKatexPlugin] run() Start`);
 
     const { diagnostics } = ctx.artifacts;
 
@@ -4673,7 +6494,7 @@ export class UldeKatexPlugin implements ULDEPluginInstance {
       });
     });
 
-    console.log(`Log: [UldeKatexPlugin] run() Finish`);
+    // console.log(`Log: [UldeKatexPlugin] run() Finish`);
 
 
   }
@@ -4681,275 +6502,203 @@ export class UldeKatexPlugin implements ULDEPluginInstance {
 
 ```
 
-###### 6-4-3-4. ulde-mermaid.plugin.ts
+4. ulde-mermaid.plugin.ts
 ```ts
 // ulde/plugins/interactive/ulde-mermaid.plugin.ts
 
-import { ULDEPluginInstance, ULDEPluginKind } from "@ulde/types/plugin";
-
-import { ULDEExecutionContext } from "@ulde/types";
-import { isBrowser } from "../../../../app/global.utils/global.utils";
-
+import Panzoom from '@panzoom/panzoom';
 import mermaid from 'mermaid';
-import type { MermaidConfig } from 'mermaid';
-import Panzoom from '@panzoom/panzoom'
-import { readSessionState } from '@ulde/configurator';
 
+import {
+  UldeThemeService
+ } from '../../../viewer/services/ulde-theme.service';
+import type{
+  ULDEExecutionContext
+} from '../../../types/context/ulde-context.types';
+import type{
+   ULDEPluginInstance,
+   ULDEPluginKind, } from '../../../types/plugin/ulde-plugin.types';
 
-/* ---------------------------------------------------------
-   Mermaid Theme Configs
---------------------------------------------------------- */
+import { isBrowser } from "@ulde/tools";
+import {
+  ULDE_DARK_THEME,
+  ULDE_DEFAULT_THEME,
+  ULDEMermaidDarkThemeConfig,
+  ULDEMermaidLightThemeConfig
+} from "../../../constants";
 
-const mermaidConfigDarkTheme: MermaidConfig = {
-  startOnLoad: false,
-  securityLevel: 'strict',
-  theme: 'dark',
-  themeVariables: {
-    fontSize: '18px',
-    fontFamily: 'Trebuchet MS, Verdana, Arial, Sans-Serif',
-    primaryColor: '#2d3748',
-    primaryTextColor: '#e2e8f0',
-    primaryBorderColor: '#63b3ed',
-    secondaryColor: '#4a5568',
-    tertiaryColor: '#2c5282',
-    lineColor: '#63b3ed',
-    nodeTextSize: '20px',
-    edgeLabelFontSize: '14px',
-    labelTextSize: '16px',
-    background: '#1e1e1e',
-    clusterBkg: '#2d3748',
-    clusterBorder: '#63b3ed'
-  },
-  flowchart: { htmlLabels: true, curve: 'linear' },
-  state: { radius: 10 },
-  sequence: { noteFontSize: '20px' }
-};
-
-const mermaidConfigLightTheme: MermaidConfig = {
-  startOnLoad: false,
-  securityLevel: 'strict',
-  theme: 'default',
-  themeVariables: {
-    fontSize: '16px',
-    fontFamily: 'Trebuchet MS, Verdana, Arial, Sans-Serif',
-    primaryColor: '#f0f9ff',
-    primaryTextColor: '#1a202c',
-    primaryBorderColor: '#3182ce',
-    secondaryColor: '#bee3f8',
-    tertiaryColor: '#90cdf4',
-    lineColor: '#3182ce',
-    nodeTextSize: '18px',
-    edgeLabelFontSize: '14px',
-    labelTextSize: '16px',
-    background: '#ffffff',
-    clusterBkg: '#edf2f7',
-    clusterBorder: '#3182ce'
-  },
-  flowchart: { htmlLabels: true, curve: 'basis' }
-};
 
 /* ---------------------------------------------------------
    Panzoom Handler Storage
 --------------------------------------------------------- */
+export type PanzoomHandler = {
+  button: HTMLButtonElement;
+  handler: (e: Event) => void
+}[];
 
-let zoomInHandlers: Array<{ button: HTMLButtonElement; handler: (e: Event) => void }> = [];
-let zoomOutHandlers: Array<{ button: HTMLButtonElement; handler: (e: Event) => void }> = [];
-let resetHandlers: Array<{ button: HTMLButtonElement; handler: (e: Event) => void }> = [];
 
-let handleEventError: (e: any) => void;
-let handleEventUnhandle: (e: any) => void;
-let counter: number = 0;
+export const zoomInHandlers: PanzoomHandler = [];
 
-export class UldeMermaidPlugin implements ULDEPluginInstance {
+export const zoomOutHandlers: PanzoomHandler = [];
+
+export const resetHandlers: PanzoomHandler = [];
+
+export const panZoomHandlers: PanzoomHandler[] = [];
+
+
+export class UldeMermaidPlugin
+  implements ULDEPluginInstance {
+
+  // private zoomInHandlers: PanzoomHandler = [];
+
+  // private zoomOutHandlers: PanzoomHandler = [];
+
+  // private resetHandlers: PanzoomHandler = [];
+
+  // private panZoomHandlers: PanzoomHandler[] = [];
+
   pluginKind: ULDEPluginKind = 'interactive';
   pluginName = "UldeMermaidPlugin";
   description = "render mermaid graph";
   enabled = true;
 
+  constructor(
+    private themeService: UldeThemeService
+  ) { }
+
   // async run(ctx: ULDEExecutionContext){
-  async run(ctx: ULDEExecutionContext): Promise<() => void | undefined> {
+  async run(
+    ctx: ULDEExecutionContext
+  ): Promise<void> {
 
-    if (ctx.lifecyclePhase !== 'hydrate') return new Promise(() => undefined);
-    if (!ctx.render) return new Promise(() => undefined);
-    if (!isBrowser()) return new Promise(() => undefined);
+    if (ctx.lifecyclePhase !== 'hydrate') {
+      return new Promise(() => undefined);
+    };
 
+    if (!ctx.render) {
+      return new Promise(() => undefined);
+    };
 
-    console.log(`Log: [UldeMermaidPlugin] run() Start`);
-
-
-    const { diagnostics } = ctx.artifacts;
-    // clear the contents as initializing to prevent duplication in case of re-run;
-    // const panel = document.querySelector('.dv-mermaid-debug-panel-content') as HTMLDivElement;
-    // panel.innerHTML = '';
-
-    // console.log(`Log: [UldeMermaidBrowserPlugin] init, \ncounter(called)=`, counter++, `\ncontainer=`, container, `\npanel=`, panel);
-
-    const { docTheme } = readSessionState(isBrowser());
+    if (!isBrowser()) {
+      return new Promise(() => undefined);
+    };
 
 
+    // console.log(`Log: [UldeMermaidPlugin] run() Start`);
 
-    let container!: HTMLElement | null;
-    let mermaidNodes!: NodeListOf<HTMLElement>;
+    const { diagnostics }
+      = ctx.artifacts;
 
-    // requestAnimationFrame(() => {
+    const theme =
+      this.themeService.currentTheme ?? ULDE_DEFAULT_THEME;
 
-    container = document.querySelector<HTMLElement>('.markdown-host');
+    const container: HTMLElement | null =
+      document.querySelector<HTMLElement>(
+        '.markdown-host'
+      );
 
-    // requestAnimationFrame(() => {
-    //   requestAnimationFrame(() => {
     if (!container) {
-      diagnostics.push({
-        level: "error",
-        lifecyclePhase: ctx.lifecyclePhase,
-        message: `selector class='markdown-host' not found`,
-        pluginKind: this.pluginKind,
-        pluginName: this.pluginName
-      });
+      diagnostics.push(
+        {
+          level: "error",
+          lifecyclePhase: ctx.lifecyclePhase,
+          message: `selector class='markdown-host' not found`,
+          pluginKind: this.pluginKind,
+          pluginName: this.pluginName
+        }
+      );
       return new Promise(() => undefined);
     }
-
 
     const postRenderCB = genPostRenderCB(container);
 
     // console.log(`Log: [UldeMermaidPlugin] container`, container);
 
+    const mermaidNodes: NodeListOf<HTMLElement> =
+      container.querySelectorAll<HTMLElement>(
+        'pre code.language-mermaid'
+      );
 
-    requestAnimationFrame(() => {
-
-      mermaidNodes = container.querySelectorAll<HTMLElement>('pre code.language-mermaid');
-      if (mermaidNodes.length < 1) {
-        diagnostics.push({
+    if (mermaidNodes.length < 1) {
+      diagnostics.push(
+        {
           level: "info",
           lifecyclePhase: ctx.lifecyclePhase,
-          message: `selector 'code.language-mermaid' not found in 'markdown-host'`,
+          message: `marmaidNodes: length=${mermaidNodes.length} in  \nselector 'code.language-mermaid' not found in this pageId(${ctx.page.pageId})`,
           pluginKind: this.pluginKind,
           pluginName: this.pluginName
-        });
-      };
+        }
+      );
+    };
+
+    try {
+
+      mermaid.initialize(
+        (theme === ULDE_DARK_THEME ?
+          ULDEMermaidDarkThemeConfig :
+          ULDEMermaidLightThemeConfig
+        ),
+      );
 
 
-      // console.log(`Log: [UldeMermaidPlugin] mermaidNodes=`, mermaidNodes);
 
-      // const logMermaidDebug = (message: string) => {
-      //   const entry = document.createElement('li');
-      //   entry.textContent = message;
-      //   entry.style.marginBottom = '6px';
+      // Run Mermaid
+      /**
+       * ensure to use await, otherwise overlay of tocHOst and markdownHost are hidden before the mermaid rendering is completed
+       */
 
-      //   panel.appendChild(entry);
-      //   // console.log(`Log: [UldeMermaidBrowserPlugin] ogMermaidDebug, entry=`, panel, entry.textContent);
-      // }
-
-
-      try {
-        // Patch Mermaid internal async error handler → log to debug panel
-        mermaid.parseError = (err: any, hash: any) => {
-
-          diagnostics.push({
-            level: "error",
-            lifecyclePhase: ctx.lifecyclePhase,
-            message: `[Mermaid internal error]\n${err?.message || err}\nHash: ${hash ?? 'n/a'}`,
-            pluginKind: this.pluginKind,
-            pluginName: this.pluginName
-          });
-          // logMermaidDebug(`[Mermaid internal error]\n${err?.message || err}\nHash: ${hash ?? 'n/a'}`);
-        };
-
-        // Also catch global Mermaid-related errors
-        handleEventError = (event: any) => {
-          const error = event.error;
-          if (error && typeof error.stack === 'string' && error.stack.includes('mermaid')) {
-            diagnostics.push({
-              level: "error",
-              lifecyclePhase: ctx.lifecyclePhase,
-              message: `[Window error]\n${error.message}`,
-              pluginKind: this.pluginKind,
-              pluginName: this.pluginName
-            });
-            // logMermaidDebug(`[Window error]\n${error.message}`);
-            // Do not preventDefault globally; just log
-          }
-        };
-        window.addEventListener('error', handleEventError);
-
-        handleEventUnhandle = (event: any) => {
-          const reason: any = event.reason;
-          if (reason && typeof reason.stack === 'string' && reason.stack.includes('mermaid')) {
-
-            diagnostics.push({
-              level: "error",
-              lifecyclePhase: ctx.lifecyclePhase,
-              message: `[Unhandled Promise Rejection]\n${reason.message}`,
-              pluginKind: this.pluginKind,
-              pluginName: this.pluginName
-            });
-            // logMermaidDebug(`[Unhandled Promise Rejection]\n${reason.message}`);
-          }
-        };
-        window.addEventListener('unhandledrejection', handleEventUnhandle);
-
-        // Initialize Mermaid AFTER nodes exist
-
-        mermaid.initialize({
-          ...(docTheme === 'dark' ? mermaidConfigDarkTheme : mermaidConfigLightTheme),
-
-        });
-
-        // Run Mermaid
-        mermaid.run({
-          // await mermaid.run({
+      // console.log(`Log: [UldeMermaidPlugin] mermaid run() Start`);
+      await mermaid.run(
+        {
           nodes: mermaidNodes,
           postRenderCallback: postRenderCB
-        });
+        }
+      ).then(() => {
+        // console.log(`Log: [UldeMermaidPlugin] mermaid run() End`);
+      });
 
-        // if (panel.innerHTML == '') {
-        //   panel.append('No Debug Entries Found');
-        // }
+    } catch (err: any) {
+      // Only log to debug panel, not console
 
-        console.log(`Log: [UldeMermaidPlugin] run() Finished`);
-
-
-      } catch (err: any) {
-        // Only log to debug panel, not console
-
-        diagnostics.push({
+      diagnostics.push(
+        {
           level: "error",
           lifecyclePhase: ctx.lifecyclePhase,
           message: `[ULDE Mermaid Browser Plugin caught error]\n${err?.message || String(err)}`,
           pluginKind: this.pluginKind,
           pluginName: this.pluginName
-        });
-        // logMermaidDebug(`[ULDE Mermaid Browser Plugin caught error]\n${err?.message || String(err)}`
-        // );
-      }
+        }
+      );
+    }
 
-    });
     // });
-    return () => {
-      // tear down process
-      zoomInHandlers.forEach(zoomIn => zoomIn.button.removeEventListener('click', zoomIn.handler));
-      zoomOutHandlers.forEach(zoomOut => zoomOut.button.removeEventListener('click', zoomOut.handler));
-      resetHandlers.forEach(reset => reset.button.removeEventListener('click', reset.handler));
-
-      window.removeEventListener('error', handleEventError);
-      window.removeEventListener('unhandledrejection', handleEventUnhandle);
-    };
 
   };
 
-  async destroy() {
+  async destroy(): Promise<void> {
 
-    console.log(`Log: [UldeMermaidPlugin] destroy() start`);
-    //     return () => {
-    //       zoomInHandlers.forEach(zoomIn => zoomIn.button.removeEventListener('click', zoomIn.handler));
-    //       zoomOutHandlers.forEach(zoomOut => zoomOut.button.removeEventListener('click', zoomOut.handler));
-    //       resetHandlers.forEach(reset => reset.button.removeEventListener('click', reset.handler));
+    // console.log(`Log: [UldeMermaidPlugin] destroy() start`);
 
-    //       window.removeEventListener('error', handleEventError);
-    //       window.removeEventListener('unhandledrejection', handleEventUnhandle);
-    //     }
-    //   }
+    panZoomHandlers.push(
+      zoomInHandlers,
+      zoomOutHandlers,
+      resetHandlers
+    );
+    // tear down process
+    panZoomHandlers.forEach(pHandler =>
+      pHandler.forEach(p =>
+        p.button.removeEventListener(
+          'click',
+          p.handler
+        )
 
-    console.log(`Log: [UldeMermaidPlugin] destroy() start`);
+      )
+    );
+
+    zoomInHandlers.length = 0;
+    zoomOutHandlers.length = 0;
+    resetHandlers.length = 0;
+    panZoomHandlers.length = 0;
 
   }
 
@@ -4971,63 +6720,149 @@ export class UldeMermaidPlugin implements ULDEPluginInstance {
  * @param svgId
  * @returns
  */
-function genPostRenderCB(container: HTMLElement): (id: any) => void {
+export function genPostRenderCB(
+  container: HTMLElement
+): (id: any) => void {
+
   return (svgId: any) => {
+
     const selectorId = "#" + svgId;
-    const svg = container.querySelector(selectorId) as SVGElement;
+
+    const svg =
+      container.querySelector(selectorId) as SVGElement;
+
     // console.log(`Log: [UldeMermaidBrowserPlugin] svg=`, svg);
     if (!svg) return;
 
     // Initialize Panzoom
-    const panzoom = Panzoom(svg as SVGElement, {
-      maxScale: 5,
-      minScale: 0.5,
-      step: 0.1,
-    });
+    const panzoom = Panzoom(
+      svg as SVGElement,
+      {
+        maxScale: 5,
+        minScale: 0.5,
+        step: 0.05,
+        canvas: true,
+        startScale: 0.6,
+        startX: -100,
+        // startY: -50,
+
+      }
+    );
 
     // code node
-    const codeNode = svg.parentNode;
+    const codeNode =
+      svg.parentNode;
+
+    // debug  Why data-lang="mermaid" is included in class???
+    /**  'data-lang=mermaid' is added in the class  , somewhere in the pipeline*/
+    // const code =
+    //   svg.parentElement;
+    // console.log(
+    //   `[ULDEMermaidPlugin] code htmlelment=\n`,
+    //   code
+    // );
+    // code?.classList.remove('data-lang="mermaid"')
+    //debug
+
     // pre node
-    const pre = codeNode?.parentElement;
-    if (!pre || !codeNode) return;
+    const pre =
+      codeNode?.parentElement;
 
-    pre.className = "mermaid-container";
+    if (
+      !pre ||
+      !codeNode
+    )
+      return;
 
-    const buttonContainer = document.createElement('div');
-    buttonContainer.className = "mermaid-button-container";
+    pre.className =
+      "mermaid-container";
+
+    const buttonContainer =
+      document.createElement('div');
+
+    buttonContainer.className =
+      "mermaid-button-container";
+
     // zoomin
-    const zoomIn = document.createElement('button');
-    zoomIn.className = "mermaid-zoomin-button";
-    zoomIn.innerText = "+";
+    const zoomIn =
+      document.createElement('button');
+
+    zoomIn.className =
+      "mermaid-zoomin-button";
+    zoomIn.innerText = "＋";
+
     const handlerIn = (event: Event) => {
       event.preventDefault();
       event.stopPropagation();
       panzoom.zoomIn({ animate: true });
     };
-    zoomIn.addEventListener('click', handlerIn);
-    zoomInHandlers.push({ button: zoomIn, handler: handlerIn });
+
+    zoomIn.addEventListener(
+      'click',
+      handlerIn
+    );
+
+    zoomInHandlers.push(
+      {
+        button: zoomIn,
+        handler: handlerIn
+      }
+    );
+
     // zoomout
-    const zoomOut = document.createElement('button');
-    zoomOut.className = "mermaid-zoomout-button";
-    zoomOut.innerText = "-";
+    const zoomOut =
+      document.createElement('button');
+
+    zoomOut.className =
+      "mermaid-zoomout-button";
+
+    zoomOut.innerText
+      = "－";
+
     const handlerOut = (event: Event) => {
       event.preventDefault();
       event.stopPropagation();
       panzoom.zoomOut({ animate: true });
     };
-    zoomOut.addEventListener('click', handlerOut);
-    zoomOutHandlers.push({ button: zoomOut, handler: handlerOut });
+
+    zoomOut.addEventListener(
+      'click',
+      handlerOut
+    );
+
+    zoomOutHandlers.push(
+      {
+        button: zoomOut,
+        handler: handlerOut
+      }
+    );
+
     // rset
-    const reset = document.createElement('button');
-    reset.className = "mermaid-reset-button";
-    reset.innerText = "reset";
+    const reset =
+      document.createElement('button');
+
+    reset.className =
+      "mermaid-reset-button";
+
+    reset.innerText =
+      "🔄️";
+
     const handlerReset = (event: Event) => {
       event.preventDefault();
       event.stopPropagation();
       panzoom.reset({ animate: false });
     };
-    reset.addEventListener('click', handlerReset);
-    resetHandlers.push({ button: reset, handler: handlerReset });
+    reset.addEventListener(
+      'click',
+      handlerReset
+    );
+
+    resetHandlers.push(
+      {
+        button: reset,
+        handler: handlerReset
+      }
+    );
 
     buttonContainer.appendChild(zoomIn);
     buttonContainer.appendChild(zoomOut);
@@ -5035,16 +6870,19 @@ function genPostRenderCB(container: HTMLElement): (id: any) => void {
 
     pre.insertBefore(buttonContainer, codeNode);
 
-    // console.log(`Log: [UldeMermaidBrowserPlugin] final pr=`, pre);
+    // console.log(`Log: [UldeMermaidBrowserPlugin]`,
+    //   `\n\tmermaid rendered id =`, svgId,
+    //   `\n\tpeocessed=`, code?.dataset['processed'],
+    // );
 
   };
 };
 
 ```
 
-##### 6-4-4. layout/
+##### 7-3-4. layout/
 
-###### 6-4-4-1. index.ts
+1. index.ts (To be reorganized)
 ```ts
 // src/ulde/plugins/system/layout/index.ts
 
@@ -5053,76 +6891,132 @@ export * from "./ulde-toc.plugin";
 
 ```
 
-###### 6-4-4-2. ulde-anchor.plugin.ts
+2. ulde-anchor.plugin.ts
 ```ts
 // src/ulde/plugins/system/layout/ulde-anchor.plugin.ts
 
-import { visitUldeAst } from '@ulde/engine';
-import { ULDEAnchorEntry, ULDEExecutionContext } from '@ulde/types';
-import { ULDEPluginInstance, ULDEPluginKind } from '@ulde/types/plugin';
+import {
+  visitUldeAst
+} from '../../../engine';
+import type{
+  ULDEAnchorEntry,
+  ULDEExecutionContext
+} from '../../../types/context/ulde-context.types';
+
+import type{
+  ULDEPluginInstance,
+  ULDEPluginKind
+} from '../../../types/plugin/ulde-plugin.types';
+
+import { slugify } from '@ulde/tools';
 
 export class ULDEAnchorPlugin implements ULDEPluginInstance {
+
   pluginKind: ULDEPluginKind = 'layout';
   pluginName = 'ULDEAnchorPlugin';
   description = 'Add <a id="slug"></a> before each heading.';
   enabled = true;
 
   async run(ctx: ULDEExecutionContext) {
+
     if (ctx.lifecyclePhase !== 'render') return;
+
     if (!ctx.render) return;
 
-    console.log(`Log: [ULDEAnchorPlugin] run`);
+    // console.log(`Log: [ULDEAnchorPlugin] run`);
 
-    const headings: { id: string; text: string; depth: number;  }[] = [];
+    const headings: { id: string; text: string; depth: number; }[] = [];
 
     visitUldeAst(ctx.render.ast, {
+
       pre(node) {
         if (node.type === 'heading') {
-          const text = node.children
-            ?.filter(c => c.type === 'text')
-            .map(c => c.value)
-            .join('') ?? '';
-          const id = slugify(text);
-          headings.push({ id, text: text ,depth: node.depth!});
+
+          const text =
+            node.children?.
+              filter(c =>
+                c.type === 'text'
+              ).
+              map(c =>
+                c.value
+              ).
+              join('')
+            ?? '';
+
+          let id = slugify(text);
+
+          if (!id) {
+
+            ctx.artifacts.diagnostics.push(
+              {
+                pluginKind: 'layout',
+                pluginName: 'ULDEAnchorPlugin',
+                lifecyclePhase: 'render',
+                level: 'error',
+                message: `id can be generated by slugify of ${text} \n might cause problem in scrollSpy.scroll()`
+              }
+            );
+            id = '';
+          }
+
+          headings.push(
+            {
+              id,
+              text: text,
+              depth: node.depth!
+            }
+          );
 
           // Inject anchor node at the beginning of heading children
-          node.children?.unshift({
-            type: 'anchor',
-            id: id
-          });
+          node.children?.unshift(
+            {
+              type: 'anchor',
+              id: id
+            }
+          );
+
         }
       }
+
     });
 
-    const anchorEntries: ULDEAnchorEntry[] = headings.map(h => ({
-      id: `${slugify(h.text)}`,
-      text: h.text,
-      depth: h.depth
-    }));
+    const anchorEntries: ULDEAnchorEntry[] =
+      headings.map(h => (
+        {
+          id: `${slugify(h.text)}`,
+          text: h.text,
+          depth: h.depth
+        }
+      ));
 
     ctx.artifacts.anchors = anchorEntries;
 
 
-    console.log('Log: [ULDEAnchorPlugin] \nArtifacts ANCHORS Finished');
+    // console.log('Log: [ULDEAnchorPlugin] \nArtifacts ANCHORS Finished');
 
   }
 
 }
 
-
-function slugify(s: string) {
-  return s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-}
-
 ```
 
-###### 6-4-4-3. ulde-toc.plugin.ts
+3. ulde-toc.plugin.ts
 ```ts
 // src/ulde/plugins/system/layout/ulde-toc.plugin.ts
 
-import { ULDEPluginInstance, ULDEPluginKind } from '@ulde/types/plugin';
-import { ULDEExecutionContext, ULDETocEntry, ULDETocNode } from '@ulde/types/context';
-import { visitUldeAst } from '@ulde/engine';
+import type{
+  ULDEPluginInstance,
+  ULDEPluginKind,
+} from '../../../types/plugin/ulde-plugin.types';
+import type{
+  ULDEExecutionContext,
+  ULDETocEntry,
+  ULDETocNode
+} from "../../../types/context/ulde-context.types";
+import { visitUldeAst } from '../../../engine';
+
+import { slugify } from '@ulde/tools';
+
 
 export class ULDETocPlugin implements ULDEPluginInstance {
   pluginKind: ULDEPluginKind = 'layout';
@@ -5134,48 +7028,84 @@ export class ULDETocPlugin implements ULDEPluginInstance {
     if (ctx.lifecyclePhase !== 'render') return;
     if (!ctx.render) return;
 
-    console.log('Log: [ULDETocPlugin] run');
+    // console.log('Log: [ULDETocPlugin] run');
 
     const headings: { depth: number; text: string }[] = [];
 
     // Collect headings
     visitUldeAst(ctx.render.ast, {
+
       pre(node) {
         if (node.type === 'heading') {
-          const text = node.children
-            ?.filter(c => c.type === 'text')
-            .map(c => c.value)
-            .join('') ?? '';
-          headings.push({ depth: node.depth!, text });
+
+          let text =
+            node.children?.
+              filter(c =>
+                c.type === 'text').
+              map(c =>
+                c.value).
+              join('') ??
+            '';
+
+          let depth = node.depth;
+
+          if (!text || !depth) {
+            ctx.artifacts.diagnostics.push(
+              {
+                pluginKind: 'layout',
+                pluginName: 'ULDETocPlugin',
+                lifecyclePhase: 'render',
+                level: 'error',
+                message: `either text ${text} or depth ${depth}\n might cause problem in TOC handling`
+              }
+            );
+            text ??= '';
+            depth ??= 0;
+          };
+
+          headings.push(
+            {
+              depth,
+              text
+            }
+          );
+
         }
       }
+
     });
 
     // Build TOC AST node
     const tocNode: ULDETocNode = {
       type: 'toc',
+      entry: {
+        id: '',
+        text: '',
+        depth: 0
+      },
       children: headings.map(h => ({
-        type: 'internalLink',
+        type: 'intraPageLink',
         href: `#${slugify(h.text)}`,
         title: h.text,
-        children: [{ type: 'text', value: h.text}]
+        children: [{ type: 'text', value: h.text }]
       }))
     };
-    // console.log('Log: [ULDETocPlugin] \nBuildTOC AST node Finished');
-
     // Inject TOC at top
     ctx.render.ast.unshift(tocNode);
-    // console.log('Log: [ULDETocPlugin] \nInject TOC at top Finished');
 
+    // Build TOC Node
     const tocEntries: ULDETocEntry[] = headings.map(h => ({
       id: `${slugify(h.text)}`,
       text: h.text,
       depth: h.depth
     }));
 
-    ctx.artifacts.toc = tocEntries; // ERROR happens here!!
+    ctx.artifacts.toc = this.buildTocNodeTree(tocEntries);
 
-    console.log('Log: [ULDETocPlugin] \nArtifacts TOC Finished');
+    // console.log(`Log: [ULDETocPlugin]`,
+    //   `\n\tArtifacts TOC=`, ctx.artifacts.toc,
+    //   `\n\t TOC etries=`, tocEntries,
+    // );
 
 
   }
@@ -5183,32 +7113,73 @@ export class ULDETocPlugin implements ULDEPluginInstance {
   destroy() {
     // No teardown needed
   }
-}
 
-function slugify(s: string) {
-  return s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  /**
+   * Build TOC tree
+   * @param entries
+   * @returns
+   */
+  private buildTocNodeTree(
+    entries: ULDETocEntry[]
+  ): ULDETocNode[] {
+
+    const root: ULDETocNode[] = [];
+    const stack: ULDETocNode[] = [];
+
+    for (const entry of entries) {
+      const node: ULDETocNode = {
+        type: 'toc',
+        entry,
+        children: [],
+        collapsed: false
+      };
+
+      while (stack.length && stack[stack.length - 1].entry.depth >= entry.depth) {
+        stack.pop();
+      }
+
+      if (!stack.length || stack.length < 1) {
+        root.push(node);
+      } else {
+
+        const idx = stack.length - 1;
+        stack[idx].children?.push(node);
+      }
+
+      stack.push(node);
+    }
+
+    return root;
+  }
+
+
 }
 
 ```
 
-##### 6-4-5. navigation/
+##### 7-3-5. navigation/
 
-###### 6-4-5-1. index.ts
+1. index.ts (To be reorganized)
 ```ts
-/// src/ulde/plugins/system/navigation/index.ts
+// src/ulde/plugins/system/navigation/index.ts
 
 export * from "./ulde-external-link.plugin";
-export * from "./ulde-inetrnal-link.plugin";
+export * from "./ulde-interpage-link.plugin";
 export * from "./ulde-navigation-breadcrumbs.plugin";
 
 ```
 
-###### 6-4-5-2. ulde-external-link.plugin.ts
+2. ulde-external-link.plugin.ts
 ```ts
 // src/ulde/plugins/system/navigation/ulde-externallink.plugin.ts
 
-import { ULDEExecutionContext } from "@ulde/types";
-import { ULDEPluginInstance, ULDEPluginKind } from "@ulde/types/plugin";
+import type{
+  ULDEExecutionContext
+ } from "../../../types/context/ulde-context.types";
+import type{
+  ULDEPluginInstance,
+   ULDEPluginKind
+  } from '../../../types/plugin/ulde-plugin.types';
 
 export class ULDEExternalLinkPlugin
   implements ULDEPluginInstance {
@@ -5226,6 +7197,9 @@ export class ULDEExternalLinkPlugin
     ctx: ULDEExecutionContext
   ): void {
 
+    if (ctx.lifecyclePhase !== 'load') return;
+
+
     ctx.page.source.raw =
       this.normalizeExternalLinks(
         ctx.page.source.raw
@@ -5237,67 +7211,77 @@ export class ULDEExternalLinkPlugin
 
   destroy(): void { }
 
+
   private normalizeExternalLinks(
     raw: string
   ): string {
 
-    // const pattern = /<a\s+href="([^"]+)"[^&]*\s+title="([^"]+)"[^&]*>([^<]+)<\/a>/gi;
-
-    // Regex to capture href, optional title, and inner text
-    // Group 1: href
-    // Group 2: title (optional)
-    // Group 3: inner text
-    const pattern = /<a\s+href="([^"]+)"(?:\s+title="([^"]*)")?>(.*?)<\/a>/gi;
+    const pattern =
+      /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
 
     const normalized = raw.replace(
       pattern,
-      (_, href, title, text) => {
+      (_, attrs, text) => {
+        const hrefMatch = attrs.match(
+          /\bhref\s*=\s*"([^"]*)"/i
+        );
 
-        const safeHref = (href || '').trim();
-        const safeTitle = (title || '').trim();
+        const titleMatch = attrs.match(
+          /\btitle\s*=\s*"([^"]*)"/i
+        );
+
+        const safeHref = hrefMatch?.[1]?.trim() ?? '';
+        const safeTitle = titleMatch?.[1]?.trim() ?? '';
         const safeText = (text || '').trim();
 
-        // If title exists, include it in markdown
         return safeTitle
           ? `[external:${safeText}](${safeHref} "${safeTitle}")`
           : `[external:${safeText}](${safeHref})`;
       }
     );
 
-    // console.log(`Log: [ULDEExternalLinkPlugin] \nnormalized raw=\n`, normalized);
-
     return normalized;
 
   }
+
+
 }
 
 ```
 
-
-###### 6-4-4-3. ulde-internal-link.plugin.ts
+3. ulde-graph-link.plugin.ts
 ```ts
-// src/ulde/plugins/system/navigation/ulde-internal-link.plugin.ts
+// src/ulde/plugins/system/navigation/ulde-graph-link.plugin.ts
 
-import { ULDEPluginInstance, ULDEPluginKind } from "@ulde/types/plugin";
+import type{
+  ULDEPluginInstance,
+  ULDEPluginKind
+} from "../../../types/plugin/ulde-plugin.types";
 
-import { createComponent, EnvironmentInjector } from "@angular/core";
-import { Example01 } from "../../../../app/demo/example01/example01"; // TBD
-import { ULDEExecutionContext } from "@ulde/types";
-import { isBrowser } from "../../../../app/global.utils/global.utils";
+import type{ ULDEExecutionContext } from "../../../types/context/ulde-context.types";
+import { isBrowser } from "@ulde/tools";
 
-export class UldeInternalLinkPlugin implements ULDEPluginInstance {
+export class UldeGraphLinkPlugin
+  implements ULDEPluginInstance {
+
   pluginKind: ULDEPluginKind = 'navigation';
-  pluginName = "UldeInternalLinkPlugin";
-  description = "register internal link as event lisner to load a new document or angular component";
+  pluginName = "UldeGraphLinkPlugin";
+  description = "register graph link as event lisner to load a babylonjs component to be displayed";
   enabled = true;
-  async run(ctx: ULDEExecutionContext) {
+
+  async run(
+    ctx: ULDEExecutionContext
+  ): Promise<void> {
 
     if (ctx.lifecyclePhase !== 'hydrate') return;
     if (!ctx.render) return;
     if (!isBrowser()) return;
 
-    const markdownHost = document.querySelector('.markdown-host');
+    const markdownHost =
+      document.querySelector('.markdown-host');
+
     if (!markdownHost) {
+
       ctx.artifacts.diagnostics.push({
         level: "error",
         message: `'Can't find the htmlelement with class "markdown-host"`,
@@ -5308,47 +7292,320 @@ export class UldeInternalLinkPlugin implements ULDEPluginInstance {
       return;
     }
 
-    requestAnimationFrame(() => {
-      const internalLinks = markdownHost.querySelectorAll(`a[href^="#pageId:docs/"]`);
+    const graphLinks = markdownHost.querySelectorAll(
+      'a[href^="#graphId:"]'
+    );
 
-      // console.log(`Log: [UldeInternalLinkPlugin] Internal Doc Routing \ninternalLinks=`, internalLinks, `\nmarkdownContainer=`, markdownHost);
+    // console.log(
+    //   `Log: [UldeGraphLinkPlugin]`,
+    //   `\n\graphLinks=`, graphLinks,
+    //   // `\n\tmarkdown host=`, markdownHost,
 
-      internalLinks.forEach(a => {
-        a.addEventListener('click', (e: any) => {
-          e.preventDefault();
+    // );
 
-          const href = a.getAttribute('href')!;
-          const pageId = href.replace('#pageId:', '');
+    graphLinks.forEach(a => {
+      a.addEventListener('click', (e: Event) => {
 
-          const rect = a.getBoundingClientRect();
-          const containerRect = markdownHost.getBoundingClientRect();
-          const anchorPos = Number((rect.top - containerRect.top).toFixed(2));; // anchor position
+        e.preventDefault();
 
-          // console.log(`Log: [UldeInternalLinkPlugin] Internal Doc Routing pageId=`, pageId);
+        const href = a.getAttribute('href')!;
+        const graphId = href.replace('#graphId:', '');
+        // console.log(
+        //   `Log: [UldeGraphLinkPlugin] addeventlistner`,
+        //   `\n\graphId=`, graphId,
+        //   // `\n\tmarkdown host=`, markdownHost,
 
-          markdownHost.dispatchEvent(new CustomEvent('ulde:navigate', {
+        // );
+        const GraphLinkEvent =
+          new CustomEvent('ulde:graphlink', {
             detail: {
-              pageId: pageId,
-              // scrollTop: e.clientY
+              graphId: graphId,
             },
             bubbles: true
-          }));
-        });
+          });
+
+        markdownHost.dispatchEvent(GraphLinkEvent);
+
       });
     });
 
+    // console.log(`[UldeGraphLinkPlugin] Finished`);
 
   }
 
 }
 
 ```
-###### 6-4-5-4. ulde-navigation-breadcrumbs.plugin.ts
+
+4. ulde-image-link.plugin.ts
+```ts
+// src/ulde/plugins/system/navigation/ulde-image-link.plugin.ts
+
+import type{
+  ULDEPluginInstance,
+  ULDEPluginKind
+} from '../../../types/plugin/ulde-plugin.types';
+
+import type{ ULDEExecutionContext } from "../../../types/context/ulde-context.types";
+
+import { isBrowser } from "@ulde/tools";
+
+export class UldeImageLinkPlugin
+  implements ULDEPluginInstance {
+
+  pluginKind: ULDEPluginKind = 'navigation';
+  pluginName = "UldeImageLinkPlugin";
+  description = "register internal link as event lisner to load a image file";
+  enabled = true;
+
+  async run(
+    ctx: ULDEExecutionContext
+  ): Promise<void> {
+
+    if (ctx.lifecyclePhase !== 'hydrate') return;
+    if (!ctx.render) return;
+    if (!isBrowser()) return;
+
+    const markdownHost =
+      document.querySelector('.markdown-host');
+
+    if (!markdownHost) {
+
+      ctx.artifacts.diagnostics.push({
+        level: "error",
+        message: `'Can't find the htmlelement with class "markdown-host"`,
+        lifecyclePhase: ctx.lifecyclePhase,
+        pluginKind: this.pluginKind,
+        pluginName: this.pluginName
+      });
+      return;
+    }
+
+    const imageLinks = markdownHost.querySelectorAll(
+      'a[href^="#imageId:"]'
+    );
+
+
+    imageLinks.forEach(a => {
+      a.addEventListener('click', (e: Event) => {
+
+        e.preventDefault();
+
+        const href = a.getAttribute('href')!;
+        const imageId = href.replace('#imageId:', '');
+
+        const ImageLinkEvent =
+          new CustomEvent('ulde:imagelink', {
+            detail: {
+              imageId: imageId,
+            },
+            bubbles: true
+          });
+
+        markdownHost.dispatchEvent(ImageLinkEvent);
+
+      });
+    });
+
+    // console.log(
+    //   `Log: [UldeImageLinkPlugin]`,
+    //   `\n\timageLinks=`, imageLinks,
+    //   `\n\tmarkdown host=`, markdownHost,
+    // );
+
+    // console.log(`[UldeImageLinkPlugin] Finished`);
+
+  }
+
+}
+
+```
+
+5. ulde-interpage-link.plugin.ts
+```ts
+// src/ulde/plugins/system/navigation/ulde-interpage-link.plugin.ts
+
+import type{
+  ULDEPluginInstance,
+  ULDEPluginKind
+} from '../../../types/plugin/ulde-plugin.types';
+
+// import { ULDEExecutionContext } from "@ulde/types";
+import type{ ULDEExecutionContext } from "../../../types/context/ulde-context.types";
+import { isBrowser } from "@ulde/tools";
+
+export class UldeInterPageLinkPlugin
+  implements ULDEPluginInstance {
+
+  pluginKind: ULDEPluginKind = 'navigation';
+  pluginName = "UldeInternalLinkPlugin";
+  description = "register internal link as event lisner to load a markdown file";
+  enabled = true;
+
+  async run(
+    ctx: ULDEExecutionContext
+  ): Promise<void> {
+
+    if (ctx.lifecyclePhase !== 'hydrate') return;
+    if (!ctx.render) return;
+    if (!isBrowser()) return;
+
+    const markdownHost =
+      document.querySelector('.markdown-host');
+
+    if (!markdownHost) {
+
+      ctx.artifacts.diagnostics.push({
+        level: "error",
+        message: `'Can't find the htmlelement with class "markdown-host"`,
+        lifecyclePhase: ctx.lifecyclePhase,
+        pluginKind: this.pluginKind,
+        pluginName: this.pluginName
+      });
+      return;
+    }
+
+    const interPageLinks = markdownHost.querySelectorAll(
+      'a[href^="#pageId:"]'
+    );
+
+    // console.log(
+    //   `Log: [UldeInternalLinkPlugin]`,
+    //   `\n\tinterPageLinks=`, interPageLinks,
+    //   `\n\tmarkdown host=`, markdownHost,
+
+    // );
+
+    interPageLinks.forEach(a => {
+      a.addEventListener('click', (e: Event) => {
+
+        e.preventDefault();
+
+        const href = a.getAttribute('href')!;
+        const newPageId = href.replace('#pageId:', '');
+
+        const InterPageLinkEvent =
+          new CustomEvent('ulde:interpagelink', {
+            detail: {
+              newPageId: newPageId,
+            },
+            bubbles: true
+          });
+
+        markdownHost.dispatchEvent(InterPageLinkEvent);
+
+      });
+    });
+
+    // console.log(
+    //   `Log: [UldeInternalLinkPlugin]`,
+    //   `\n\tinterPageLinks=`, interPageLinks,
+    //   `\n\tmarkdown host=`, markdownHost,
+    // );
+
+    // console.log(`[UldeInterPageLinkPlugin] Finished`);
+
+  }
+
+}
+
+```
+
+6. ulde-mermaid-link.plugin.ts
+```ts
+// src/ulde/plugins/system/navigation/ulde-mermaid-link.plugin.ts
+
+import type{
+  ULDEPluginInstance,
+  ULDEPluginKind
+} from '../../../types/plugin/ulde-plugin.types';
+
+// import { ULDEExecutionContext } from "@ulde/types";
+import type{ ULDEExecutionContext } from "../../../types/context/ulde-context.types";
+
+import { isBrowser } from "@ulde/tools";
+
+export class UldeMermaidLinkPlugin
+  implements ULDEPluginInstance {
+
+  pluginKind: ULDEPluginKind = 'navigation';
+  pluginName = "UldeMermaidLinkPlugin";
+  description = "register internal link as event lisner to load a mermaid file";
+  enabled = true;
+
+  async run(
+    ctx: ULDEExecutionContext
+  ): Promise<void> {
+
+    if (ctx.lifecyclePhase !== 'hydrate') return;
+    if (!ctx.render) return;
+    if (!isBrowser()) return;
+
+    const markdownHost =
+      document.querySelector('.markdown-host');
+
+    if (!markdownHost) {
+
+      ctx.artifacts.diagnostics.push({
+        level: "error",
+        message: `'Can't find the htmlelement with class "markdown-host"`,
+        lifecyclePhase: ctx.lifecyclePhase,
+        pluginKind: this.pluginKind,
+        pluginName: this.pluginName
+      });
+      return;
+    }
+
+    const mermaidLinks = markdownHost.querySelectorAll(
+      'a[href^="#mermaidId:"]'
+    );
+
+    mermaidLinks.forEach(a => {
+      a.addEventListener('click', (e: Event) => {
+
+        e.preventDefault();
+
+        const href = a.getAttribute('href')!;
+        const mermaidId = href.replace('#mermaidId:', '');
+
+        const MermaidLinkEvent =
+          new CustomEvent('ulde:mermaidlink', {
+            detail: {
+              mermaidId: mermaidId,
+            },
+            bubbles: true
+          });
+
+        markdownHost.dispatchEvent(MermaidLinkEvent);
+
+      });
+    });
+
+    // console.log(
+    //   `Log: [UldeMermaidLinkPlugin]`,
+    //   `\n\tmermaidLinks=`, mermaidLinks,
+    //   `\n\tmarkdown host=`, markdownHost,
+    // );
+
+    // console.log(`[UldeMermaidLinkPlugin] Finished`);
+
+  }
+
+}
+
+```
+
+7. ulde-navigation-breadcrumbs.plugin.ts
 ```ts
 // src/ulde/plugins/system/navigation/ulde-navigation-breadcrumbs.plugin.ts
 
-import { ULDEExecutionContext } from "@ulde/types";
-import { ULDEPluginInstance, ULDEPluginKind } from "@ulde/types/plugin";
+import type {
+  ULDEExecutionContext
+} from "../../../types/context/ulde-context.types";
+import type {
+  ULDEPluginInstance,
+  ULDEPluginKind
+} from '../../../types/plugin/ulde-plugin.types';
 
 export class ULDENavigationBreadcrumbsPlugin implements ULDEPluginInstance {
   pluginKind: ULDEPluginKind = 'navigation';
@@ -5360,26 +7617,32 @@ export class ULDENavigationBreadcrumbsPlugin implements ULDEPluginInstance {
     if (ctx.lifecyclePhase !== 'load') return;
     if (ctx.page.source.raw === undefined) return;
 
-    console.log('Log: [ULDENavigationBreadcrumbsPlugin] run');
+    // console.log('Log: [ULDENavigationBreadcrumbsPlugin] run');
 
-    const parts = ctx.page.source.raw.split("/").filter(Boolean);
-    const breadCrumbs = parts.map((p, i) => ({ label: p, href: "/" + parts.slice(0, i + 1).join("/") }));
+    const parts =
+      ctx.page.source.raw.split("/").
+        filter(Boolean);
+
+    const breadCrumbs =
+      parts.map((p, i) =>
+      (
+        { label: p, href: "/" + parts.slice(0, i + 1).join("/") }
+      ));
 
     ctx.artifacts.pluginData['breadcrumbs'] = breadCrumbs;
 
-    console.log('Log: [ULDENavigationBreadcrumbsPlugin] finished');
+    // console.log('Log: [ULDENavigationBreadcrumbsPlugin] finished');
 
 
   }
 
 }
 
-
 ```
 
-##### 6-4-6. ulde/
+##### 7-3-6. ulde/
 
-###### 6-4-6-1. index.ts
+1. index.ts (To be reorganized)
 ```ts
 // src/ulde/plugins/system/ulde/index.ts
 
@@ -5390,24 +7653,23 @@ export * from './ulde-timeline-profiler.plugin'
 
 ```
 
-###### 6-4-6-2. ulde-devtools-panel.plugin.ts
+2. ulde-devtools-panel.plugin.ts (To be depricated)
 ```ts
 // src/ulde/plugins/system/ulde/ulde-devtools-panel.plugin.ts
 
-import { ULDEExecutionContext } from "@ulde/types";
-import { ULDEPluginInstance, ULDEPluginKind } from "@ulde/types/plugin";
+import type {
+  ULDEExecutionContext
+} from "../../../types/context/ulde-context.types";
+import type {
+  ULDEPluginInstance,
+  ULDEPluginKind
+} from '../../../types/plugin/ulde-plugin.types';
 
 export class ULDEDevToolsPanelPlugin implements ULDEPluginInstance {
   pluginKind: ULDEPluginKind = 'ulde';
   pluginName = "ULDEDevToolsPanelPlugin";
   description = "Adds a custom panel to the ULDE Devtools";
   enabled = true;
-  // onInit() {
-  //   const panel = document.createElement("div");
-  //   panel.className = "ulde-custom-panel";
-  //   panel.innerHTML = "<strong>Custom ULDE Panel</strong>";
-  //   document.body.appendChild(panel);
-  // },
 
   async run(ctx: ULDEExecutionContext) {
 
@@ -5425,28 +7687,25 @@ export class ULDEDevToolsPanelPlugin implements ULDEPluginInstance {
 
 }
 
-
 ```
 
-
-###### 6-4-6-3. ulde-overlay-custom-panel.plugin.ts
+3. ulde-overlay-custom-panel.plugin.ts
 ```ts
 // src/ulde/plugins/system/ulde/ulde-overlay-custom-panel.plugin.ts
 
-import { ULDEExecutionContext } from "@ulde/types";
-import { ULDEPluginInstance, ULDEPluginKind } from "@ulde/types/plugin";
+import type{
+  ULDEExecutionContext
+} from "../../../types/context/ulde-context.types";
+import type{
+   ULDEPluginInstance,
+   ULDEPluginKind
+  } from '../../../types/plugin/ulde-plugin.types';
 
 export class ULDEOverlayCustomPanelPlugin implements ULDEPluginInstance {
   pluginKind: ULDEPluginKind = 'ulde';
   pluginName = "ULDEOverlayCustomPanelPlugin";
   description = "Adds a custom panel to the ULDE overlay";
   enabled = true;
-  // onInit() {
-  //   const panel = document.createElement("div");
-  //   panel.className = "ulde-custom-panel";
-  //   panel.innerHTML = "<strong>Custom ULDE Panel</strong>";
-  //   document.body.appendChild(panel);
-  // },
 
   async run(ctx: ULDEExecutionContext) {
 
@@ -5467,17 +7726,22 @@ export class ULDEOverlayCustomPanelPlugin implements ULDEPluginInstance {
 
 }
 
-
-
 ```
 
-###### 6-4-6-4. ulde-slow-plugin-detector.plugin.ts
+4. ulde-slow-plugin-detector.plugin.ts
 ```ts
 // src/ulde/plugins/system/ulde/ulde-slow-pluging-detector.plugin.ts
 
-import { ULDEExecutionContext } from "@ulde/types";
-import { ULDEPluginInstance, ULDEPluginKind } from "@ulde/types/plugin";
-import { ULDEPluginTiming } from "@ulde/types/timing";
+import type {
+  ULDEExecutionContext
+} from "../../../types/context/ulde-context.types";
+import type {
+  ULDEPluginInstance,
+  ULDEPluginKind
+} from '../../../types/plugin/ulde-plugin.types';
+import type {
+  ULDEPluginTiming
+} from "../../../types/timing/ulde-timing.types";
 
 export class ULDESlowPluginDetectorPlugin implements ULDEPluginInstance {
   pluginKind: ULDEPluginKind = 'ulde';
@@ -5513,15 +7777,19 @@ export class ULDESlowPluginDetectorPlugin implements ULDEPluginInstance {
 
 }
 
-
 ```
 
-###### 6-4-6-5. ulde-timeline-profiler.plugin.ts
+5. ulde-timeline-profiler.plugin.ts
 ```ts
 // src/ulde/plugins/system/ulde/ulde-timeline-profiler.plugin.ts
 
-import { ULDEExecutionContext } from "@ulde/types";
-import { ULDEPluginInstance, ULDEPluginKind } from "@ulde/types/plugin";
+import type {
+  ULDEExecutionContext
+} from "../../../types/context/ulde-context.types";
+import {
+  ULDEPluginInstance,
+  ULDEPluginKind
+} from '../../../types/plugin/ulde-plugin.types';
 
 export class ULDETimelineProfilerPlugin implements ULDEPluginInstance {
   pluginKind: ULDEPluginKind = 'ulde';
@@ -5534,44 +7802,703 @@ export class ULDETimelineProfilerPlugin implements ULDEPluginInstance {
 
     if (!ctx.artifacts) return;
 
-    console.log("[ULDE] Timeline profiler initialized");
+    // console.log("[ULDE] Timeline profiler initialized");
   };
 
 }
 
 ```
 
-##### 6-4-7. index.ts
-```ts
-// src/ulde/plugins/system/index.ts
+### 8. src/ulde/styles/
 
-export * from "./content/index";
-export * from "./demo/index";
-export * from "./interactive/index";
-export * from "./layout/index";
-export * from "./navigation/index";
-export * from "./ulde/index";
+#### 8-1. core/
+
+1. _base.scss
+```css
+// src/ulde/styles/core/_base.scss
+
+
+/* This file defines the global look of ULDE pages */
+
+:root {
+    /* Core semantic tokens */
+  --font-family: 'Segoe UI', Roboto, sans-serif;
+  // --font-family: "Times New Roman", Times, serif;
+  --bg-color: #ffffff;
+  --text-color: #222222;
+  --accent-color: #0078d4;
+  --border-color: #e0e0e0;
+  --muted-color: #666666;
+
+  --section-spacing: 2rem;
+  --heading-spacing: 1.2rem;
+  --paragraph-spacing: 0.75rem;
+
+  --demo-bg-color: #f5f7fa;
+  --demo-border-color: #d0d7e0;
+
+  --ulde-diagnostic-info: #0078d4;
+  --ulde-diagnostic-warn: #e6a100;
+  --ulde-diagnostic-error: #d83b01;
+
+  --link-color: blue;
+  --link-hover-color: darkblue;
+
+  /* Table */
+  --table-bg-even: #f9f9f9;
+  --table-bg-odd: #ffffff;
+  --table-border: #333;
+  --table-header-bg: #e0e0e0;
+
+  /*Theme toggle*/
+  --toggle-track-bg: #e0e0e0;
+  --toggle-thumb-bg: #ffffff;
+
+  /* Devtools alias layer */
+  --ap-bg: var(--bg-color);
+  --ap-fg: var(--text-color);
+  --ap-border: var(--table-border);
+  --ap-header-bg: var(--table-header-bg);
+  --ap-hover: var(--accent-color);//rgba(0, 0, 0, 0.05);
+}
+
 ```
 
-#### 6-5. index.ts
-```ts
-// src/ulde/plugins/index.ts
+2. _ulde-z-index.scss
+```css
+// src/ulde/styles/_ulde-z-index.scss
 
-// export * from "./adaptors/index";
-export * from "./registry/index";
-export * from "./system/index";
+
+/* ---------------------------------------------------------
+   global z-index layers
+--------------------------------------------------------- */
+
+/*
+Usage rule of thumb:
+
+Content: --z-scroll-content
+
+Pane overlays (host/TOC): --z-overlay
+
+Pane controls (resizers, floating buttons): --z-control
+
+Global helpers (tooltips/popovers): --z-tooltip / --z-popover
+
+Blocking UI (modals): --z-modal-backdrop / --z-modal
+*/
+
+
+:root {
+  /* Base content */
+  --z-base: 0;
+
+  /* Scrollable content inside panes */
+  --z-scroll-content: 1;
+
+  /* Local overlays (host, TOC) */
+  --z-overlay: 10;
+
+  /* Local controls (resizers, buttons on top of panes) */
+  --z-control: 20;
+
+  /* Global tooltips */
+  --z-tooltip: 40;
+
+  /* Global dropdowns / popovers */
+  --z-popover: 50;
+
+  /* Global modals */
+  --z-modal-backdrop: 90;
+  --z-modal: 100;
+}
 
 ```
 
-### 7. src/ulde/tools/
+#### 8-2. devtools/
 
-Maybe for the future
+1. _devtools.animations.scss
+```css
+// src/ulde/styles/devtoos/_devtools.animations.scss
 
-### 8. src/ulde/types/
+.dt-section-body,
+.dt-item {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
 
-#### 8-1. context/
+.dt-item.hidden {
+  opacity: 0;
+  transform: translateX(8px);
+}
 
-##### 8-1-1. index.ts
+```
+
+2. _devtools.drag.scss
+```css
+// src/ulde/styles/devtoos/_devtools.drag.scss
+
+.dt-drag-handle {
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+```
+
+3. _devtools.header.scss
+```css
+// src/ulde/styles/devtoos/_devtools.header.scss
+
+.dt-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--dt-header-bg);
+  border-bottom: 1px solid var(--dt-border);
+}
+
+.dt-title {
+  font-weight: 600;
+  flex: 1;
+}
+
+.dt-search {
+  flex: 1;
+  padding: 4px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--dt-border);
+  background: var(--dt-bg);
+  color: var(--dt-fg);
+}
+
+.dt-drag-handle {
+  cursor: grab;
+  padding: 4px;
+  opacity: 0.7;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+```
+
+4. _devtools.item.scss
+```css
+// src/ulde/styles/devtoos/_devtools.item.scss
+
+.dt-item {
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+
+  &.hidden {
+    display: none;
+  }
+
+  &-plugin {
+    font-weight: 600;
+  }
+
+  &-msg,
+  &-phase,
+  &-time {
+    opacity: 0.8;
+    font-size: 12px;
+  }
+
+  &.error { color: #ff6b6b; }
+  &.warning { color: #ffd166; }
+  &.info { color: #6ec6ff; }
+}
+
+.dt-empty {
+  opacity: 0.6;
+  font-style: italic;
+}
+
+.dt-highlight {
+  background: rgba(255, 208, 0, 0.25);
+  border-radius: 2px;
+}
+
+```
+
+5. _devtools.panel.scss
+```css
+// src/ulde/styles/devtoos/_devtools.panel.scss
+
+.dt-panel {
+  position: fixed;
+  background: var(--dt-bg);
+  border: 1px solid var(--dt-border);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+  font-size: 13px;
+  line-height: 1.4;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+
+  &.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+```
+
+6. _devtools.section.scss
+```css
+// src/ulde/styles/devtoos/_devtools.section.scss
+
+.dt-section {
+  border-bottom: 1px solid var(--dt-border);
+
+  &-title {
+    padding: 8px 10px;
+    font-weight: 600;
+    background: var(--dt-hover);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+
+    &::after {
+      content: "▾";
+      font-size: 10px;
+      opacity: 0.7;
+    }
+  }
+
+  &.collapsed &-title::after {
+    content: "▸";
+  }
+
+  &-body {
+    padding: 8px 10px;
+    max-height: 400px;
+    overflow-y: auto;
+    transition: max-height 0.25s ease;
+  }
+
+  &.collapsed &-body {
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    overflow: hidden;
+  }
+}
+
+```
+
+7. _devtools.variables.scss
+```css
+// src/ulde/styles/devtoos/_devtools.variables.scss
+
+:root {
+  --dt-bg: var(--ap-bg);
+  --dt-fg: var(--ap-fg);
+  --dt-border: var(--ap-border);
+  --dt-hover: var(--ap-hover);
+  --dt-header-bg: var(--ap-header-bg);
+}
+
+```
+
+8. devtools.scss
+```css
+// src/ulde/styles/devtoos/devtools.scss
+
+@use './devtools.variables' as *;
+@use './devtools.panel' as *;
+@use './devtools.header' as *;
+@use './devtools.sections' as *;
+@use './devtools.items' as *;
+@use './devtools.animations' as *;
+@use './devtools.drag' as *;
+
+
+```
+
+### 9. src/ulde/tools/
+
+1. uldde-utils.ts
+```ts
+// src/ulde/tools/ulde-utils.ts
+
+
+import { Router } from "@angular/router";
+
+
+/**
+ * The isBrowser() guard is about execution environment, while signals are about reactivity
+ * @returns
+ */
+export function isBrowser(): boolean {
+  return typeof window !== 'undefined' && typeof document !== 'undefined';
+}
+
+/**
+ * Slugify text to generate URLs dynamically, from titles or metadata
+ * @param text
+ * @returns
+ */
+export function slugify(
+  text: string | null
+): string | null {
+
+  if (text == null) return null;
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[\s]+/g, '-')           // Replace spaces with hyphens
+    .replace(/[^\w\-]+/g, '')         // Remove special characters
+    .replace(/\-\-+/g, '-');          // Collapse multiple hyphens
+}
+
+/**
+ * assuming text format /string/string/string
+ * @param text
+ * @returns
+ */
+export function unslugifyA(
+  text: string | null
+): string | null {
+
+  if (text == null) return null;
+
+  const results =
+    text.replace(
+      /\/(\w+)\/(\w+)\/(\w+)/, (_, p1, p2, p3) => {
+
+        const hiphenToSpace = (s: string) =>
+          s.replace(/-/g, ' '); // replace - with space
+
+        const cap = (s: string) => {
+
+          const spaced = hiphenToSpace(s);
+
+          return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+        };
+
+        return `/${cap(p1)}/${cap(p2)}/${cap(p3)}`;
+
+      }
+    );
+
+  return results;
+}
+
+/**
+ * make the first character uppre case and the hyphen ' ' for each path slug
+ * @param text
+ * @returns
+ */
+export function unslugify(
+  text: string
+): string {
+
+  return (text.charAt(0).toUpperCase() + text.slice(1)).replace(/-/g, ' ');
+
+}
+
+/**
+ *  Not Correct
+ * @param text
+ * @returns
+ * @depricated
+ */
+export function unslugifyB(
+  text: string | null
+): string | null {
+
+  if (text == null) return null;
+
+  const list = text.split('-');
+  const results = (
+    list.map(e =>
+      e.charAt(0).toUpperCase() +
+      e.slice(1))
+  ).join('');
+
+  console.log(results);
+
+  // const results = list.toString();
+  // text.replace(
+  //   /\-(\w+)/g, (_, ...P) => {
+
+  //     const hiphenToSpace = (s: string) =>
+  //       s.replace(/-/g, ' '); // replace - with space
+
+  //     const cap = (s: string | null) => {
+  //       if (!s) return ' ';
+  //       const spaced = hiphenToSpace(s);
+
+  //       return (spaced.charAt(0).toUpperCase() + spaced.slice(1));
+  //     };
+
+  //     // P.forEach((p:string )=> cap(p));
+
+  //     return P.toString();
+
+  //   }
+  // );
+
+  return results;
+}
+
+
+
+
+//-----------------------------------------------------------------
+// Sanitization
+//------------------------------------------------------------------
+/**
+ * Recursively replace non-breaking spaces in text nodes.
+ */
+export function sanitizeNodeText(
+  node: Node
+): void {
+
+  if (node.nodeType === Node.TEXT_NODE) {
+
+    const textNode = node as Text;
+
+    textNode.textContent =
+      textNode.textContent?.replace(/\u00A0/g, ' ') ?? '';
+
+    return;
+  }
+
+  if (
+    node instanceof HTMLElement ||
+    node instanceof DocumentFragment
+  ) {
+
+    node.childNodes.
+      forEach(child =>
+        sanitizeNodeText(child)
+      );
+
+  }
+}
+
+
+// navigate to a specific route
+export async function navigate(
+  router: Router,
+  route: any[]
+): Promise<boolean | undefined> {
+
+  // const url = route.join('/');
+  // let results: boolean | undefined;
+
+  const result =
+    await router.navigate(route);
+
+  return result;
+  // this.router.navigate(route).then(
+  //   (resolve) => {
+  //     // console.log(`Debug SceneLoaderComponent: Succeeded in Navigating To`, url);
+  //     results = resolve;
+  //   },
+  //   (reject) => {
+  //     // console.warn(`Warning SceneLoaderComponent: Failed in navigating to`, url);
+  //     results = reject;
+  //   });
+
+  // return results;
+}
+
+export function setDecimalPlaces(
+  value: number,
+  places: number
+): number {
+  // Validate input
+  // if (typeof value !== "number" || typeof places !== "number" || places < 0) {
+  //   throw new Error("Invalid input: value must be a number and places must be a non‑negative number.");
+  // }
+
+  // toFixed returns a string, so convert back to number if needed
+  return Number(value.toFixed(places));
+}
+
+/**
+ * Advanced Fetch Helper with retries, timeout, and JSON parsing.
+ * @param url - The endpoint URL
+ * @param options - Fetch configuration (RequestInit)
+ * @param retries - Number of retry attempts (default: 3)
+ * @param timeoutMs - Timeout in milliseconds (default: 5000)
+ * @returns Promise<T> - Typed response data
+ */
+export async function fetchWithRetry<T>(
+  url: string,
+  router: Router,
+  options: RequestInit = {},
+  retries: number = 3,
+  timeoutMs: number = 5000
+): Promise<T> {
+  for (let attempt = 1; attempt <= retries; attempt++) {
+
+    const controller =
+      new AbortController();
+
+    const timeout =
+      setTimeout(() =>
+        controller.abort(),
+        timeoutMs
+      );
+
+    try {
+      const response
+        = await fetch(
+          url,
+          {
+            ...options,
+            signal: controller.signal
+          }
+        );
+
+      clearTimeout(timeout);
+
+      if (!response.ok) {
+
+        await router.navigate(['/PageError']);
+
+        throw new Error(
+          `HTTP error! Status: ${response.status}`
+        );
+
+      }
+
+      // return (await response.json()) as T;
+      return (await response.text()) as T;
+
+    } catch (error) {
+
+      clearTimeout(timeout);
+
+      // AbortError or network error handling
+      if (attempt < retries) {
+
+        console.warn(
+          `Attempt ${attempt} failed. Retrying...`
+        );
+
+      } else {
+        console.error(
+          `All ${retries} attempts failed.`
+        );
+
+        await router.navigate(['/PageError']);
+
+        throw error;
+      }
+    }
+  }
+
+  // This should never be reached
+  throw new Error(
+    "Unexpected fetch error"
+  );
+}
+
+// // --------------------
+// // Example Usage
+// // --------------------
+// interface User {
+//   id: number;
+//   name: string;
+//   email: string;
+// }
+
+// (async () => {
+//   try {
+//     const user = await fetchWithRetry<User>(
+//       "https://jsonplaceholder.typicode.com/users/1",
+//       {
+//         method: "GET",
+//         headers: {
+//           "Content-Type": "application/json"
+//         }
+//       },
+//       3, // retries
+//       3000 // timeout
+//     );
+
+//     console.log("User fetched:", user.name, "-", user.email);
+//   } catch (err) {
+//     console.error("Final fetch error:", err);
+//   }
+// })();
+
+/**
+ *
+ * @param s
+ * @returns
+ */
+export function escapeHtml(
+  s: string
+): string {
+
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+}
+
+
+
+// import fg from 'fast-glob';
+// // import fs from 'fs';
+// import path from 'path';
+// async function loaderA(graphId: string): Promise<Object> {
+
+//     const file = fg.sync(`src/assets/${graphId}.ts`, {}).join('');
+
+//     const baseName = path.basename(path.dirname(file));
+
+//     let componentName: string = "";
+//     baseName.split("-").forEach(ele => {
+//       componentName += ele.substring(0, 1).toUpperCase() + ele.substring(1);
+//     });
+
+
+//     const importPath = file.replace('src', '..\\..\\..\\').replace(/\\/g, '/').replace(".ts", "");
+
+
+//     const results = `() => import('${importPath}').then(m => m.${componentName})`;
+
+//     return Object(results);
+
+//   }
+
+```
+
+### 10. src/ulde/types/
+
+1. index.ts (To be reorganizd)
+```ts
+// src/ulde/types/index.ts
+
+export * from "./context/index";
+export * from "./devtools/index";
+export * from "./diagnostics/index";
+export * from "./frame/index";
+export * from "./lifecycle/index";
+export * from "./plugin/index";
+export * from "./renderer/index";
+export * from "./timing/index";
+
+```
+
+#### 10-1. context/
+
+1. index.ts (To be reorganizd)
 
 ```ts
 // src/ulde/types/context/index.ts
@@ -5580,14 +8507,17 @@ export * from "./ulde-context.types";
 
 ```
 
-##### 8-1-2. udel-context.types.ts
+2. udel-context.types.ts
 ```ts
 // src/ulde/types/context/ulde-context.types.ts
 
-import { ULDEDiagnostic, ULDEDiagnosticLevel } from '@ulde/types/diagnostics';
-import { ULDEFrame } from "@ulde/types/frame";
-import { ULDELifecyclePhase } from '@ulde/types/lifecycle';
-import { ULDEPluginKind } from '@ulde/types/plugin';
+// import { ULDEDiagnostic, ULDEDiagnosticLevel } from '@ulde/types/diagnostics';
+import type{ ULDEDiagnostic, ULDEDiagnosticLevel } from '../diagnostics/ulde-diagnostics.types';
+
+import type{ ULDEFrame } from "../frame/ulde-frame.types";
+import type{ ULDELifecyclePhase } from '../lifecycle/ulde-lifecycle.types';
+// import { ULDEPluginKind } from '@ulde/types/plugin';
+import type{ ULDEPluginKind } from '../plugin/ulde-plugin.types';
 import type Token from 'markdown-it/lib/token.mjs';
 
 // ---------------------------------------------------------
@@ -5742,7 +8672,8 @@ export interface ULDECodeBlockInfo {
  */
 export interface ULDEArtifacts {
   // Navigation
-  toc: ULDETocEntry[];
+  // toc: ULDETocEntry[];
+  toc: ULDETocNode[];
   anchors: ULDEAnchorEntry[];
   sections: ULDESectionInfo[];
 
@@ -5756,17 +8687,39 @@ export interface ULDEArtifacts {
   // Diagnostics
   diagnostics: ULDEDiagnostic[];
 
+  // navigation
+  navigation?: ULDENavigationArtifact;
+
   // Runtime
   frame?: ULDEFrame;
 
   // Plugin Extension Area
   pluginData: Record<string, unknown>;
-}
 
+};
+
+
+
+export interface ULDENavigationArtifact {
+
+  pageId: string;
+
+  scrollPosition: number;
+
+  activeSectionId?: string;
+
+  activeAnchorId?: string;
+}
 
 export interface ULDELayout {
   id: string;
-  type: string;
+  type:
+  | 'book'
+  | 'sidebar'
+  | 'article'
+  | 'api'
+  | 'landing';
+  responsive?: boolean;
   version?: string;
 }
 
@@ -5798,6 +8751,14 @@ export interface ULDEListItemNode extends ULDEAstNodeBase {
 
 export interface ULDETableNode extends ULDEAstNodeBase {
   type: 'table';
+}
+
+export interface ULDETableHeadNode extends ULDEAstNodeBase {
+  type: 'tableHead';
+}
+
+export interface ULDETableBodyNode extends ULDEAstNodeBase {
+  type: 'tableBody';
 }
 
 export interface ULDETableRowNode extends ULDEAstNodeBase {
@@ -5851,11 +8812,34 @@ export interface ULDELinkNodeBase
   title?: string;
 }
 
-export interface ULDEInternalLinkNode
+/** intra-page navigation
+ * replacement of ULDEInternalLinkNode
+ */
+export interface ULDEIntraPageLinkNode
   extends ULDELinkNodeBase {
-
-  type: 'internalLink';
+  type: 'intraPageLink';
 }
+
+/**
+ * maybe for future
+ */
+export interface ULDEInterPageLinkNode
+  extends ULDELinkNodeBase {
+  type: 'interPageLink';
+}
+
+// /**
+//  * renamed as ULDEItraPageLinkNode
+//  * @deprecated
+//  */
+// export interface ULDEInternalLinkNode
+//   extends ULDELinkNodeBase {
+//   type: 'internalLink';
+// }
+
+// export type ULDEInternalLinkNode =
+//   | ULDEIntraPageLinkNode
+//   | ULDEInterPageLinkNode;
 
 // web navigation
 export interface ULDEExternalLinkNode
@@ -5960,6 +8944,8 @@ export interface ULDEComponentNode extends ULDEAstNodeBase {
 
 export interface ULDETocNode extends ULDEAstNodeBase {
   type: 'toc';
+  entry: ULDETocEntry;
+  collapsed?: boolean;
 }
 
 export interface ULDEAnchorNode extends ULDEAstNodeBase {
@@ -6012,6 +8998,8 @@ export type ULDEAstNode =
   | ULDEListNode
   | ULDEListItemNode
   | ULDETableNode
+  | ULDETableHeadNode
+  | ULDETableBodyNode
   | ULDETableRowNode
   | ULDETableCellNode
   | ULDEThematicBreakNode
@@ -6020,13 +9008,14 @@ export type ULDEAstNode =
   | ULDEStrongNode
   | ULDEInlineCodeNode
   | ULDEBreakNode
-  | ULDEInternalLinkNode
+  | ULDEInterPageLinkNode
+  | ULDEIntraPageLinkNode
+  | ULDEExternalLinkNode
   | ULDEImageNode
   | ULDERootNode
   | ULDESectionNode
   | ULDEFrontmatterNode
   | ULDECodeNode
-  | ULDEExternalLinkNode
   | ULDEFenceNode
   | ULDEMathNode
   | ULDEInlineMathNode
@@ -6042,9 +9031,9 @@ export type ULDEAstNode =
 
 ```
 
-#### 8-2. devtools/
+#### 10-2. devtools/
 
-##### 8-2-1. index.ts
+1. index.ts (To be reorganized)
 ```ts
 // src/ulde/types/devtools/index.ts
 
@@ -6052,17 +9041,24 @@ export * from "./ulde-devtools.types";
 
 ```
 
-##### 8-2-2. ulde-devtools.types.ts
+2. ulde-devtools.types.ts
 ```ts
 // src/ulde/types/devtools/ulde-devtools.types.ts
 
-import { ULDEExecutionContext } from "@ulde/types/context";
-import { ULDELifecyclePhase } from "../lifecycle/ulde-lifecycle.types";
+import type {
+  ULDEExecutionContext
+} from "@ulde/types/context";
+import type {
+  ULDELifecyclePhase
+} from "../lifecycle/ulde-lifecycle.types";
 
-import { ULDEPluginKind, ULDEPluginExecutionHook } from "../plugin/ulde-plugin.types";
-import { ULDEFrame } from "@ulde/types/frame";
-import { ULDEPluginTiming } from "@ulde/types/timing";
-import { ULDEDiagnostic } from "@ulde/types/diagnostics";
+import type {
+  ULDEPluginKind,
+  ULDEPluginExecutionHook
+} from "../plugin/ulde-plugin.types";
+import type {
+  ULDEFrame
+} from "@ulde/types/frame";
 
 // ---------------------------------------------------------
 // ULDE DevTools Types
@@ -6150,22 +9146,22 @@ export interface ULDEPluginStatistics {
 
 ```
 
-#### 8-3. diagnostic/
+#### 10-3. diagnostic/
 
-##### 8-3-1. index.ts
+1. index.ts (To be reorganized)
 ```ts
 // src/ulde/types/diagnostic/index.ts
 
-export * from "./ulde-diagnostic.types";
+export * from "./ulde-diagnostics.types";
 
 ```
 
-##### 8-3-2. ulde-diagnostic.types.ts
+2. ulde-diagnostic.types.ts
 ```ts
 // src/ulde/types/diagnostic/ulde-diagnostic.types.ts
 
-import { ULDEPluginKind } from "@ulde/types/plugin";
-import { ULDELifecyclePhase } from "../lifecycle/ulde-lifecycle.types";
+import type{ ULDEPluginKind } from "../plugin/ulde-plugin.types";
+import type{ ULDELifecyclePhase } from "../lifecycle/ulde-lifecycle.types";
 
 
 // ULDE Diagnostics
@@ -6181,9 +9177,9 @@ export interface ULDEDiagnostic {
 
 ```
 
-#### 8-4. frame/
+#### 10-4. frame/
 
-##### 8-4-1. index.ts
+1. index.ts
 ```ts
 // src/ulde/types/frame/index.ts
 
@@ -6191,12 +9187,16 @@ export * from "./ulde-frame.types";
 
 ```
 
-##### 8-4-2. ulde-frame.types.ts
+2. ulde-frame.types.ts
 ```ts
 // src/ulde/types/frame/ulde-frame.types.ts
 
-import { ULDELifecyclePhaseTiming } from "@ulde/types/lifecycle";
-import { ULDEPluginTiming } from "@ulde/types/timing";
+import type {
+  ULDELifecyclePhaseTiming
+} from "../lifecycle/ulde-lifecycle.types";
+import type {
+  ULDEPluginTiming
+} from "../timing/ulde-timing.types";
 
 /** runtime measurements
  * role: execution run record, and a frame is not analytics, so a frame is one exxecution measurement
@@ -6212,9 +9212,9 @@ export interface ULDEFrame {
 
 ```
 
-#### 8-5. lifecycle/
+#### 10-5. lifecycle/
 
-##### 8-5-1. index.ts
+1. index.ts
 ```ts
 // src/ulde/types/lifecycle/index.ts
 
@@ -6222,7 +9222,7 @@ export * from "./ulde-lifecycle.types";
 
 ```
 
-##### 8-5-2. ulde-lifecycle.types.ts
+2. ulde-lifecycle.types.ts
 ```ts
 // src/ulde/types/lifecycle/ulde-lifecycle.types.ts
 
@@ -6246,9 +9246,9 @@ export interface ULDELifecyclePhaseTiming {
 
 ```
 
-#### 8-6. plugin/
+#### 10-6. plugin/ 
 
-##### 8-6-1. index.ts
+1. index.ts (To be reorganized)
 ```ts
 // src/ulde/types/plugin/index.ts
 
@@ -6256,12 +9256,16 @@ export * from "./ulde-plugin.types";
 
 ```
 
-##### 8-6-2. ulde-plugin.types.ts
+2. ulde-plugin.types.ts
 ```ts
 // src/ulde/types/plugin/ulde-plugin.types.ts
 
-import { ULDEExecutionContext, ULDEPageContext, ULDERenderContext } from "@ulde/types/context";
-import { ULDELifecyclePhase } from "@ulde/types/lifecycle";
+import type{
+   ULDEExecutionContext
+   } from "../context/ulde-context.types";
+import type{
+  ULDELifecyclePhase
+} from "../lifecycle/ulde-lifecycle.types";
 
 // ---------------------------------------------------------
 // ULDE Plugin Kinds
@@ -6358,9 +9362,9 @@ export type ULDEPluginExecutionHook =
 
 ```
 
-#### 8-7. renderer/
+#### 10-7. renderer/
 
-##### 8-7-1. index.ts
+1. index.ts
 ```ts
 // src/ulde/types/renderer/index.ts
 
@@ -6368,12 +9372,16 @@ export * from "./ulde-renderer.types";
 
 ```
 
-##### 8-7-2. ulde-renderer.types.ts
+2. ulde-renderer.types.ts
 ```ts
 // src/ulde/types/renderer/ulde-renderer.types.ts
 
-import { ULDEExecutionContext } from "@ulde/types/context";
-import { ULDEDevtoolsSnapshot } from "@ulde/types/devtools";
+import type {
+  ULDEExecutionContext
+} from "@ulde/types/context";
+import type {
+  ULDEDevtoolsSnapshot
+} from "@ulde/types/devtools";
 
 export interface ULDERendererConfig {
   container: HTMLElement;
@@ -6383,10 +9391,10 @@ export interface ULDERendererConfig {
 }
 
 export interface ULDERendererState {
-  modelId?: string;
-  variantId?: string;
-  zoom?: number;
-  rotation?: { x: number; y: number; z: number };
+  // modelId?: string;
+  // variantId?: string;
+  // zoom?: number;
+  // rotation?: { x: number; y: number; z: number };
 
   // ULDE docs rendering
   executionContext?: ULDEExecutionContext;
@@ -6413,9 +9421,9 @@ export interface ULDERendererHandle {
 
 ```
 
-#### 8-8. timing/
+#### 10-8. timing/
 
-##### 8-8-1. index.ts
+1. index.ts (To be reorganized)
 ```ts
 // src/ulde/types/timing/index.ts
 
@@ -6423,12 +9431,17 @@ export * from "./ulde-timing.types";
 
 ```
 
-##### 8-8-2. ulde-timing.types.ts
+2. ulde-timing.types.ts
 ```ts
 // src/ulde/types/timing/ulde-timing.types.ts
 
-import { ULDEPluginKind, ULDEPluginExecutionHook } from "@ulde/types/plugin";
-import { ULDELifecyclePhase } from "../lifecycle/ulde-lifecycle.types";
+import type {
+  ULDEPluginKind,
+  ULDEPluginExecutionHook
+} from "../plugin/ulde-plugin.types";
+import type {
+  ULDELifecyclePhase
+} from "../lifecycle/ulde-lifecycle.types";
 
 
 /**
@@ -6445,706 +9458,3737 @@ export interface ULDEPluginTiming {
 
 ```
 
-#### 8-9. index.ts
-```ts
-// src/ulde/types/index.ts
+### 11. src/ulde/viewer/
 
-export * from "./context/index";
-export * from "./devtools/index";
-export * from "./diagnostics/index";
-export * from "./frame/index";
-export * from "./lifecycle/index";
-export * from "./plugin/index";
-export * from "./renderer/index";
-export * from "./timing/index";
-
-```
-
-### 9. src/ulde/viewer/
-
-#### 9-1. services/
-
-##### 9-1-1. index.ts
-```ts
-// src/ulde/viewer/services/index.ts
-
-export * from "./ulde-renderer.service";
-
-```
-
-##### 9-1-2. ulde-renderer.service.ts
-```ts
-// src/ulde/viewer/services/ulde-renderer.service.ts
-
-import { ElementRef, Injectable } from '@angular/core';
-import { ULDERenderContext, } from '@ulde/types/context';
-import { ULDEDiagnostic } from '@ulde/types/diagnostics';
-import { ULDEFrame } from '@ulde/types/frame';
-import {
-  ULDERendererConfig, ULDERendererEvents, ULDERendererHandle, ULDERendererState
-} from '@ulde/types/renderer';
-
-@Injectable({ providedIn: 'root' })
-export class ULDERendererService {
-  private handle: ULDERendererHandle | null = null;
-
-  init(
-    host: ElementRef<HTMLElement>,
-    size: { width: number; height: number },
-    events?: ULDERendererEvents
-  ): void {
-    const config: ULDERendererConfig = {
-      container: host.nativeElement,
-      width: size.width,
-      height: size.height,
-      backgroundColor: '#ffffff'
-    };
-
-    this.handle = this.createUldeRenderer(config, events);
-    events?.onReady?.();
-  }
-
-  setState(partial: Partial<ULDERendererState>): void {
-    this.handle?.setState(partial);
-  }
-
-  getState(): ULDERendererState | null {
-    return this.handle ? this.handle.getState() : null;
-  }
-
-  highlightDiagnostic(message: string): void {
-    this.handle?.highlightDiagnostic(message);
-  }
-
-  dispose(): void {
-    this.handle?.dispose();
-    this.handle = null;
-  }
-
-  private createUldeRenderer(
-    config: ULDERendererConfig,
-    events?: ULDERendererEvents
-  ): ULDERendererHandle {
-    let state: ULDERendererState = {
-      modelId: '',
-      variantId: undefined,
-      zoom: 1,
-      rotation: { x: 0, y: 0, z: 0 },
-
-      executionContext: undefined,
-      devtoolsSnapshot: undefined
-    };
-
-    // initial placeholder
-    config.container.innerHTML = '<p>ULDE Viewer READY</p>';
-
-    function renderFromContext(renderContext: ULDERenderContext | undefined) {
-      if (!renderContext) return;
-      config.container.innerHTML = renderContext.html;
-      bindInteractivity(config.container);
-
-
-    }
-
-    function renderLifecyclePhase(phase: string | undefined) {
-      // optional: could add a data attribute or small badge
-      if (!phase) {
-        delete config.container.dataset['uldeLifecyclePhase'];
-        return;
-      }
-
-      config.container.dataset['uldeLifecyclePhase'] = phase;
-    }
-
-    function renderDiagnosticsOverlay(diags: ULDEDiagnostic[] | undefined) {
-
-      if (!diags || diags.length === 0) {
-        delete config.container.dataset['uldeDiagnosticsCount'];
-        return;
-      }
-      config.container.dataset['uldeDiagnosticsCount'] = String(diags.length);
-    }
-
-
-    function renderFrameInfo(frame: ULDEFrame | undefined) {
-      // optional: could add timing info; keep minimal for now
-      if (!frame) {
-        delete config.container.dataset['uldeFrameId'];
-        delete config.container.dataset['uldeFrameTimestamp'];
-        return;
-      }
-
-      config.container.dataset['uldeFrameId'] = frame.id;
-      config.container.dataset['uldeFrameTimestamp'] = String(frame.timestamp);
-    }
-
-    function highlightDiagnostic(message: string) {
-      const nodes = config.container.querySelectorAll('.ulde-diagnostic');
-
-      nodes.forEach(n => {
-        if (n.textContent?.includes(message)) {
-          n.classList.add('ulde-diagnostic-highlight');
-
-          setTimeout(() => {
-            n.classList.remove('ulde-diagnostic-highlight');
-          }, 1500);
-        }
-      });
-    }
-
-    function bindInteractivity(container: HTMLElement) {
-      // clear previous listeners by resetting innerHTML already done in renderFromContext
-
-      // add event to highlight active section on scroll
-      const sections = Array.from(container.querySelectorAll('section'));
-
-      window.addEventListener('scroll', () => {
-        const scrollPos = window.scrollY;
-
-        for (const section of sections) {
-          const rect = section.getBoundingClientRect();
-          if (rect.top <= 100 && rect.bottom >= 100) {
-            section.classList.add('active');
-          } else {
-            section.classList.remove('active');
-          }
-        }
-      });
-
-      // add event to highlight TOC entry for active section
-      const tocLinks = Array.from(container.querySelectorAll('.ulde-toc a'));
-
-      window.addEventListener('scroll', () => {
-        const scrollPos = window.scrollY;
-
-        tocLinks.forEach(link => {
-          const href = link.getAttribute('href');
-          if (!href) return;
-
-          const target = container.querySelector(href);
-          if (!target) return;
-
-          const rect = target.getBoundingClientRect();
-          if (rect.top <= 100 && rect.bottom >= 100) {
-            link.classList.add('active');
-          } else {
-            link.classList.remove('active');
-          }
-        });
-      });
-
-
-      // TOC links: .ulde-toc a[href="#section-id"]
-      container.querySelectorAll('.ulde-toc a').forEach(a => {
-        a.addEventListener('click', ev => {
-          ev.preventDefault();
-          const href = (ev.currentTarget as HTMLAnchorElement).getAttribute('href');
-          if (!href) return;
-          const target = container.querySelector(href);
-          if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        });
-      });
-
-      // Anchors: a[data-ulde-anchor="id"]
-      container.querySelectorAll('a[data-ulde-anchor]').forEach(a => {
-        a.addEventListener('click', ev => {
-          ev.preventDefault();
-          const id = (ev.currentTarget as HTMLElement).getAttribute('data-ulde-anchor');
-          if (!id) return;
-          const target = container.querySelector(`#${id}`);
-          if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        });
-      });
-
-      // Demo blocks: .ulde-demo[data-demo-code]
-      container.querySelectorAll('.ulde-demo').forEach(demo => {
-        demo.addEventListener('click', () => {
-          const code = demo.getAttribute('data-demo-code');
-          if (!code) return;
-          try {
-            const fn = new Function('console', code);
-            fn(console);
-            // console.log('[ULDE Demo] Running code:', code);
-            // // eslint-disable-next-line no-eval
-            // eval(code);
-          } catch (err) {
-            console.error('[ULDE Demo] Error running code:', err);
-          }
-        });
-      });
-
-
-
-
-    }
-
-
-    const bindNavigate = (container: HTMLElement) => {
-
-      // const handleNavigate = (e: any) => {
-      //   const pageId = e.detail.pageId;
-
-      //   const executionContext = state.executionContext;
-      //   if (!executionContext) return;
-      //   executionContext.page.pageId = pageId;
-
-      //   this.handle?.setState({ ...state, executionContext });
-
-      //   console.log(`Log: [UldeRendererService] bindNavigate pageId=`, pageId);
-
-      // };
-
-      // container.addEventListener('ulde:navigate', handleNavigate);
-    }
-
-
-    return {
-      setState(partial: Partial<ULDERendererState>) {
-        state = { ...state, ...partial };
-
-
-        if (state.executionContext !== undefined) {
-        // if (partial.executionContext !== undefined) {
-          renderFromContext(state.executionContext?.render);
-
-          // internal docrouting
-          config.container.addEventListener('ulde:navigate', (e: any) => {
-            const pageId = e.detail.pageId;
-
-            const executionContext = state.executionContext;
-            if (!executionContext) return;
-            executionContext.page.pageId = pageId;
-
-            this.setState({ ...state, executionContext });
-
-            console.log(`Log: [UldeRendererService] bindNavigate pageId=`, pageId, state);
-
-          });
-
-
-
-        }
-
-        // if (partial.renderContext !== undefined) {
-        //   renderFromContext(state.renderContext);
-        // }
-
-        // if (partial.currentLifecyclePhase !== undefined) {
-        //   renderLifecyclePhase(state.currentLifecyclePhase);
-        // }
-
-        // if (partial.diagnostics !== undefined) {
-        //   renderDiagnosticsOverlay(state.diagnostics);
-        // }
-
-        // if (partial.frame !== undefined) {
-        //   renderFrameInfo(state.frame);
-        // }
-
-        events?.onStateChange?.(state);
-      },
-
-      getState() {
-        return state;
-      },
-
-
-      highlightDiagnostic(message: string) {
-        highlightDiagnostic(message);
-      },
-
-      dispose() {
-        config.container.innerHTML = '';
-        // delete config.container.dataset['uldeLifecyclePhase'];
-        // delete config.container.dataset['uldeDiagnosticsCount'];
-        // delete config.container.dataset['uldeFrameId'];
-        // delete config.container.dataset['uldeFrameTimestamp'];
-      }
-    };
-  }
-}
-
-```
-
-#### 9-2. styles/
-
-##### 9-2-1. ulde-viewer-base.scss
-```scss
-// src/ulde/viewer/styles/ulde-viewer-base.scss
-
-/* This file defines the global look of ULDE pages */
-
-:root {
-  --ulde-font: 'Segoe UI', Roboto, sans-serif;
-  --ulde-bg: #ffffff;
-  --ulde-text: #222222;
-  --ulde-accent: #0078d4;
-  --ulde-border: #e0e0e0;
-  --ulde-muted: #666666;
-
-  --ulde-section-spacing: 2rem;
-  --ulde-heading-spacing: 1.2rem;
-  --ulde-paragraph-spacing: 0.75rem;
-
-  --ulde-demo-bg: #f5f7fa;
-  --ulde-demo-border: #d0d7e0;
-
-  --ulde-diagnostic-info: #0078d4;
-  --ulde-diagnostic-warn: #e6a100;
-  --ulde-diagnostic-error: #d83b01;
-}
-
-ulder-viewer,
-.ulde-viewer-root {
-  font-family: var(--ulde-font);
-  background: var(--ulde-bg);
-  color: var(--ulde-text);
-  line-height: 1.6;
-  padding: 1rem;
-}
-
-
-```
-
-##### 9-2-2. ulde-viewer-components.scss
-```scss
-// src/ulde/viewer/styles/ulde-viewer-components.scss
-
-/* This file styles ULDE AST ouput */
-
-/* Headings */
-.ulde-section > h1,
-.ulde-section > h2,
-.ulde-section > h3 {
-  margin-top: var(--ulde-heading-spacing);
-  margin-bottom: var(--ulde-heading-spacing);
-  font-weight: 600;
-}
-
-/* Paragraphs */
-.ulde-paragraph {
-  margin-bottom: var(--ulde-paragraph-spacing);
-}
-
-/* TOC */
-.ulde-toc {
-  border-left: 3px solid var(--ulde-accent);
-  padding-left: 1rem;
-  margin-bottom: 2rem;
-}
-
-.ulde-toc a {
-  display: block;
-  color: var(--ulde-accent);
-  text-decoration: none;
-  margin-bottom: 0.25rem;
-}
-
-.ulde-toc a:hover {
-  text-decoration: underline;
-}
-
-/* Anchors */
-a[data-ulde-anchor] {
-  cursor: pointer;
-  color: var(--ulde-accent);
-}
-
-/* Demo Blocks */
-.ulde-demo {
-  background: var(--ulde-demo-bg);
-  border: 1px solid var(--ulde-demo-border);
-  padding: 1rem;
-  margin: 1rem 0;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.ulde-demo:hover {
-  background: #eef2f7;
-}
-
-```
-
-##### 9-2-3. ulde-viewer-theme-dark.scss
-```scss
-// src/ulde/viewer/styles/ulde-viewer-theme-dark.scss
-
-/* Dark theme (default) */
-
-[data-theme="dark"] {
-  --ulde-bg: #1e1e1e;
-  --ulde-text: #e0e0e0;
-  --ulde-accent: #4da3ff;
-  --ulde-border: #333333;
-  --ulde-muted: #aaaaaa;
-
-  --ulde-demo-bg: #2a2d2e;
-  --ulde-demo-border: #3a3d3e;
-}
-
-```
-
-##### 9-2-4. ulde-viewer-theme-light.scss
-```scss
-// src/ulde/viewer/styles/ulde-viewer-theme-light.scss
-
-
-/* Light theme (default) */
-
-[data-theme="light"] {
-  --ulde-bg: #ffffff;
-  --ulde-text: #222222;
-  --ulde-accent: #0078d4;
-  --ulde-border: #e0e0e0;
-  --ulde-muted: #666666;
-
-  --ulde-demo-bg: #f5f7fa;
-  --ulde-demo-border: #d0d7e0;
-}
-
-```
-
-#### 9-3. index.ts
+1. index.ts (To be reorganized)
 ```ts
 // src/ulde/viewer/index.ts
 
 export * from "./services";
+export * from "./theme-toggle";
 export * from "./ulde-viewer";
+export * from "./ulde-popup-graph.directive";
+export * from "./ulde-popup-mermaid.directive";
+export * from "./ulde-viewer-toc-resizer.directive";
+```
+
+2. ulde-popup-graph.directives.ts
+```ts
+// src/ulde/viewer/ulde-popup-graph.directives.ts
+
+import {
+  Directive,
+  input,
+  ComponentRef,
+  ViewContainerRef,
+  effect
+} from '@angular/core';
+
+import { UldeSceneRegistryService } from '@ulde/viewer/services';
+
+@Directive({
+  selector: '[UldePopupGraphDirective]',
+})
+export class UldePopupGraphDirective {
+
+  $graphId = input<string | null>(null);
+  $isVisible = input<boolean>(false);
+  private componentRef: ComponentRef<any> | null = null;
+
+  constructor(
+    public vcr: ViewContainerRef,
+    private sceneRegistry: UldeSceneRegistryService,
+  ) {
+
+    effect(() => {
+
+      // console.log(`Effect: Directive for ID=${this.$graphId()}`);
+
+      const id = this.$graphId();
+      if (!id) return;
+
+      if (!this.$isVisible()) {
+        this.vcr.clear();
+        this.componentRef?.destroy();
+        this.componentRef = null;
+      }
+
+      // console.log(`Effect: Directive for ID=${this.$graphId()}`);
+
+      this.sceneRegistry.inject(id, this.vcr);
+
+    });
+  }
+}
 
 ```
 
-#### 9-3. ulde-viewer.html
+3. ulde-popup-image.directives.ts
+```ts
+// src/ulde/viewer/ulde-popup-image.directives.ts
+
+import {
+  Directive,
+  input,
+  effect,
+  ElementRef,
+} from '@angular/core';
+
+import { ContentEngineService } from '@ulde/engine';
+
+@Directive({
+  selector: '[UldePopupImageDirective]',
+
+})
+export class UldePopupImageDirective {
+
+  $imageId = input<string | null>(null);
+  $isVisible = input<boolean>(false);
+
+  constructor(
+    private host: ElementRef<HTMLElement>,
+    // private mermaidService: UldePopupMermaidService,
+    private contentEngine: ContentEngineService,
+
+  ) {
+
+    effect(() => {
+
+      // console.log(`Effect: Directive for ID=${this.$graphId()}`);
+
+      const id = this.$imageId();
+      if (!id) return;
+
+      if (!this.$isVisible()) {
+        // host.nativeElement.innerHTML = '';
+        console.warn(`[UldePopupImageDirective] $isVisible()`, this.$isVisible());
+        return;
+      }
+
+      // console.log(`Effect: Directive for ID=${this.$graphId()}`);
+
+      this.contentEngine.loadImage(id).then(image => {
+        if (!image) {
+          console.error(`[UldePopupImageDirective] image file not resolved`, id);
+          return;
+        };
+
+        host.nativeElement.appendChild(image);
+
+      });
+
+    });
+  }
+}
+
+```
+
+4. ulde-popup-mermaid.directives.ts
+```ts
+// src/ulde/viewer/ulde-popup-mermaid.directives.ts
+
+import {
+  Directive,
+  input,
+  effect,
+  ElementRef,
+} from '@angular/core';
+
+import { ContentEngineService } from '@ulde/engine';
+import { UldePopupMermaidService } from '@ulde/viewer/services/ulde-popup-mermaid.service';
+
+@Directive({
+  selector: '[UldePopupMermaidDirective]',
+
+})
+export class UldePopupMermaidDirective {
+
+  $mermaidId = input<string | null>(null);
+  $isVisible = input<boolean>(false);
+
+  constructor(
+    private host: ElementRef<HTMLElement>,
+    private mermaidService: UldePopupMermaidService,
+    private contentEngine: ContentEngineService,
+
+  ) {
+
+    effect(() => {
+
+      // console.log(`Effect: Directive for ID=${this.$graphId()}`);
+
+      const id = this.$mermaidId();
+      if (!id) return;
+
+      if (!this.$isVisible()) {
+        // host.nativeElement.innerHTML = '';
+        console.warn(`[UldePopupMermaidDirective] $isVisible()`, this.$isVisible());
+        return;
+      }
+
+      // console.log(`Effect: Directive for ID=${this.$graphId()}`);
+
+      this.contentEngine.loadMermaid(id).then(f => {
+        if (!f) {
+          console.error(`[UldePopupMermaidDirective] mermaid file not resolved`, id);
+          return;
+        };
+        // console.log(`[UldePopupMermaidDirective] mermaid file `, f);
+        // host.nativeElement.innerHTML = f;
+
+
+        // mermaid.initialize(ULDEMermaidDarkThemeConfig);
+
+        // // const el = document.querySelector('#diagram');
+
+        // const drawDiagram = async () => {
+
+        //   const { svg, bindFunctions } = await mermaid.render('graphDiv', f);
+        //   host.nativeElement.innerHTML = svg;
+        //   bindFunctions?.(host.nativeElement); // Attach events if defined
+        // };
+
+        // drawDiagram().then(v => console.log(v));
+
+
+        mermaidService.mermaidRender(f, host.nativeElement);
+
+
+      });
+
+    });
+  }
+}
+
+```
+
+5. ulde-viewer-toc-resizer.directive.ts
+```ts
+// src/ulde/viewer/ulde-viewer-toc-resizer.directive.ts
+
+import {
+  Directive,
+   ElementRef,
+   HostListener,
+   Renderer2
+   } from '@angular/core';
+
+@Directive({
+  selector: '[uldeViewerTocResizerDirective]',
+})
+export class UldeViewerTocResizerDirective {
+
+  // The TOC container of which width are to be modified
+  // $viewerTocResizer = input<HTMLElement | null>(null);
+
+  private resizer!: HTMLElement | null;
+  private toc!: ParentNode | null;
+  private isResizing = false;
+  private minWidth = 200;
+  private maxWidth = 350;
+
+  constructor(
+    private resizerRef: ElementRef<HTMLElement>,
+    private renderer: Renderer2
+  ) { }
+
+  // -------------------------------
+  // Start resizing
+  // -------------------------------
+  @HostListener('mousedown', ['$event'])
+  onMouseDown(event: MouseEvent) {
+
+    this.resizer = this.resizerRef.nativeElement;
+
+    if (!this.resizer) return;
+
+    this.toc = this.resizer.parentElement as HTMLElement;
+
+    this.isResizing = true;
+
+    console.log(
+      `[Resizer]`,
+      `\n\tresizer=`, this.resizer,
+      `\n\ttoc=`, this.toc,
+    )
+
+    this.renderer.setStyle(this.toc, 'cursor', 'e-resize');
+    this.renderer.setStyle(this.resizer, 'background', '#4a87f8');
+    this.renderer.setStyle(this.resizer, 'width', '6px');
+
+    event.preventDefault();
+  }
+
+  // -------------------------------
+  // Resize as mouse moves
+  // (document-level listener)
+  // -------------------------------
+  @HostListener('document:mousemove', ['$event'])
+  onMouseMove(event: MouseEvent) {
+
+    if (!this.isResizing) return;
+
+    const newWidth = event.clientX;
+
+    if (newWidth > this.minWidth && newWidth < this.maxWidth) {
+
+      console.log('[Resizer]  newWidth=', newWidth);
+
+      this.renderer.setStyle(this.toc, 'width', `${newWidth}px`);
+
+    }
+  }
+
+  // -------------------------------
+  // Stop resizing
+  // (document-level listener)
+  // -------------------------------
+  @HostListener('document:mouseup')
+  onMouseUp() {
+
+    if (!this.isResizing) return;
+
+    this.isResizing = false;
+
+    this.renderer.removeStyle(this.toc, 'cursor');
+    this.renderer.setStyle(this.resizer, 'background', 'transparent');
+    this.renderer.setStyle(this.resizer, 'width', '6px');
+
+  }
+}
+
+```
+
+6. ulde-viewer.html
 ```html
 <!-- src/ulde/viewer/ulde-viewer.html -->
 
-  <div class="ulde-markdown-viewer">
-    <div #markdownHost class="markdown-host"></div>
+
+<div #uldeViewerContainer class="ulde-viewer-container">
+
+  <div class="ulde-viewer-marrkdown-container">
+
+    <header class="ulde-viewer-header">
+      <ulde-viewer-theme-toggle ($onThemeChanged)="onThemeChanged($event)"></ulde-viewer-theme-toggle>
+      <h3>Markdown Documentation System - ULDE Model 06</h3>
+      <div class="header-button-container">
+        <button (click)="lastVisitedPage()" [title]=`${$lastVisitedPageId()}`>
+          <strong>←</strong> Last Visited Page
+        </button>
+        <button (click)="indexPage()" title="docs/index">
+          Index Page<strong>→</strong>
+        </button>
+      </div>
+    </header>
+
+    <hr>
+    <div class="ulde-viewer-body">
+
+      <aside class="ulde-viewer-toc" #viewerToc>
+
+        <!-- Resizer (layout-level, not inside scroll container) -->
+        <div uldeViewerTocResizerDirective class="viewer-toc-resizer"></div>
+
+        <!-- Title -->
+        <h3>Page: {{ `${$currentPageId()}` }}</h3>
+        <h3 [style.padding-left.px]="7">Table of Contents</h3>
+
+        <!-- OVERLAY (layout-level, above scroll container) -->
+        <div #viewerTocOverlay class="viewer-toc-overlay hidden"></div>
+
+        <!-- SCROLL CONTAINER -->
+        <div class="toc-host-container">
+          <!-- RENDER CONTAINER -->
+          <ul class="toc-host">
+            @for (node of $tocTree(); track node.entry.id) {
+            <ng-container *ngTemplateOutlet="tocNode; context: { $implicit: node }">
+            </ng-container>
+            }
+          </ul>
+        </div>
+
+      </aside>
+
+      <!-- Markdwon Content -->
+      <main class="ulde-viewer-main">
+
+        <div #markdownHostOverlay class="ulde-markdown-host-overlay hidden"></div>
+
+        <div class="markdown-progress-bar">
+          <div class="progress-bar_fill" [style.width.%]="scrollPercent()"></div>
+        </div>
+        <div #markdownHostContainer class="markdown-host-container">
+          <div #markdownHost class="markdown-host"></div>
+        </div>
+      </main>
+
+    </div>
+
   </div>
 
+  <div class="ulde-viewer-devtools-container" [class.hidden]="$visibilityDevtools()==='hidden' ? true : false">
+    <ulde-devtools [$devtoolsSnapshot]="$devtoolsSnapshot()"></ulde-devtools>
+  </div>
+
+</div>
+
+
+<ng-template #tocNode let-node>
+  <li class="toc-item" [style.padding-left.px]="(node.entry.depth - 1) * 2"
+    [class.active]="$activeHeading() === node.entry.id" [class.parent-active]="isParentActive(node)">
+
+    <div class="toc-line">
+
+      @if (node.children.length > 0) {
+      <button class="toc-collapse-btn" (click)="node.collapsed = !node.collapsed">
+        {{ node.collapsed ? '▶' : '▼' }}
+      </button>
+      } @else {
+      &nbsp;&nbsp;&nbsp;
+      <!-- &nbsp; -->
+      }
+
+      <a (click)="scrollTo(hostContainerRef.nativeElement, node.entry.id)" [title]="'intraPageLink: '+ node.entry.id">
+        {{ node.entry.text }}
+      </a>
+    </div>
+
+    @if (!node.collapsed && node.children.length > 0) {
+    <ul class="toc-children">
+      @for (child of node.children; track child.entry.id) {
+      <ng-container *ngTemplateOutlet="tocNode; context: { $implicit: child }"></ng-container>
+      }
+    </ul>
+    }
+  </li>
+</ng-template>
+
+
+@if($isGraphVisible()){
+
+  <div class="overlay">
+    <div class="popup">
+      <button class="button-close" (click)="closePopupGraph()">Close(X)</button>
+      <div UldePopupGraphDirective [$graphId]="$graphId()" [$isVisible]="$isGraphVisible()"></div>
+    </div>
+  </div>
+
+} @else {}
+
+
+
+@if($isMermaidVisible()){
+
+  <div class="overlay">
+    <div class='ulde-popup-mermaid'>
+      <button class="button-close" (click)="closePopupMermaid()">Close(X)</button>
+      <div  UldePopupMermaidDirective [$mermaidId]="$mermaidId()" [$isVisible]="$isMermaidVisible()"></div>
+    </div>
+  </div>
+
+} @else {}
+
+
+
+@if($isImageVisible()){
+
+  <div class="overlay">
+    <div class='ulde-popup-image'>
+      <button class="button-close" (click)="closePopupImage()">Close(X)</button>
+      <div  UldePopupImageDirective [$imageId]="$imageId()" [$isVisible]="$isImageVisible()"></div>
+    </div>
+  </div>
+
+} @else {}
 
 ```
 
-#### 9-4. ulde-viewer.scss
+7. ulde-viewer.scss
 ```scss
 // src/ulde/viewer/ulde-viewer.scss
 
-/* Import ulde-viwer styles */
-// @use './styles/ulde-viewer-base.scss';
-// @use './styles/ulde-viewer-components.scss';
-// @use './styles/ulde-viewer-diagnostics.scss';
-// @use './styles/ulde-viewer-theme-light.scss';
-// @use './styles/ulde-viewer-theme-dark.scss';
+@keyframes borderActiveFfadeOut {
+  0% {
+    // opacity: 1;
+    border: 0.1rem solid var(--text-color); //var(--bg-color);
+    border-radius: 5px;
+  }
 
-// .ulde-pane-container {
-//   display: flex;
-//   flex-direction: column;
-// }
+  60% {
+    // opacity: 1;
+    border: 0.1rem solid var(--text-color); //var(--bg-color);
+    border-radius: 5px;
+  }
 
-.ulde-markdown-viewer {
+  80% {
+    border: 0.1rem solid var(--bg-color); //var(--bg-color);
+    border-radius: 5px;
+  }
+
+  100% {
+    // opacity: 0;
+    border: 0.0rem solid var(--bg-color); //var(--bg-color);
+    border-radius: 5px;
+  }
+}
+
+@keyframes tocActiveFade {
+  from {
+    background: rgba(0, 120, 212, 0.15);
+  }
+
+  to {
+    background: transparent;
+  }
+}
+
+:root {
+  position: fixed;
+  height: 100vh;
+  font-family: var(--font-family);
+
+  background-color: var(--bg-color);
+  border-color: var(--border-color);
+  color: var(--text-color);
+
+  transition:
+    background-color 0.8s ease-in-out,
+    color 0.8s ease-in-out,
+    border-color 0.8s ease-in-out;
+}
+
+.ulde-viewer-container {
+  position: relative;
+  flex: 1;
+  border-color: var(--border-color);
+  color: var(--text-color);
+  background-color: var(--bg-color);
+
+}
+
+.ulde-viewer-markdown-container {
   display: flex;
+  flex: 1;
 
-  .markdown-host {
-    padding-left: 15px;
-    min-height: 400px;
+}
+
+
+.ulde-viewer-header {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  height: 10vh;
+
+  .header-button-container {
+    position: position;
+    display: flex;
+    flex-direction: column;
+    padding-left: 3rem;
+    // right: 0;
+    align-content: center;
+    width: fit-content;
+
+    button {
+      text-align: center;
+      border-radius: 10px;
+      margin-top: 5px;
+      // margin-bottom: 3px;
+      border: solid 2px var(--border-color);
+      color: var(--text-color);
+      background-color: var(--bg-color);
+      transition:
+        all 0.8s ease-in-out;
+
+      &:hover {
+        color: var(--link-hover-color);
+        border: solid 2px var(--link-hover-color);
+        scale: 1.05;
+      }
+    }
+  }
+
+}
+
+.ulde-viewer-body {
+  position: relative;
+  display: flex;
+  height: 85vh;
+  overflow: hidden;
+  margin: 0px;
+
+}
+
+// Viewer TOC
+aside.ulde-viewer-toc {
+  /* anchor for resizer + overlay */
+  position: relative;
+  z-index: var(--z-base);
+  width: 250px;
+  min-width: 200px;
+  max-width: 350px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow: hidden;
+
+  /* wrapper scrolls now */
+  font-size: 13px;
+  border-right: 3px solid var(--ap-border);
+  background: var(--bg-color);
+  color: var(--text-color);
+  cursor: default;
+  margin: 0px 5px;
+
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease,
+    border-color 0.4s ease;
+
+  a {
+    display: inline-table;
+    color: var(--link-color);
+    transition: color 0.25s ease;
+
+    &:hover {
+      color: var(--link-hover-color);
+      text-decoration: underline;
+    }
+  }
+
+  &:active {
+    animation-name: borderActiveFfadeOut;
+    animation-duration: 2.0s;
+  }
+
+}
+
+/* ---------------------------------------------------------
+   Resizer (must stay above everything)
+--------------------------------------------------------- */
+.viewer-toc-resizer {
+  position: absolute;
+  z-index: var(--z-control);
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: ew-resize;
+  background: transparent;
+  transition: background-color 0.2s ease;
+  /* ABOVE overlay + wrapper */
+
+  &:hover {
+    background: var(--accent-color); //#0078d4;
+  }
+}
+
+
+.viewer-toc-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-color);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease-out;
+  z-index: var(--z-overlay);
+  /* ABOVE wrapper */
+
+  &.visible {
+    opacity: 1;
+  }
+
+  &.hidden {
+    opacity: 0;
+  }
+
+}
+
+/*toc scroll container*/
+.toc-host-container {
+  position: relative;
+  z-index: var(--z-scroll-content);
+  /* anchor for overlay */
+  overflow: auto;
+  height: 82%; //calc(90vh - 200px);//calc(85vh - 160px);
+  padding-right: 6px;
+
+  // z-index: 1;
+}
+
+
+/* ---------------------------------------------------------
+   TOC Items
+--------------------------------------------------------- */
+
+.toc-host {
+  list-style: none;
+  padding-left: 5px;
+  margin: 0;
+
+}
+
+.toc-item {
+  list-style: none;
+  margin: 3px 0px;
+
+  a {
+    text-decoration: none;
+    color: var(--text-color);
 
   }
 
 }
 
+/* Active heading */
+.toc-item.active {
+  position: relative;
+  font-weight: bold;
+  color: var(--accent-color); //#0078d4;
+  animation: tocActiveFade 0.25s ease-out;
+
+  a {
+    color: var(--accent-color); //#0078d4;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: -6px;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(accent-color); //#0078d4;
+    border-radius: 2px;
+  }
+}
+
+/* Parent of active heading */
+.toc-item.parent-active {
+  background: var(--ap-hoveer); // rgba(0, 120, 212, 0.08);
+  border-radius: 4px;
+  transition: background 0.25s ease;
+}
+
+.toc-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+}
+
+.toc-collapse-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-color);
+  cursor: pointer;
+  font-size: 10px;
+  padding: 0;
+  margin: 0;
+  opacity: 0.6;
+  transition: opacity 0.6s ease;
+
+  &:hover {
+    opacity: 1;
+    scale: 1.05;
+  }
+}
+
+.toc-children {
+  margin: 0;
+  padding-left: 10px;
+  list-style: none;
+  transition: all 0.25s ease;
+}
+
+// Viewer Main
+main.ulde-viewer-main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  z-index: var(--z-base);
+  overflow: hidden;
+  // padding: 2rem;
+  border: 1px solid var(--ap-border);
+  background: var(--bg-color);
+  color: var(--text-color);
+
+  min-width: 0; // new
+  min-height: 0; // new
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease;
+
+}
+
+/* progress bar*/
+.markdown-progress-bar {
+  position: relative;
+  width: 100%;
+  height: 1.0vh;
+  background: var(--ap-border);
+
+  .progress-bar_fill {
+    height: 100%;
+    background: var(--accent-color);
+  }
+}
+
+/* markdown host container*/
+.markdown-host-container {
+  position: relative; // ensure overlay absolute works
+  z-index: var(--z-scroll-content);
+  display: flex;
+  height: 100%;
+  overflow: auto; // only scroll container
+
+  &:active {
+    animation-name: borderActiveFfadeOut;
+    animation-duration: 2.0s;
+  }
+
+}
+
+/*markdwon host overlay*/
+.ulde-markdown-host-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-color);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease-out;
+  z-index: var(--z-overlay);
+  /* ABOVE wrapper */
+
+  &.visible {
+    opacity: 1;
+  }
+
+  &.hidden {
+    opacity: 0;
+  }
+}
+
+/*markdown host*/
+.markdown-host {
+  position: relative;
+  flex: 1;
+  padding: 10px 10px;
+  width: 100%;
+
+  transition:
+    all 0.8s ease-in-out;
+
+}
+
+
+/* Ensure headings don't hide under the fixed header */
+.markdown-host h1,
+.markdown-host h2,
+.markdown-host h3,
+.markdown-host h4,
+.markdown-host h5,
+.markdown-host h6 {
+  scroll-margin-top: 50px; // 80 original adjust if needed
+
+
+}
+
+.ulde-viewer-devtools-container {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 650px;
+  height: 90vh;
+  background: var(--bg-color);
+  color: var(--text-color);
+
+  border-radius: 8px 8px 8px 8px;
+  padding: 12px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(6px);
+  opacity: 1.0;
+  visibility: visible;
+
+  transition:
+    all 0.4s 0.7s ease-in-out;
+
+  &.hidden {
+    // padding: 0;
+    display: flex;
+    flex-direction: column;
+    width: 0%;
+    height: 0%;
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+// popup-directive specific
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+  text-align: center;
+  background: rgb(0, 0, 0, 0.5);
+  pointer-events: auto; // alow interaction
+  animation: fadeIn 0.3s ease-in-out;
+
+
+}
+
+.popup {
+  position: fixed;
+  top: 20px;
+  left: 0px;
+  // transform: translate(-50%, -0%);
+  height: 400px;
+  width: 400px;
+  align-content: center;
+  overflow-y: auto;
+  padding: 24px;
+  border-radius: 8px;
+  background: --var(--bg-color);
+  color: --var(--text-color);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+  pointer-events: auto;
+}
+
+.button-close {
+  position: absolute;
+  // position: sticky;
+  bottom: 0;
+  right: 10px;
+  // left:10px;
+  color: red;
+  text-align: center;
+  font-weight: bolder;
+  background: rgba(5, 0, 16, 0.8);
+  padding: 8px 0;
+  z-index: 1000;
+  cursor: pointer;
+}
+
+/* Close button */
+.popup-close {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: red;
+  border: 0.1em solid lime;
+  border-radius: 5px;
+  font-size: 18px;
+  cursor: pointer;
+  color: #333;
+  z-index: 1000;
+}
+
+.ulde-popup-mermaid, .ulde-popup-image {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  vertical-align: center;
+
+  top: 20%;
+  left: 20%;
+
+  // align-content: ;
+  width: 40%;
+  height: 40%;
+  background: var(--bg-color);
+  color: var(--text-color);
+  border: --var(--ap-border);
+}
+
+
+/* Fade-in animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 ```
 
-#### 9-5. ulde-viewer.ts
+8. ulde-viewer.ts
 ```ts
 // src/ulde/viewer/ulde-viewer.ts
 
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, effect, input, output, signal, computed } from '@angular/core';
-import { ULDEDevtools, ULDEDevtoolsService } from '@ulde/devtools';
-import { ULDEFrame } from '@ulde/types/frame';
-import type { ULDERendererState } from '@ulde/types/renderer';
-import { ULDERendererService } from '@ulde/viewer/services';
-import { isBrowser } from '../../app/global.utils/global.utils';
+/**
+ * Key Ownership
+ * Page Restoration
+ * Rneder markdow file
+ *
+ */
+
+import { NgTemplateOutlet, } from '@angular/common';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  OnDestroy,
+  // Signal,
+  OnInit,
+  ViewChild,
+  computed,
+  effect,
+  input,
+  signal
+} from '@angular/core';
+
+import { ULDEDevtools } from '../devtools/ulde-devtools';
+import type{ ULDETocNode } from '../types/context/ulde-context.types';
+import type{ ULDEDevtoolsSnapshot, } from '../types/devtools/ulde-devtools.types';
+
+import { isBrowser } from '@ulde/tools';
+import type { ULDERendererState } from '../types/renderer';
+import { UldeOverlayService, } from './services/ulde-overlay.service';
+import { UldePageRestorationService, } from './services/ulde-page-restoration.service';
+import { ULDERendererService, } from './services/ulde-renderer.service';
+import { UldeScrollspyService, } from './services/ulde-scrollspy.service';
+import { UldeViewerThemeToggle } from './theme-toggle/ulde-viewer-theme-toggle';
+import { UldePopupGraphDirective, } from './ulde-popup-graph.directive';
+import { UldePopupMermaidDirective } from './ulde-popup-mermaid.directive';
+import { UldeViewerTocResizerDirective, } from './ulde-viewer-toc-resizer.directive';
+
+import { UldePopupImageDirective } from './ulde-popup-image.directive';
+import { ULDE_DEFAULT_PAGE_ID } from '../constants/ulde-constant';
 
 @Component({
   selector: 'ulde-viewer',
   standalone: true,
   imports: [
-    // ULDEDevtools
+    UldeViewerTocResizerDirective,
+    ULDEDevtools,
+    NgTemplateOutlet,
+    UldeViewerThemeToggle,
+    UldePopupGraphDirective,
+    UldePopupMermaidDirective,
+    UldePopupImageDirective,
+    // RouterOutlet
   ],
   templateUrl: 'ulde-viewer.html',
   styleUrl: 'ulde-viewer.scss',
 })
-export class UldeViewer implements AfterViewInit, OnDestroy {
+export class UldeViewer implements
+  AfterViewInit,
+  OnInit,
+  OnDestroy {
+
+  // Aside - TOC
+  @ViewChild('viewerTocOverlay', { static: true })
+  tocOverlayRef!: ElementRef<HTMLElement>;
+  @ViewChild('viewerToc', { static: true })
+  tocRef!: ElementRef<HTMLElement>;
+
+  // Main - Markdown
+  @ViewChild('markdownHostContainer', { static: true })
+  hostContainerRef!: ElementRef<HTMLElement>;
+  @ViewChild('markdownHostOverlay', { static: true })
+  hostOverlayRef!: ElementRef<HTMLElement>;
   @ViewChild('markdownHost', { static: true })
   hostRef!: ElementRef<HTMLElement>;
 
-  // Full renderer state comes in as a signal input
-  $rendererState = input<ULDERendererState>();
+  $initialPageId = signal<string | null>(null);
 
-  $currentRendererState = signal(this.$rendererState());
-
+  // $initialPageLoad = computed<{ id: string | null, reloadCount: number }>(() => {
+  //   return { id: this.$initialPageId(), reloadCount: this.$reload() };
+  // });
   // $reload = signal<number>(0);
-  // $currentRendererState = computed(() => {  return { state: this.$rendererState(), reload: this.$reload() } });
 
-  $ready = output<void>();
-  $error = output<Error>();
-  $stateChange = output<ULDERendererState>();
 
+  private $currentRendererState = signal<ULDERendererState | null>(null);
+
+  private $interpageId = signal<string | null>(null);
+
+  $currentPageId = signal<string | null>(null);
+
+  $lastVisitedPageId = signal<string | null>(null);
+
+  //TOC
+  $viewerTocResizer = signal<HTMLElement | null>(null);
+
+  private $toc = signal<ULDETocNode[] | null>(null);
+  readonly $tocTree = computed<ULDETocNode[] | null>(() =>
+    this.$toc()
+  );
+
+  readonly $activeHeading = computed<string | null>(() =>
+    this.scrollSpy.$activeHeading()
+  );
+
+  // theme
+  $onThemeChanged = input<string | null>(null);
+
+  // devtools
+  $visibilityDevtools = signal<'visible' | 'hidden'>('hidden');
+
+  readonly $devtoolsSnapshot = computed<ULDEDevtoolsSnapshot | undefined>(() =>
+    this.$currentRendererState()?.devtoolsSnapshot
+  );
+
+  // event handler
+  private handleKeydown!: (e: KeyboardEvent) => void;
+
+  // debug
+  private debugCounter: number = 0;
+  private static nextId = 0;
+  private instanceId = ++UldeViewer.nextId
+
+
+  // graph componentr handling
+  $graphId = signal<string | null>(null);
+  $isGraphVisible = signal<boolean>(false);
+
+  // mermaid file handling
+  $mermaidId = signal<string | null>(null);
+  $isMermaidVisible = signal<boolean>(false);
+
+  // image file handling
+  $imageId = signal<string | null>(null);
+  $isImageVisible = signal<boolean>(false);
 
   constructor(
     public rendererService: ULDERendererService,
-    private devtoolsService: ULDEDevtoolsService,
+    private scrollSpy: UldeScrollspyService,
+    private pageRestore: UldePageRestorationService,
+    private overlayService: UldeOverlayService,
   ) {
-    // 🔥1  React to ULDE lifecycle phases
+
+    // console.log(
+    //   `[UldeViewer] constructor`,
+    //   `\n\tinstanceId=`, this.instanceId,
+    // );
+
+    // 🔥1 React to $inputPageId
     effect(() => {
-      const phase = this.devtoolsService.$currentLifecyclePhaseTiming();
-      if (!phase) return;
-      const state = this.rendererService.getState();
-      if (!state?.executionContext) return;
 
-      console.log(`Log: [UldeViewer] effect(): 🔥1`);
+      const pageId = this.$initialPageId();
 
-      state.executionContext.lifecyclePhase = phase.lifecyclePhase;
-      this.rendererService.setState({
-        executionContext: state.executionContext
-      });
+      // console.log(
+      //   '[UldeViewer] effect 🔥1',
+      //   `\n\tinstanceId=`, this.instanceId,
+      //   `\n\tinitialPageId=`, pageId
+      // );
+
+      /** debug for loop*/
+      // this.debugCounter++;
+
+      // console.log(
+      //   `[UldeViewer]🔥1 effect()`,
+      //   `\n\tdebug count=`, this.debugCounter,
+      //   `\n\tinitialPageId=`, pageId
+      // );
+
+      // if (this.debugCounter > 20) {
+      //   debugger;
+      //   throw new Error('Loop detected');
+      // }
+
+      /** debug */
+
+      if (!pageId) return;
+
+      this.$currentPageId.set(pageId);
+
+      this.$lastVisitedPageId.set(
+        this.pageRestore.lastVisitedPageId
+      );
+
+      if (!isBrowser()) return;
+
+      // if (pageId === this.$currentPageId()) {
+      //   // TBD
+      // }
+
+
+      const start = (new Date()).toISOString();
+
+      console.log(
+        `Log: [UldeViewer]🔥1 effect()`,
+        `\n\tBegin: react to $initialPageId`,
+        `\n\tpageId=`, pageId,
+        `\n\tdebug count=`, this.debugCounter,
+        `\n\tisBorwser()=`, isBrowser(),
+        `\n\tstart time`, start,
+      );
+
+      const debugMsg = (
+        `Log: [UldeViewer & UldeRendererService]\n\t🔥1 effect()` +
+        `\n\tEnd: react to $initialPageId` +
+        `\n\tpageId=${pageId}` +
+        `\n\tdebug count=${this.debugCounter}` +
+        `\n\tisBorwser()=${isBrowser()}` +
+        `\n\tstart time=${start}`
+      );
+
+      this.loadAndRender(pageId, debugMsg);
 
     });
 
-    // 🔥2 React to diagnostics
+    // 🔥2 react to $interpageId
     effect(() => {
-      const diagnostics = this.devtoolsService.$diagnostics();
-      if (diagnostics.length < 1) return;
-      console.log(`Log: [UldeViewer] effect(): 🔥2`);
 
-      const state = this.rendererService.getState();
-      if (!state?.executionContext?.artifacts) return;
+      const pageId = this.$interpageId();
 
-      state.executionContext.artifacts.diagnostics = diagnostics;
+      // console.log(
+      //   '[UldeViewer] effect 🔥2',
+      //   `\n\tinstanceId=`, this.instanceId,
+      //   `\n\tinitialpageId=`, this.$interpageId()
+      // );
 
-      this.rendererService.setState({
-        executionContext: state.executionContext
-      });
+      if (!pageId) return;
+
+      this.$currentPageId.set(pageId);
+
+      this.pageRestore.swapPage(pageId);
+
+      this.$lastVisitedPageId.set(
+        this.pageRestore.lastVisitedPageId
+      );
+
+      if (!isBrowser()) return;
+
+      console.log(
+        `Log: [UldeViewer]🔥2 effect()`,
+        `\n\tBegin: react to $interpageId`
+      );
+
+      const debugMsg =
+        `Log: [UldeViewer & UldeRendererService]🔥2 effect()` +
+        `\n\n\tEnd: react to $interpageLinkPageId`;
+
+      this.loadAndRender(pageId, debugMsg);
 
     });
 
-    // 🔥3 React to frame finalization
+    // 🔥3 react to $graphId
     effect(() => {
-      const currentFrame = this.devtoolsService.$currentFrame();
-      if (!currentFrame) return;
-      console.log(`Log: [UldeViewer] effect(): 🔥3`);
 
-      const state = this.rendererService.getState();
-      if (!state?.executionContext?.artifacts) return;
+      const graphId = this.$graphId();
 
-      state.executionContext.artifacts.frame = currentFrame;
+      // console.log(
+      //   '[UldeViewer] effect 🔥3',
+      //   `\n\tinstanceId=`, this.instanceId,
+      //   `\n\tgraphId=`, this.$graphId()
+      // );
 
-      this.rendererService.setState({
-        executionContext: state.executionContext
-      });
+      if (!graphId) return;
+
+      if (!isBrowser()) return;
+
+      console.log(
+        `Log: [UldeViewer]🔥3 effect()`,
+        `\n\tBegin: react to $graphId`,
+        `\n\tgraphId=`, graphId
+      );
+
+      this.$isGraphVisible.set(true);
 
     });
 
-    // 🔥4 React to rendererState signal input (without re-init)
+
+    // 🔥4 react to $mermaidId
     effect(() => {
 
-      const state = this.$rendererState();
-      // const input = this.$currentRendererState();
-      if (!state || !state.executionContext) return;
+      const mermaidId = this.$mermaidId();
 
+      // console.log(
+      //   '[UldeViewer] effect 🔥4',
+      //   `\n\tinstanceId=`, this.instanceId,
+      //   `\n\tmermaidId=`, this.$mermaidId()
+      // );
 
-      this.syncSignalInput(state);
-      // this.$reload.update(n => n + 1);
-      console.log(`Log: [UldeViewer] effect(): 🔥4`, state.executionContext);
+      if (!mermaidId) return;
+
+      if (!isBrowser()) return;
+
+      console.log(
+        `Log: [UldeViewer]🔥4 effect()`,
+        `\n\tBegin: react to $mermaidId`,
+        `\n\timageId=`, mermaidId
+      );
+
+      this.$isMermaidVisible.set(true);
+
     });
+
+
+    // 🔥5 react to $imageId
+    effect(() => {
+
+      const imageId = this.$imageId();
+
+      // console.log(
+      //   '[UldeViewer] effect 🔥5',
+      //   `\n\tinstanceId=`, this.instanceId,
+      //   `\n\tmermaidId=`, this.$imageId()
+      // );
+
+      if (!imageId) return;
+
+      if (!isBrowser()) return;
+
+      console.log(
+        `Log: [UldeViewer]🔥5 effect()`,
+        `\n\tBegin: react to $imageId`,
+        `\n\timageId=`, imageId
+      );
+
+      this.$isImageVisible.set(true);
+
+    });
+
+    // 🔥6 react to TOC auto-expand behavior(VS Code)
+    effect(() => {
+
+      console.log(
+        '[UldeViewer] effect 🔥6',
+        `\n\tinstanceId=`, this.instanceId,
+      );
+
+      const active = this.$activeHeading();
+      const tocTree = this.$tocTree();
+
+      if (!tocTree) return;
+
+      if (!active) {
+        // First load → expand everything
+        tocTree.forEach(n => n.collapsed = false);
+        return;
+      }
+
+      // console.log(
+      //   `Log: [UldeViewer]🔥6 effect()`,
+      //   `\n\tBegin: react to TOC auto-expand behaviors`
+      // );
+
+      this.rendererService.updateTocCollapseState(tocTree, active);
+
+      // console.log(
+      //   `Log: [UldeViewer]🔥6 effect()`,
+      //   `\n\tEnd: react to TOC auto-expand behaviors`
+      // );
+
+    });
+
   }
 
+  ngOnInit(): void { }
+
   ngAfterViewInit(): void {
+
     if (!isBrowser()) return;
 
-    this.rendererService.init(
-      this.hostRef,
-      {
-        width: this.hostRef.nativeElement.clientWidth,
-        height: this.hostRef.nativeElement.clientHeight,
-      },
-      {
-        onReady: () => this.$ready.emit(),
-        onError: (e) => this.$error.emit(e),
-        onStateChange: (s) => this.$stateChange.emit(s),
-      },
+    console.log(
+      '[UldeViewer] ngAfterViewInit',
+      `\n\tinstanceId=`, this.instanceId
     );
 
-    // Push initial state after init
-    // this.syncSignalInput();
+    const initialLoadPageId = this.pageRestore.currentPageId;
+    this.$initialPageId.set(initialLoadPageId);
+
+    document.removeEventListener(
+      'keydown',
+      this.handleKeydown
+    );
+    this.handleKeydown = () => { };
+    this.handleKeydown = this.onKeyDown;
+    document.addEventListener(
+      'keydown',
+      this.handleKeydown
+    );
+
   }
 
   ngOnDestroy(): void {
-    this.rendererService.dispose();
+
+    this.scrollSpy.stopScrollTracking(
+      this.hostContainerRef.nativeElement
+    );
+
+    this.scrollSpy.disconnect();
+
+    this.handleKeydown = (e: Event): void => { };
+
+    console.log(`Log: [UldeViewer]`,
+      `\n\tngOnDestroy Completed`
+    );
+
   }
 
-  private syncSignalInput(state: ULDERendererState): void {
-    // const input = this.$currentRendererState();
-    // if (!input || !input.executionContext) return;
+  private reloadCurrentPageId(): void {
 
-    if (!state.executionContext) return;
-    state.devtoolsSnapshot = this.devtoolsService.$generateDevtoolsSnapshot(state.executionContext)();
+    const currentPageId = this.$currentPageId();
+    if (!currentPageId) return;
 
-    // const state = {
-    //   modelId: input.modelId,
-    //   variantId: input.variantId,
-    //   zoom: input.zoom,
-    //   rotation: input.rotation,
-    //   executionContext: input.executionContext,
-    //   devtoolsSnapshot: this.devtoolsService.$generateDevtoolsSnapshot(input.executionContext)()
-    // };
+    // console.log(`[UldeViewer] reloadCurrentPageId()`);
 
-    console.log(`Log: [UldeViewer] syncSignalInput()`, state);
+    this.loadAndRender(
+      currentPageId,
 
-    this.rendererService.setState(state);
+    );
 
-
-    this.$currentRendererState.set(state); // input for UldeDevtools
   }
 
-  // /**
-  //  * Theme Switcher
-  //  * @param theme
-  //  */
-  // setTheme(theme: 'light' | 'dark') {
-  //   this.hostRef.nativeElement.setAttribute('data-theme', theme);
-  // }
+  lastVisitedPage(): void {
+    // console.log(`[UldeViewer] onBackToPrevPage 1`);
 
-  // Move to devtools???
-  onHighLight(message: string) {
-    this.rendererService.highlightDiagnostic(message)
+    // lastVisitedPageId becomes newPageId
+    const newPageId = this.$lastVisitedPageId();
+    if (!newPageId) {
+      // to be coded for error handling
+      return;
+    }
+
+    this.$interpageId.set(newPageId);
+
   }
 
-  // getFrame(): ULDEFrame | null {
+  indexPage(): void {
 
-  //   const frame = this.rendererService.getState()?.executionContext?.artifacts.frame;
-  //   if (!frame) return null;
+    this.$interpageId.set(ULDE_DEFAULT_PAGE_ID);
+  }
 
-  //   return frame
+  private onKeyDown = (e: KeyboardEvent) => {
 
-  // }
+    // console.log(
+    //   `[UldeConfigurator] onKeyDown`
+    // );
 
+    if (
+      e.ctrlKey &&
+      e.key === 'k'
+    ) {
+
+      e.preventDefault();
+
+      // console.log(`Log: [${this.component}] onkeyDown`, e);
+
+      this.$visibilityDevtools.update(b =>
+        b ==
+          'hidden' ?
+          'visible' :
+          'hidden'
+      );
+
+    };
+
+  };
+
+
+  private async loadAndRender
+    (pageId: string,
+      debugMsg?: string
+    ): Promise<void> {
+
+    // overlay on
+    this.overlayService.show(this.hostOverlayRef.nativeElement,);
+    this.overlayService.show(this.tocOverlayRef.nativeElement);
+
+    await this.rendererService.loadAndRender(
+      pageId,
+      this.hostContainerRef.nativeElement,
+      this.hostRef.nativeElement,
+      this.$currentRendererState,
+      this.$interpageId,
+      this.$graphId,
+      this.$mermaidId,
+      this.$imageId,
+      this.$toc,
+      debugMsg
+    );
+
+    this.overlayService.hide(this.tocOverlayRef.nativeElement);
+    this.overlayService.hide(this.hostOverlayRef.nativeElement);
+
+    // console.log(
+    //   `[UldeViewer]`,
+    //   `\n\tloadAndRender()`,
+    //   `\n\tmarkdown host=`, this.hostRef.nativeElement,
+    // );
+
+  }
+
+  isParentActive(node: ULDETocNode)
+    : boolean {
+
+    return this.scrollSpy.isParentActive(node);
+
+  }
+
+  // Scroll to heading
+  scrollTo(host: HTMLElement, slug: string,
+  ) {
+
+    this.scrollSpy.scrollTo(
+      host,
+      slug,
+      this.$toc()
+    );
+
+  }
+
+  scrollPercent(): number {
+
+    return this.scrollSpy.scrollPercent;
+
+  }
+
+  onThemeChanged(theme: string): void {
+
+    // console.log(`onThemeChanged`, theme);
+    this.reloadCurrentPageId();
+
+  }
+
+
+  closePopupGraph() {
+    this.$isGraphVisible.set(false);
+    this.$graphId.set(null);
+    // restore host screen scrolling
+    document.body.style.overflow = '';
+
+  }
+
+
+  closePopupMermaid() {
+    this.$isMermaidVisible.set(false);
+    this.$mermaidId.set(null);
+    // restore host screen scrolling
+    document.body.style.overflow = '';
+
+  }
+
+
+
+  closePopupImage() {
+    this.$isImageVisible.set(false);
+    this.$imageId.set(null);
+    // restore host screen scrolling
+    document.body.style.overflow = '';
+
+  }
+}
+
+```
+
+#### 11-1. services/
+
+1. index.ts (To be reorganized)
+```ts
+// src/ulde/viewer/services/index.ts
+
+export * from "./ulde-navigation-runtime.service";
+export * from './ulde-overlay.service'
+export * from "./ulde-renderer.service";
+export * from "./ulde-page-restoration.service";
+export * from "./ulde-scene-registry.service";
+export * from "./ulde-scrollspy.service";
+export * from "./ulde-sessionstate-manage.service";
+export * from "./ulde-theme.service";
+
+```
+
+2. ulde-navigation-runtime.service.ts
+```ts
+// src/ulde/viewer/services/ulde-navigation-runtime.service.ts
+/**
+ * Ownership
+ *
+1. Anchor clicks
+2. TOC clicks
+3. Jump-to-section
+4. Internal document link
+ */
+
+import {
+  Injectable,
+  output,
+  WritableSignal
+} from '@angular/core';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class UldeNavigationRuntimeService {
+
+  // output sigmal that emits pageId<string>
+  $outputPageId = output<string>;
+
+  emitPageId(pageId: string): void {
+    this.$outputPageId().emit(pageId);
+  }
+
+  constructor() { }
+
+  bind(
+    host: HTMLElement,
+    $interpageId: WritableSignal<string | null>,
+    $graphId: WritableSignal<string | null>,
+    $mermaidId: WritableSignal<string | null>,
+    $imageId: WritableSignal<string | null>,
+  ): void {
+
+    this.bindTocLinks(host);
+
+    this.bindInterPageLink(host, $interpageId);
+
+    this.bindGraphLink(host, $graphId);
+
+    this.bindMermaidLink(host, $mermaidId);
+
+    this.bindImageLink(host, $imageId);
+
+  }
+
+  private bindTocLinks(
+    host: HTMLElement
+  ) {
+
+    host.querySelectorAll(
+      '.ulde-toc a'
+    ).forEach(link => {
+
+      link.addEventListener(
+        'click',
+        e => {
+
+          e.preventDefault();
+
+          const href =
+            link.getAttribute(
+              'href'
+            );
+
+          if (!href) return;
+
+          host
+            .querySelector(href)
+            ?.scrollIntoView({
+              behavior: 'smooth'
+            });
+
+        }
+      )
+
+    })
+  }
+
+  /**
+   * inter-page routing
+   * @param host
+   * @param interpageId
+   */
+  private bindInterPageLink(
+    host: HTMLElement,
+    $interpageId: WritableSignal<string | null>
+  ) {
+
+    host.addEventListener(
+      'ulde:interpagelink',
+      (e: any) => {
+
+        const newPageId = e.detail.newPageId;
+
+
+        // set $invokeinterpageLinkpageId signal to invoke effect in ULDEViewer
+        $interpageId.set(newPageId);
+
+        // console.log(`Log: [UldeNavigationRuntimeService]`,
+        //   `\n\tbindInternalNavigate()`,
+        //   `\n\tpageId=`, newPageId,
+
+        // );
+
+      }
+    );
+
+  }
+
+  private bindGraphLink(
+    host: HTMLElement,
+    $graphId: WritableSignal<string | null>
+  ) {
+
+    host.addEventListener(
+      'ulde:graphlink',
+      (e: any) => {
+
+        const graphId = e.detail.graphId;
+
+        // set $graphLinkgraphId signal to invoke effect in ULDEViewer
+        $graphId.set(graphId);
+
+        // console.log(`Log: [UldeNavigationRuntimeService]`,
+        //   `\n\tbindGraphLink()`,
+        //   `\n\tgraphId=`, graphId,
+        // );
+
+      }
+    );
+
+  }
+
+  private bindMermaidLink(
+    host: HTMLElement,
+    $mermaidId: WritableSignal<string | null>
+  ) {
+
+    host.addEventListener(
+      'ulde:mermaidlink',
+      (e: any) => {
+
+        const mermaidId = e.detail.mermaidId;
+
+        // set $graphLinkgraphId signal to invoke effect in ULDEViewer
+        $mermaidId.set(mermaidId);
+
+        // console.log(`Log: [UldeNavigationRuntimeService]`,
+        //   `\n\tbindMermaidhLink()`,
+        //   `\n\tmermaidId=`, mermaidId,
+        // );
+
+      }
+    );
+
+  }
+
+  private bindImageLink(
+    host: HTMLElement,
+    $imageId: WritableSignal<string | null>
+  ) {
+
+    host.addEventListener(
+      'ulde:imagelink',
+      (e: any) => {
+
+        const imageId = e.detail.imageId;
+
+        // set $graphLinkgraphId signal to invoke effect in ULDEViewer
+        $imageId.set(imageId);
+
+        // console.log(`Log: [UldeNavigationRuntimeService]`,
+        //   `\n\tbindImageLink()`,
+        //   `\n\timageId=`, imageId,
+        // );
+
+      }
+    );
+
+  }
 
 }
 
 ```
 
-### 10. tsconfig.paths.json
+3. ulde-overlay.service.ts
+```ts
+// src/ulde/viewer/services/ulde-overlay.service.ts
+
+import { Injectable} from '@angular/core';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class UldeOverlayService {
+
+  show(el: HTMLElement | undefined) {
+    if (!el) return;
+
+    el.classList.remove('hidden');
+    el.classList.add('visible');
+
+    console.log(
+      `[UldeOverlayService] show()`,
+      '\n\thidden -> visible',
+      `\n\tclassname =`, el.className,
+    );
+
+  }
+
+  hide(el: HTMLElement | undefined) {
+    if (!el) return;
+
+    el.classList.remove('visible');
+    el.classList.add('hidden');
+
+    console.log(
+      `[UldeOverlayService] hide()`,
+      '\n\tvisible -> hidden',
+      `\n\tclassname =`, el.className,
+    );
+
+    // Fade-out after next paint
+    // requestAnimationFrame(() => {
+    //   requestAnimationFrame(() => {
+    //     queueMicrotask(() => {
+    //       el.classList.remove('visible');
+    //       el.classList.add('hidden');
+
+    //       console.log(
+    //         `[UldeOverlayService] hide()`,
+    //         '\n\tvisible -> hidden',
+    //         `\n\tclassname =`, el.className,
+    //       );
+
+    //     });
+    //   });
+    // });
+  }
+}
+
+```
+
+4. ulde-page-restoration.service.ts
+```ts
+// src/ulde/viewer/services/ulde-page-restoration.service.ts
+/**
+ * Ownership
+ *
+1. Save scroll position
+2. Restore scroll position
+3. Refresh recovery
+4. Back/forward recovery
+ */
+
+import {
+  Injectable,
+  // signal
+} from '@angular/core';
+
+import {
+  UldeSessionstateManageService,
+} from './ulde-sessionstate-manage.service';
+import type{
+  ULDEPagePosition
+} from './ulde-sessionstate-manage.service';
+
+import { isBrowser } from '@ulde/tools';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class UldePageRestorationService {
+
+  constructor(
+    private sessionStateService: UldeSessionstateManageService,
+  ) { }
+
+
+  /**
+   * Save scroll position
+   * @param pageId
+   * @param scrollTop
+   */
+  setPagePosition(
+    pageId: string,
+    scrollTop: number
+  ): void {
+
+    this.sessionStateService.setPagePosition(
+      pageId,
+      scrollTop,
+      isBrowser(),
+    );
+
+  }
+
+  /**
+   * Restore saved position
+   * @param host
+   * @param pageId
+   * @returns
+   */
+  restorePagelPosition(
+    host: HTMLElement,
+    pageId: string
+  ): void {
+
+    if (!isBrowser()) {
+      return;
+    }
+
+    const scrollTop =
+      this.sessionStateService.
+        getPagePosition(
+          pageId,
+          isBrowser()
+        );
+
+    requestAnimationFrame(() => {
+
+      host.scrollTop =
+        scrollTop;
+
+    });
+  }
+
+  get currentPageId(): string | null {
+
+    const sessionState =
+      this.sessionStateService.getState();
+
+    if (!sessionState) {
+
+      this.sessionStateService.initState();
+
+      return this.sessionStateService.defaultPageId;
+
+    }
+
+    return sessionState.pageId;
+
+  }
+
+  get lastVisitedPageId(): string | null {
+
+    const sessionState =
+      this.sessionStateService.getState();
+
+    if (!sessionState) {
+
+      this.sessionStateService.initState();
+
+      // return this.sessionStateService.getDefaultPageId();
+      return this.sessionStateService.defaultPageId;
+
+    }
+
+    return sessionState.lastVisitedPageId;
+
+  }
+
+
+
+  /**
+   * recover Page State
+   * @param newPageId
+   */
+  swapPage(newPageId: string): void {
+
+    this.sessionStateService.swapPage(newPageId);
+
+  }
+
+
+  getPageHistory(
+    pageId: string
+  ): ULDEPagePosition | undefined {
+
+    return this.sessionStateService.getPageHistory(pageId);
+  }
+
+  persistPageHistorySectionId(
+    pageId: string,
+    sectionId: string
+  ): void {
+
+    this.sessionStateService.persistPageHistory(
+      // this.persistSessionState(
+      pageId,
+      {
+        archiveSectionId: sectionId
+      }
+    )
+
+  }
+
+  persistPageHistoryAnchorId(
+    pageId: string,
+    anchorId: string
+  ): void {
+
+    this.sessionStateService.persistPageHistory(
+      pageId,
+      {
+        archiveAnchorId: anchorId
+      }
+    )
+
+  }
+
+}
+
+```
+5. ulde-popup-mermaid.servicests.ts
+```ts
+// src/udel/viewer/services/ulde-popup-mermaid.servicests.ts
+
+import { Injectable } from '@angular/core';
+
+import mermaid from 'mermaid';
+import {
+  genPostRenderCB,
+} from '../../plugins/system/interactive/ulde-mermaid.plugin';
+
+import {
+  ULDE_DARK_THEME,
+  ULDE_DEFAULT_THEME,
+  ULDEMermaidDarkThemeConfig,
+  ULDEMermaidLightThemeConfig
+} from "../../constants";
+import { UldeThemeService } from './ulde-theme.service';
+
+
+@Injectable({
+  providedIn: 'root',
+})
+export class UldePopupMermaidService {
+
+
+  constructor(
+    private themeService: UldeThemeService
+  ) { }
+
+  mermaidRender(mermaidRaw: string, host: HTMLElement): void {
+    const theme =
+      this.themeService.currentTheme ?? ULDE_DEFAULT_THEME;
+
+    const postRenderCB = genPostRenderCB(host);
+
+    const pre = document.createElement('pre');
+    const code = document.createElement('code');
+    code.classList.add('language-mermaid');
+    code.innerHTML = mermaidRaw;
+    pre.appendChild(code);
+    host.appendChild(pre);
+
+    const mermaidNodes = host.querySelectorAll<HTMLElement>(
+      'pre code.language-mermaid'
+    );
+
+    try {
+
+      mermaid.initialize(
+        (theme === ULDE_DARK_THEME ?
+          ULDEMermaidDarkThemeConfig :
+          ULDEMermaidLightThemeConfig
+        ),
+      );
+
+      // Run Mermaid
+      /**
+       * ensure to use await, otherwise overlay of tocHOst and markdownHost are hidden before the mermaid rendering is completed
+       */
+
+      // console.log(`Log: [UldeMermaidPlugin] mermaid run() Start`);
+      mermaid.run(
+        {
+          nodes: mermaidNodes,
+          postRenderCallback: postRenderCB
+        }
+      ).then(() => {
+        console.log(`[UldePopupMermaidService] mermaid run() End`);
+      });
+
+    } catch (err: any) {
+      console.error(`[UldePopupMermaidService] mermaid.run`, err);
+    }
+  }
+
+}
+
+```
+
+6. ulde-renderer.service.ts
+```ts
+// src/ulde/viewer/services/ulde-renderer.service.ts
+
+/**
+ * Ownership should be
+ *
+1. render HTML
+2. update DOM
+3. emit event
+ */
+
+import {
+  Injectable,
+  WritableSignal
+} from '@angular/core';
+
+import {
+  UldeNavigationRuntimeService
+} from './ulde-navigation-runtime.service';
+import {
+  UldeScrollspyService
+} from './ulde-scrollspy.service';
+import {
+  UldePageRestorationService
+} from './ulde-page-restoration.service';
+
+
+import {
+  ULDELifecycleService
+} from '../../core/ulde-lifecycle.service';
+
+import type { ULDETocNode } from '../..//types/context';
+
+import type {
+  ULDERendererState
+} from '../../types/renderer';
+
+
+@Injectable({ providedIn: 'root' })
+export class ULDERendererService {
+
+  constructor(
+    private navigationRuntimeService: UldeNavigationRuntimeService,
+    private scrollSpy: UldeScrollspyService,
+    public pageRestore: UldePageRestorationService,
+    private lifeCycleService: ULDELifecycleService,
+  ) { }
+
+
+  /**
+   * Load markdwon file, generate html and,
+   * inject the html into the markdwon host
+   * @param pageId
+   * @param host
+   */
+  async loadAndRender(
+    pageId: string,
+    hostContainer: HTMLElement,
+    host: HTMLElement,
+    $currRendererState: WritableSignal<ULDERendererState | null>,
+    $interpageId: WritableSignal<string | null>,
+    $graphId: WritableSignal<string | null>,
+    $mermaidId: WritableSignal<string | null>,
+    $imageId: WritableSignal<string | null>,
+    $toc: WritableSignal<ULDETocNode[] | null>,
+    debugMsg?: string,
+  ): Promise<void | undefined> {
+
+    this.lifeCycleService.executeLifecycle(
+      pageId,
+      host,
+    ).then((rendererState) => {
+
+
+      // console.log(
+      //   `[loadAndRender]`,
+      //   `\n\tloadAndRender()`,
+      //   `\n\trendererState=`, rendererState,
+      //   `\n\tmarkdown host=`, host,
+
+      // );
+
+      const executionContext = rendererState?.executionContext;
+
+      if (
+        !rendererState ||
+        !executionContext
+      ) {
+        console.log(
+          `[ULDERrenderService] undefined`,
+          `\n\tdebugMsg sent from loadAndRender()=\n\t`, debugMsg
+        );
+        // to be coded for error handling
+        return undefined;
+      }
+
+      $currRendererState.set(rendererState);
+
+      // scrollspy setting through intersetionobserver
+      this.scrollSpy.disconnect();
+      this.scrollSpy.observe(
+        hostContainer,
+        executionContext
+      );
+
+      //setting link events
+      this.navigationRuntimeService.bind(
+        host,
+        $interpageId,
+        $graphId,
+        $mermaidId,
+        $imageId,
+      );
+
+      // scroll tracking
+      this.scrollSpy.scrollTracking(
+        pageId,
+        hostContainer,
+      );
+
+      // restore scrolltop of page
+      this.pageRestore.restorePagelPosition(
+        host,
+        pageId);
+
+      // set TOC
+      $toc.set(executionContext.artifacts.toc);
+
+
+
+      if (debugMsg) {
+        // const endtime = new Intl.DateTimeFormat('ja-Jp', {
+        //   dateStyle: "short",
+        //   timeStyle: "long",
+        //   timeZone: "Japan",
+        // }).format(
+        //   Date.now()
+        // );
+        const endtime = (new Date()).toISOString();
+        const msg = debugMsg + `\n\tend time=${endtime}`;
+        console.log(msg);
+      }
+
+    });
+
+  }
+
+  // VS Code auto-expand logic
+  updateTocCollapseState(
+    tree: ULDETocNode[],
+    activeSlug: string | null
+  ): void {
+
+    const visit = (node: ULDETocNode): boolean => {
+
+      const isSelfActive = node.entry.id === activeSlug;
+
+      const children = node.children as ULDETocNode[] ?? [];
+      const hasActiveDesc = children.some(child => visit(child)) ?? false;
+
+      node.collapsed = !(isSelfActive || hasActiveDesc);
+
+      return isSelfActive || hasActiveDesc;
+    };
+
+    tree.forEach(root => visit(root));
+  }
+
+}
+
+```
+
+7. ulde-scene-registry.service.ts
+```ts
+// src/ulde/viewer/services/ulde-scene-registry.service.ts
+
+import {
+  // signal,
+  ComponentRef,
+  Injectable,
+  Type,
+  ViewContainerRef
+} from '@angular/core';
+import { Router } from '@angular/router';
+
+import {
+  ULDE_BJSGRAPH_REGISTRY
+} from '../../assets/registries/bjsgraphs/bjsgraphs.registry';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class UldeSceneRegistryService {
+
+  constructor(
+    private router: Router,
+  ) { }
+
+
+  private injectedRef: ComponentRef<any> | null = null;
+
+  /** manage lifecycle more explicitly
+   * Track and destroy previous component
+   * @param id
+   * @param vcr
+   * @returns
+   */
+  async inject(
+    graphId: string | null,
+    vcr: ViewContainerRef
+  ): Promise<ComponentRef<any> | null> {
+
+    if (!graphId) return null;
+
+    try {
+
+      this.injectedRef?.destroy();
+      vcr.clear();
+
+      const componentType = await this.loader(graphId);
+
+      this.injectedRef = vcr.createComponent(componentType);
+
+      return this.injectedRef;
+
+    } catch (err) {
+
+      const ok = await this.router.navigate(
+        ['/PageError'],
+        {
+          state: {
+            title: `[ULdeSceneRegistryService] inject() error`,
+            message: `Failed to load babylonjs component: ${graphId}`,
+            error: `${err}`,
+            url: ``
+          }
+        }
+      );
+
+
+      console.log(
+        'Navigation result',
+        ok
+      );
+
+      return null;  // throw new Error(`${err}`);
+
+    }
+
+  }
+
+
+  private async loader(
+    graphId: string
+  ): Promise<Type<any>> {
+
+    // console.log(
+    //   `[]UldeScneRegistryService loader()`,
+    //   `\n\tULDE_BJSGRAPH_REGISTRY`, ULDE_BJSGRAPH_REGISTRY
+    // );
+    return ULDE_BJSGRAPH_REGISTRY[graphId].loader();
+    // return import('../../assets/bjsgraphs/components/bjs001/simple-scene').then(m => m.SimpleScene);
+  }
+
+}
+
+```
+
+8. ulde-scrollspy.service.ts
+```ts
+// src/ulde/viewer/services/ulde-scrollspy.service.ts
+/**
+ * Ownership
+ *
+  1. Observe visible sections
+  2. Determine active section
+  3. Determine active anchor
+  4. scroll tracking
+  ...
+ */
+
+import {
+  Injectable,
+  computed,
+  signal,
+  ElementRef,
+
+} from '@angular/core';
+
+import type {
+  ULDEExecutionContext,
+  ULDENavigationArtifact,
+  ULDETocNode,
+  ULDETocEntry,
+} from '../../types/context/ulde-context.types';
+// import { UldePageRestorationService } from '@ulde/viewer';
+import {
+  UldePageRestorationService
+} from './ulde-page-restoration.service';
+import { isBrowser } from '@ulde/tools';
+
+
+@Injectable({
+  providedIn: 'root',
+})
+export class UldeScrollspyService {
+
+  private sectionObserver?: IntersectionObserver;
+
+  private anchorObserver?: IntersectionObserver;
+
+  private activeSectionId?: string;
+
+  private activeAnchorId?: string;
+
+  //TOC
+  $toc = signal<ULDETocEntry[]>([]);
+
+  $activeHeading = signal<string | null>(null);
+
+  $viewerTocRef =
+    signal<ElementRef<HTMLElement> | undefined>(undefined);
+
+  readonly $isParentActive = computed(() => {
+    const toc = this.$toc();
+    const active = this.$activeHeading();
+    return (item: ULDETocEntry) => this.isParentOfActive(item, toc, active);
+  });
+
+  readonly isParentActive = (node: ULDETocNode) =>
+    this.isAncestor(node, this.$activeHeading());
+
+  lastScrollTop = -1;
+
+
+  // scroll tracking
+  private saveTimer?: number;
+
+  private handleScroll!: (e: Event) => void;
+
+  // reactive signal for current scroll percentage
+  readonly $scrollPercent = signal(0);
+  get scrollPercent(): number {
+    return this.$scrollPercent();
+  }
+
+  constructor(
+    private pageRestore: UldePageRestorationService,
+  ) { }
+
+  observe(
+    hostContainer: HTMLElement, //scroll container: hostContainerRef.nativeElement of UldeVierwer,
+    ctx: ULDEExecutionContext
+  ): void {
+
+    this.observeSections(hostContainer, ctx);
+
+    this.observeAnchors(hostContainer, ctx);
+
+  }
+
+  private observeSections(
+    hostContainer: HTMLElement,
+    // pageId: string,
+    ctx: ULDEExecutionContext
+  ): void {
+
+    const sections =
+      hostContainer.querySelectorAll(
+        '[data-section-id]'
+      );
+
+    // console.log(
+    //   `Log: [UldeScrollspyService]`,
+    //   `\n\tobserveSections`,
+    //   `\n\t sections=`, sections
+    // );
+
+    this.sectionObserver =
+      new IntersectionObserver(
+        entries =>
+          this.onSectionIntersection(
+            entries,
+            ctx
+          ),
+        {
+          root: hostContainer,
+          // rootMargin:
+          //   '-20% 0px -60% 0px',
+          // threshold: 0
+          rootMargin:
+            '0px 0px 0px 0px',
+          threshold: 0
+        }
+      );
+
+    sections.forEach(
+      section => this.sectionObserver?.observe(section)
+    );
+
+  };
+
+  private observeAnchors(
+    hostContainer: HTMLElement,
+    ctx: ULDEExecutionContext
+  ): void {
+
+    const anchors =
+      hostContainer.querySelectorAll(
+        '[data-anchor-id]'
+      );
+
+    // console.log(
+    //   `Log: [UldeScrollspyService] observeAnchors \nanchors=\n`,
+    //   anchors
+    // );
+
+    this.anchorObserver =
+      new IntersectionObserver(
+        entries =>
+          this.onAnchorIntersection(
+            entries,
+            ctx
+          ),
+        {
+          root: hostContainer,
+          // rootMargin:
+          //   '-20% 0px -60% 0px',
+          // threshold: 0
+          rootMargin:
+            '0px 0px 0px 0px',
+          threshold: 0
+        }
+      );
+
+    anchors.forEach(
+      anchor => this.anchorObserver?.observe(anchor)
+    );
+
+  };
+
+
+  disconnect(): void {
+
+    this.sectionObserver?.disconnect();
+
+    this.sectionObserver = undefined;
+
+    this.activeSectionId = undefined;
+
+    this.anchorObserver?.disconnect();
+
+    this.anchorObserver = undefined;
+
+    this.activeAnchorId = undefined;
+
+  };
+
+  private onSectionIntersection(
+    entries: IntersectionObserverEntry[],
+    ctx: ULDEExecutionContext
+  ): void {
+
+    const active =
+      entries.find(
+        e => e.isIntersecting
+      );
+
+    if (!active) {
+      return;
+    }
+
+    const sectionId =
+      active.target.getAttribute(
+        'data-section-id'
+      );
+
+    if (!sectionId) {
+      return;
+    }
+
+    if (this.activeSectionId === sectionId) {
+      return;
+    }
+
+    this.activeSectionId = sectionId;
+
+    this.updateNavigationArtifact(
+      ctx,
+      {
+        activeSectionId: sectionId
+      }
+    );
+
+    this.pageRestore.persistPageHistorySectionId(
+      // this.persistSessionState(
+      ctx.page.pageId,
+      sectionId
+    )
+
+    // console.log(
+    //   `Log: [UldeScrollspyService]`,
+    //   `\n\tonSctionIntersection`,
+    //   `\n\t pageId=`, ctx.page.pageId,
+    //   `\n\t active SectionId=`, active.target,
+    //   `\n\t archiveSectionId=`, sectionId,
+    //   `\n\tentries=`, entries
+    // );
+
+
+  }
+
+  private onAnchorIntersection(
+    entries: IntersectionObserverEntry[],
+    ctx: ULDEExecutionContext
+  ): void {
+
+    const active =
+      entries.find(
+        entry => entry.isIntersecting
+      );
+
+    if (!active) {
+      return;
+    }
+
+    const anchorId =
+      active.target.id;
+
+    if (!anchorId) {
+      return;
+    }
+
+    if (this.activeAnchorId === anchorId) {
+      return;
+    }
+
+    this.activeAnchorId =
+      anchorId;
+
+    this.updateNavigationArtifact(
+      ctx,
+      {
+        activeAnchorId: anchorId
+      }
+    );
+
+    this.pageRestore.persistPageHistoryAnchorId(
+      ctx.page.pageId,
+      anchorId
+    );
+
+
+    // console.log(
+    //   `Log: [UldeScrollspyService]`,
+    //   `\n\tonAnchorIntersection`,
+    //   `\n\t pageId=`, ctx.page.pageId,
+    //   `\n\t active anchorId=`, active.target,
+    //   `\n\t archiveAnchorId=`, anchorId,
+    //   `\n\tentries=`, entries
+    // );
+
+  }
+
+  private updateNavigationArtifact(
+    ctx: ULDEExecutionContext,
+    partial: Partial<ULDENavigationArtifact>
+  ): void {
+    if (!ctx.artifacts.navigation) return;
+
+    ctx.artifacts.navigation = {
+
+      ...ctx.artifacts.navigation,
+
+      ...partial
+    };
+
+  }
+
+  private hightLightIntersectingTocItem(
+    pageId: string,
+  ): void {
+
+    const { archiveAnchorId, archiveSectionId } =
+      this.pageRestore.getPageHistory(pageId) ?? {};
+
+    if (!archiveAnchorId || !archiveSectionId) return;
+
+    this.$activeHeading.set(archiveAnchorId);
+    // this.$activeHeading.set(archiveSectionId);
+
+  };
+
+  private activateClickedTocItem(
+    tree: ULDETocNode[],
+    slug: string): void {
+
+    for (const node of tree) {
+      if (node.entry?.id === slug) {
+
+        this.$activeHeading.set(slug);
+        return;
+      }
+      this.activateClickedTocItem(
+        node.children as ULDETocNode[],
+        slug
+      );
+
+    }
+  }
+
+  /**
+   *
+   * @param wrapper
+   * @param callback
+   */
+  private detectScrollEnd(
+    wrapper: HTMLElement,
+    callback: () => void
+  ): void {
+
+    this.lastScrollTop = -1;
+    let counter = 1;
+
+    const check = () => {
+      const now = wrapper.scrollTop;
+
+      if (now === this.lastScrollTop) {
+
+        const lastScrollTop =
+          Number(this.lastScrollTop.toFixed(2));
+
+        // console.log(
+        //   `Log: [UldeScrollspyService] detectScrollEnd()`,
+        //   `\n\tfinal end=`, lastScrollTop,
+        //   `\n\tounter=`, counter
+        // );
+
+        callback();
+
+        return;
+      }
+
+      this.lastScrollTop = now;
+      counter++;
+      requestAnimationFrame(check);
+    };
+
+    requestAnimationFrame(check);
+  }
+
+  isParentOfActive(
+    item: ULDETocEntry,
+    toc: ULDETocEntry[],
+    activeSlug: string | null
+  ): boolean {
+
+    const activeIndex =
+      toc.findIndex(t => t.id === activeSlug);
+
+    if (activeIndex === -1) return false;
+
+    const active = toc[activeIndex];
+    return item.depth < active.depth && toc.indexOf(item) < activeIndex;
+  }
+
+  private isAncestor(
+    node: ULDETocNode,
+    activeSlug: string | null
+  ): boolean {
+
+    node.children ??= [];
+
+    for (const child of node.children as ULDETocNode[]) {
+
+      if (child.entry?.id === activeSlug) return true;
+
+      if (this.isAncestor(child, activeSlug)) return true;
+    }
+
+    return false;
+  }
+
+
+  // Scroll to heading
+  /**
+   * activate TOC heading, and scroll to heading in the main document
+   * @param host
+   * @param slug
+   * @param tree
+   * @returns
+   */
+  scrollTo(
+    hostContainer: HTMLElement,
+    slug: string,
+    tree: ULDETocNode[] | null
+  ): void {
+
+    const el =
+      hostContainer.querySelector(`a[data-anchor-id="${slug}"]`);
+
+    // console.log(`Log: [UldeScrllSpy]`,
+    //   `\n\tscrollTo()`,
+    //   `\n\tdata-anchor-id=`, slug,
+    //   `\n\t elected element=`, el
+    // );
+
+    if (!tree || !el) return;
+
+
+    queueMicrotask(() => {
+
+      // actvate and hightlight
+      this.detectScrollEnd(hostContainer, () => {
+        this.activateClickedTocItem(tree, slug);
+      });
+
+      // scroll to headng, and highlight
+      el.scrollIntoView({ behavior: 'instant', block: 'center' });
+      // el.scrollIntoView({ behavior: 'auto', block: 'start' });
+      this.highlightElement(el as HTMLElement);
+
+    });
+
+  }
+
+  scrollTracking(
+    pageId: string,
+    hostContainer: HTMLElement,
+  ) {
+
+    // restore page position
+    this.pageRestore.restorePagelPosition(
+      hostContainer,
+      pageId
+    );
+
+    this.stopScrollTracking(
+      hostContainer
+    );
+
+    this.startScrollTracking(
+      hostContainer,
+      pageId,
+    );
+
+  }
+
+
+  /**
+   * Begin tracking scroll position
+   * @param host
+   * @param pageId
+   * @returns
+   */
+  private startScrollTracking(
+    host: HTMLElement,
+    pageId: string,
+  ): void {
+
+    if (!isBrowser()) {
+      return;
+    }
+
+    this.handleScroll =
+      (e) =>
+        this.onScroll(
+          e,
+          // host,
+          pageId
+        );
+
+    host.addEventListener(
+      'scroll',
+      this.handleScroll
+    );
+
+    // console.log(
+    //   '[ScrollRestore] addEventLister'
+    // );
+
+  }
+
+  stopScrollTracking(
+    host: HTMLElement
+  ): void {
+
+    if (!isBrowser()) {
+      return;
+    }
+
+    host.removeEventListener(
+      'scroll',
+      this.handleScroll
+    );
+
+    // console.log(
+    //   '[ScrollRestore] removeEventLister'
+    // );
+
+    this.handleScroll =
+      () =>
+        void {};
+
+    if (this.saveTimer) {
+      clearTimeout(
+        this.saveTimer
+      );
+    }
+
+  }
+
+  private highlightElement(el: HTMLElement) {
+    const parent = el.parentElement ?? el;
+    parent.classList.add('inline-highlight');
+    setTimeout(() => {
+      parent.classList.remove('inline-highlight');
+      // console.log(`Log: [DocsViewer] highlightElement()`);
+    },
+      700
+    );
+
+  }
+
+  /**
+   * scroll event
+   * @param e
+  //  * @param host
+   * @param pageId
+   */
+  private onScroll(
+    e: Event,
+    pageId: string,
+  ): void {
+
+    // console.log(
+    //   '[ScrollRestore] onScroll',
+    //   {
+    //     target: e.target,
+    //     pageId,
+    //     // scrollTop: host.scrollTop
+    //   }
+    // );
+
+    const target = e.target as HTMLElement;
+    const scrollTop = target.scrollTop;
+    const height = target.scrollHeight - target.clientHeight;
+    const percent = height > 0 ? Math.round((scrollTop / height) * 100) : 0;
+    this.$scrollPercent.set(percent);
+
+    this.pageRestore.setPagePosition(pageId, scrollTop);
+
+    this.hightLightIntersectingTocItem(
+      pageId,
+    );
+
+    clearTimeout(
+      this.saveTimer
+    );
+
+  };
+
+}
+
+```
+
+9. ulde-sessionstate-manage.service.ts
+```ts
+// src/ulde/viewer/services/ulde-sessionstate-manage.service.ts
+
+import { Injectable } from '@angular/core';
+
+import { isBrowser } from '@ulde/tools';
+import type { ULDEThemeName } from '../../constants';
+import {
+  ULDE_DEFAULT_PAGE_ID,
+  ULDE_DEFAULT_THEME
+} from '../../constants';
+
+
+// Session State
+export interface ULDESessionState {
+
+  pageId: string;
+
+  lastVisitedPageId: string // i.e., prevPageId
+
+  docTheme: string;
+
+  /**
+   * key: pageId
+   * value: history
+   */
+  pageHistories: Record<
+    string,
+    ULDEPagePosition
+  >;
+
+}
+
+export interface ULDEPagePosition {
+  scrollTop: number;
+  archiveAnchorId?: string;
+  archiveSectionId?: string;
+}
+
+const ULDE_SESSION_STATE_KEY = 'UldeSessionState';
+
+export const ULDE_DEFAULT_PAGE_HISTORY: Record<string, ULDEPagePosition> = {
+  'index': {
+    scrollTop: 0
+  }
+};
+
+export const ULDE_SESSION_STATE_DEFAULT: ULDESessionState = {
+  // selector: 'ulde-viewer',
+  pageId: ULDE_DEFAULT_PAGE_ID,
+  lastVisitedPageId: ULDE_DEFAULT_PAGE_ID,
+  docTheme: ULDE_DEFAULT_THEME,
+  // pageHistories: {
+  //   'index': {
+  //     scrollTop: 0
+  //   }
+  pageHistories: ULDE_DEFAULT_PAGE_HISTORY
+};
+
+@Injectable({
+  providedIn: 'root',
+})
+export class UldeSessionstateManageService {
+
+  private readonly title = '[UldeSessionstateManageService]';
+
+  constructor() { }
+
+  // -------------------------
+  // Session state helpers
+  // -------------------------
+
+  private readSessionState(
+    isBrowser: boolean
+  ): ULDESessionState {
+
+    if (!isBrowser) {
+      return ULDE_SESSION_STATE_DEFAULT;
+    }
+
+    const raw =
+      localStorage.getItem(ULDE_SESSION_STATE_KEY);
+    if (!raw) {
+      return ULDE_SESSION_STATE_DEFAULT;
+    }
+
+    try {
+      const parsed =
+        JSON.parse(raw) as Partial<ULDESessionState>;
+
+      return {
+        pageId: parsed.pageId ?? ULDE_DEFAULT_PAGE_ID,
+        lastVisitedPageId: parsed.lastVisitedPageId ?? ULDE_DEFAULT_PAGE_ID,
+        docTheme: parsed.docTheme ?? ULDE_DEFAULT_THEME,
+        // pageHistories: parsed.pageHistories ?? {
+        //   'index': {
+        //     scrollTop: 0
+        //   }
+        //  }
+        pageHistories: parsed.pageHistories ?? ULDE_DEFAULT_PAGE_HISTORY
+      };
+
+    } catch {
+      return ULDE_SESSION_STATE_DEFAULT;
+    }
+  }
+
+  private writeSessionState(
+    partial: Partial<ULDESessionState>,
+    isBrowser: boolean,
+    debug?: string | null
+  ): void {
+
+    if (!isBrowser) return;
+
+    const current =
+      this.readSessionState(isBrowser);
+
+    const next: ULDESessionState = {
+      ...current,
+      ...partial,
+    };
+
+    localStorage.setItem(
+      ULDE_SESSION_STATE_KEY,
+      JSON.stringify(next)
+    );
+
+    /**Debug purpose */
+    const debugMsg =
+      debug !== undefined ?
+        `\n[Debug: called from ${debug}]` :
+        '';
+
+    // console.log(
+    //   `Debug: [${this.title}]`,
+    //   `\n\twriteSessionState call finished`,
+    //   `\n\tDebug message=`, debugMsg,
+    // );
+
+  }
+
+  initState(): void {
+
+    this.writeSessionState(
+      ULDE_SESSION_STATE_DEFAULT,
+      isBrowser(),
+      `${this.title} initState()`
+    );
+
+  }
+
+  get defaultPageId()
+    : string {
+
+    return ULDE_DEFAULT_PAGE_ID;
+
+  }
+
+  getState()
+    : ULDESessionState {
+
+    return this.readSessionState(isBrowser())
+
+  }
+
+  /**
+   * get scrollTop of the pageId
+   * @param pageId
+   * @param isBrowser
+   * @returns
+   */
+  getPagePosition(
+    pageId: string,
+    isBrowser: boolean
+  ): number {
+
+    const state = this.readSessionState(isBrowser);
+
+    // in case of undefined
+    state.pageHistories ??= {};
+    state.pageHistories[pageId] ??= {
+      scrollTop: 0
+    };
+
+    return state.pageHistories?.[pageId].scrollTop;
+  }
+
+  /**
+   * pagePositions[pageId].scrollTop = scrollTop
+   * @param pageId - current pageId as key
+   * @param scrollTop
+   * @param isBrowser
+   */
+  setPagePosition(
+    pageId: string,
+    scrollTop: number,
+    isBrowser: boolean
+  ): void {
+
+    const state = this.readSessionState(isBrowser);
+
+    // in case of undefined
+    state.pageHistories ??= {};
+    state.pageHistories[pageId] ??= {
+      scrollTop: 0
+    };
+
+    state.pageHistories[pageId].scrollTop = scrollTop;
+
+    // update
+    this.writeSessionState(
+      state,
+      isBrowser,
+      `[${this.title}] setPagePosition()`
+    );
+  }
+
+
+  clearSessionState(
+    isBrowser: boolean
+  ): void {
+
+    if (!isBrowser) return;
+
+    localStorage.removeItem(
+      ULDE_SESSION_STATE_KEY
+    );
+
+    console.log(`Log: ${this.title} clearSessionState()`);
+
+  }
+
+  /**
+   * swap pageId  for lastVisitedPageId, and
+   * Set newPageId to pageId
+   * @param newpageId
+   */
+  swapPage(newPageId: string): void {
+
+    const state = this.readSessionState(isBrowser());
+
+    // console.log(`Log: [${this.title}]`,
+    //   `\n\tswapPage()`,
+    //   '\n\tbefore=', state,
+    // );
+
+    const swapped = {
+      pageId: newPageId,
+      lastVisitedPageId: state.pageId ?? '',
+    };
+
+    const newState = { ...state, ...swapped };
+
+    // console.log(`Log: [${this.title}]`,
+    //   `\n\tswapPage()`,
+    //   '\n\tafter=', newState,
+    // );
+
+    this.writeSessionState(
+      newState,
+      isBrowser(),
+
+    )
+
+  }
+
+  /**
+   * Keep pagePoisition in sync
+   * @param pageId
+   * @param partial
+   */
+  persistPageHistory(
+    pageId: string,
+    partial: Partial<ULDEPagePosition>
+  ): void {
+
+    const sessionState =
+      this.readSessionState(
+        isBrowser()
+      );
+
+
+    sessionState.pageHistories ??= {};
+
+    const current =
+      sessionState.pageHistories[pageId] ?? {
+        scrollTop: 0
+      };
+
+    sessionState.pageHistories[pageId] = {
+      ...current,
+      ...partial
+    };
+
+    this.writeSessionState(
+      sessionState,
+      isBrowser(),
+      `[${this.title}] persistPageHistory()`
+    );
+
+  }
+
+  persistTheme(theme: ULDEThemeName): void {
+
+    this.writeSessionState(
+      { docTheme: theme },
+      isBrowser(),
+      `[${this.title}] persistTheme()`
+    );
+
+  }
+
+  getTheme(): ULDEThemeName {
+
+    const { docTheme } =
+      this.readSessionState(isBrowser());
+
+    return docTheme as ULDEThemeName;
+
+  }
+
+  /**
+   * return a history by pageId
+   * @param pageId
+   * @returns
+   */
+  getPageHistory(
+    pageId: string
+  ): ULDEPagePosition | undefined {
+
+    const { pageHistories } =
+      this.readSessionState(isBrowser());
+
+    return pageHistories?.[pageId];
+
+  }
+
+}
+
+```
+
+10. ulde-theme.service.ts
+```ts
+// src/ulde/viewer/services/ulde-theme.service.ts
+
+import { Injectable } from '@angular/core';
+
+// import { UldeSessionstateManageService } from '@ulde/viewer';
+import { isBrowser } from '@ulde/tools';
+import type { ULDEThemeName } from '../../constants';
+import { ULDE_DEFAULT_THEME } from '../../constants';
+import { UldeSessionstateManageService } from './ulde-sessionstate-manage.service';
+
+@Injectable({ providedIn: 'root' })
+export class UldeThemeService {
+
+  private readonly attrName = 'data-theme';
+
+  constructor(
+    private sessionStateService: UldeSessionstateManageService,
+  ) {
+    if (!isBrowser()) return;
+
+    // const { docTheme } = readSessionState(isBrowser());
+    const docTheme =
+      this.sessionStateService.getTheme();
+
+    const saved = docTheme as
+      ULDEThemeName ||
+      ULDE_DEFAULT_THEME;
+
+    this.applyTheme(saved, { animate: false });
+  }
+
+  get currentTheme(): ULDEThemeName {
+    if (!isBrowser()) {
+      return ULDE_DEFAULT_THEME;
+    };
+    let attr: ULDEThemeName | null = null;
+    try {
+
+      const docTheme =
+        this.sessionStateService.getTheme();
+
+      attr = docTheme as
+        ULDEThemeName
+        | null;
+
+    } catch (err) {
+      console.error(
+        'Error: [ThemeService]:',
+        err
+      );
+    }
+    return attr ?? ULDE_DEFAULT_THEME;
+
+  }
+
+  toggleTheme(theme: ULDEThemeName): void {
+
+    this.applyTheme(theme, { animate: true });
+
+    this.sessionStateService.persistTheme(theme);
+
+  }
+
+  setTheme(theme: ULDEThemeName): void {
+
+    this.applyTheme(theme, { animate: true });
+
+    this.sessionStateService.persistTheme(theme);
+
+  }
+
+  private applyTheme(theme: ULDEThemeName, opts: { animate: boolean }) {
+
+    // Apply attribute for CSS + Angular Material theming
+    document.documentElement.setAttribute(this.attrName, theme);
+
+    // Body fade-in (uses your @keyframes fade-in)
+    if (opts.animate) {
+      this.animateBodyFade();
+    }
+
+    // Artifacts panel micro animation
+    if (opts.animate) {
+      this.animateArtifactsPanelTheme();
+    }
+    // Mermaid micro animation
+    if (opts.animate) {
+      this.animateMermaid();
+    }
+  }
+
+  private animateBodyFade() {
+    const body = document.body;
+    if (!body) return;
+
+    // Restart animation
+    body.style.animation = 'none';
+    // Force reflow
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    body.offsetHeight;
+    body.style.animation = 'fade-in 0.7s forwards ease-in-out';
+  }
+
+  private animateArtifactsPanelTheme() {
+    const panel = document.querySelector('.ulde-artifacts-panel-content') as HTMLElement | null;
+    if (!panel) return;
+
+    panel.classList.add('theme-enter');
+    setTimeout(() => panel.classList.remove('theme-enter'), 180);
+  }
+
+  // test implementation
+  private animateMermaid() {
+    // const mermaidSvgs = document.querySelectorAll('.language-mermaid');
+    const mermaidSvgs = document.querySelectorAll('code.language-mermaid svg');
+    mermaidSvgs.forEach(s => {
+      s.classList.add('theme-enter');
+
+      // console.log(`Log: mermaidSvg=`, s);
+
+      setTimeout(() => s.classList.remove('theme-enter'), 700);
+    });
+
+  }
+}
+
+```
+
+#### 11-2 theme-toggle/
+
+1. index.ts (Tobe reorganized)
+```ts
+// src/ulde/viewer/theme-toggle/index.ts
+
+export * from "./ulde-viewer-theme-toggle";
+
+```
+
+2. theme-toggle.html
+```html
+<!-- src/ulde/viewer/theme-toggle/theme-toggle.html -->
+
+<!-- <p>ulde-viewer-theme-toggle works!</p> -->
+<div class="ulde-theme-button-container">
+  <button class="theme-toggle" (click)="toggle()">
+    <div class="theme-toggle-track">
+      <div class="theme-toggle-thumb" [class.dark]="isThemaDark()" [title]="onThemeTitle()">
+        <span class="theme-icon sun">☀️</span>
+        <span class="theme-icon moon">🌙</span>
+      </div>
+    </div>
+  </button>
+</div>
+
+```
+
+3. theme-toggle.scss
+```css
+// src/ulde/viewer/theme-toggle/theme-toggle.scss
+
+.ulde-theme-button-container {
+  display: flex;
+  flex: 1;
+  padding: 1rem;
+  background-color: var(--bg-color);
+}
+
+.theme-toggle {
+  align-content: center;
+  justify-content: center;
+  width: 40px; //46px;
+  height: 40px; //24px;
+  border-radius: 50%; //15px; //12px;
+  padding: 0px;
+  margin: 0px;
+  cursor: pointer;
+
+  border: none; //2px solid blue;//var(--border-color);
+  background-color: var(--bg-color);
+  color: var(--text-color);
+
+  transition:
+    all 0.8s ease-in-out;
+
+  &:hover {
+    border: 2px solid var(--link-hover-color);
+    scale: 1.1;
+  }
+}
+
+.theme-toggle-track {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  margin-bottom: 0.5rem;
+  border: none;
+
+}
+
+.theme-toggle-thumb {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: none; //2px solid red;//var(--border-color);
+  position: absolute;
+  display: flex;
+  align-content: center;
+  justify-content: center;
+
+  .theme-icon {
+    position: absolute;
+    align-self: center;
+    justify-self: center;
+    font-size: 20px;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+
+  .sun {
+    opacity: 1;
+  }
+
+  &.dark .sun {
+    opacity: 0;
+  }
+
+  &.dark .moon {
+    opacity: 1;
+  }
+
+}
+
+```
+
+4. theme-toggle.ts
+```ts
+// src/ulde/viewer/theme-toggle/theme-toggle.ts
+
+import {
+  Component,
+  output,
+  signal
+} from '@angular/core';
+
+// import { UldeThemeService } from '@ulde/viewer';
+import type { ULDEThemeName } from '../../constants';
+import {
+  ULDE_DARK_THEME,
+  ULDE_DEFAULT_THEME,
+  ULDE_LIGHT_THEME
+} from '../../constants';
+import { UldeThemeService } from '../services/ulde-theme.service';
+
+@Component({
+  selector: 'ulde-viewer-theme-toggle',
+  imports: [],
+  templateUrl: './ulde-viewer-theme-toggle.html',
+  styleUrl: './ulde-viewer-theme-toggle.scss',
+})
+export class UldeViewerThemeToggle {
+
+  $onThemeChanged = output<string>();
+
+  constructor(
+    private themeService: UldeThemeService
+  ) { }
+
+  // Local UI state (optional)
+  $themeName = signal<ULDEThemeName>(ULDE_DEFAULT_THEME);
+
+  toggle() {
+    this.$themeName.update((v: ULDEThemeName) => (v === ULDE_DARK_THEME) ? ULDE_LIGHT_THEME : ULDE_DARK_THEME);
+
+    this.themeService.toggleTheme(this.$themeName());
+
+    this.updateMermaidTheme(this.$themeName());
+  }
+
+  private updateMermaidTheme(theme: string): void {
+
+    const mermaidExist = document.querySelector('code.language-mermaid > svg');
+    if (!mermaidExist) return;
+
+    // only when mermaid object exist
+    this.$onThemeChanged.emit(theme);
+
+  }
+
+  onThemeTitle(): string {
+
+    return (this.$themeName() === ULDE_DARK_THEME) ? 'Toggle 🌙→☀️' : 'Toggle ☀️→🌙';
+
+  }
+
+  isThemaDark(): boolean {
+
+    return this.$themeName() === ULDE_DARK_THEME ? true : false;
+
+  }
+
+}
+
+```
+
+### 12. sttyles.scss 
+
+```css
+// src/sstyles.scss
+
+/* styles.scss */
+
+/* ---------------------------------------------------------
+   Angular Material (must be first)
+--------------------------------------------------------- */
+@use '@angular/material' as mat;
+
+/* ---------------------------------------------------------
+   ULDE Styles
+--------------------------------------------------------- */
+@use './ulde/styles/ulde-styles';
+
+
+/* ---------------------------------------------------------
+   Angular Material Core (after theme definitions)
+--------------------------------------------------------- */
+@include mat.core();
+
+/* ---------------------------------------------------------
+   Global App Styles
+--------------------------------------------------------- */
+
+html {
+  scroll-behavior: smooth; // all scrolls to be smooth:
+}
+
+html,
+// body {
+//   height: 100%;
+// }
+
+body {
+  height: 100%;
+  margin: 0;
+  font-family:
+    Roboto,
+    "Helvetica Neue",
+    sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  transition:
+    background-color 0.7s ease-in-out,
+    color 0.7s ease-in-out;
+}
+
+
+/* Fade-in animation */
+@keyframes fade-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+
+  60% {
+    opacity: 0.5;
+    transform: scale(1.01);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+// body {
+//   background-color: var(--bg-color);
+//   color: var(--text-color);
+// }
+
+/* Links */
+a {
+  color: var(--link-color);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--link-hover-color);
+    text-decoration: underline;
+  }
+}
+
+// to be checked
+// .markdown-host a[data-title]:hover::after {
+//   content: attr(data-title);
+//   position: absolute;
+//   top: -100%;
+//   left: 0;
+//   scale: 1.1;
+//   background-color: aquamarine;
+
+//   color: var(white);
+//   z-index: 100;
+//   width: 250px;
+// }
+
+/* ---------------------------------------------------------
+   Global UI elements
+--------------------------------------------------------- */
+
+.tooltip {
+  position: fixed;
+  z-index: var(--z-tooltip);
+}
+
+.popover {
+  position: absolute;
+  z-index: var(--z-popover);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal-backdrop);
+}
+
+.modal {
+  position: fixed;
+  z-index: var(--z-modal);
+}
+
+
+/* ---------------------------------------------------------
+   Angular Material Overrides
+--------------------------------------------------------- */
+
+.mat-button,
+.mat-raised-button {
+  display: inline-block !important;
+}
+
+.mat-button {
+  animation: fade-in 0.4s ease-in-out;
+}
+
+.mat-icon {
+  transition: color 0.4s ease-in-out, opacity 0.4s ease-in-out;
+}
+
+.mat-button:hover,
+.mat-raised-button:hover {
+  background-color: red !important;
+  transform: scale(1.1);
+  box-shadow: 0px 0px 20px rgba(255, 0, 0, 0.5);
+}
+
+/* Fade body on theme switch */
+body[data-theme="dark"],
+body[data-theme="light"] {
+  opacity: 0;
+  animation: fade-in 0.7s forwards ease-in-out;
+}
+
+
+```
+
+### 13. tsconfig.paths.json
 ```json
 // tsconfig.paths.json  ULDE Alias path map
 // shared “base” config among tsconfig.json, tsconfig.app.json and tsconfig.editor.json
 {
   "compilerOptions": {
     "paths": {
+      "@ulde/assets": [
+        "./src/ulde/assets/index"
+      ],
+      "@ulde/assets/*": [
+        "./src/ulde/assets/*"
+      ],
       "@ulde/configurator": [
         "./src/ulde/configurator/index"
       ],
@@ -7168,6 +13212,12 @@ export class UldeViewer implements AfterViewInit, OnDestroy {
       ],
       "@ulde/engine/*": [
         "./src/ulde/engine/*"
+      ],
+      "@ulde/errorhandling": [
+        "./src/ulde/errorhandling/index"
+      ],
+      "@ulde/errorhandling/*": [
+        "./src/ulde/errorhandling/*"
       ],
       "@ulde/plugins": [
         "./src/ulde/plugins/index"
@@ -7199,7 +13249,7 @@ export class UldeViewer implements AfterViewInit, OnDestroy {
 
 ```
 
-### 11. vite.config.ts
+### 14. vite.config.ts
 ```ts
 // vite.config.ts
 
@@ -7211,10 +13261,12 @@ import { defineConfig } from "vite";
 export default defineConfig({
   resolve: {
     alias: {
+      "@ulde/assets": path.resolve(__dirname, "./src/ulde/assets"),
       "@ulde/configurator": path.resolve(__dirname, "./src/ulde/configurator"),
       "@ulde/core": path.resolve(__dirname, "./src/ulde/core"),
       "@ulde/devtools": path.resolve(__dirname, "./src/ulde/devtools"),
       "@ulde/engine": path.resolve(__dirname, "./src/ulde/engine"),
+      "@ulde/errorhandling": path.resolve(__dirname, "./src/ulde/errorhandling"),
       "@ulde/plugins": path.resolve(__dirname, "./src/ulde/plugins"),
       // "@ulde/plugins/system/content": path.resolve(__dirname, "./src/ulde/plugins/system/content"),
       "@ulde/tools": path.resolve(__dirname, "./src/ulde/tools"),
@@ -7225,479 +13277,4 @@ export default defineConfig({
   }
 });
 
-```
-
-<br>
-
-# Copilot Feedback
-
-Excellent. I have successfully loaded and reviewed the complete ULDE-Implementation Part 5 plan.md and the entire current Part 4 codebase snapshot.
-
-We can continue Part 5 from exactly the point defined in the plan:
-
-1. Official Part 5 Roadmap
-2. Folder Structure Review
-3. Map old ULDE features
-4. Navigation & Recovery
-5. Scroll Restoration
-6. ScrollSpy
-7. Layout Architecture
-8. Theme System Review
-8. DevTools Phase 2
-10. Plugin Audit
-11. Architecture Stabilization
-
-as specified in the Part 5 planning document.
-
-## Step 1 Review
-
-**Current Architecture Assessment**
-
-After reviewing the current structure, here's my first-pass ownership map.
-
-**Configurator Layer**
-
-Current:
-```code
-configurator/
- ├─ ulde-configurator.ts
- ├─ ulde-session-state.service.ts
- └─ ulde-theme.service.ts
-```
-
-Current responsibility:
-
-1. Application shell
-2. Session persistence
-3. Theme persistence
-4. Viewer orchestration
-5. DevTools orchestration
-
-
-Assessment:
-
-✅ Correct location
-
-Part 5 additions:
-
-ULDENavigationRecoveryService
-
-
-future:
-```code
-configurator/
- ├─ ulde-configurator.ts
- ├─ ulde-session-state.service.ts
- ├─ ulde-theme.service.ts
- └─ ulde-navigation-recovery.service.ts
-```
-
-Configurator should own:
-
-1. browser state
-2. localStorage
-3. session restoration
-4. theme restoration
-5. startup hydration
-
-
-not Viewer.
-
-**Core Layer**
-
-Current:
-```code
-core/
- ├─ ulde-lifecycle.service.ts
- ├─ ulde-plugin-registry.service.ts
- └─ ulde-runtime.service.ts
-```
-
-Assessment:
-
-✅ Very clean
-
-Do NOT move Navigation into Core.
-
-Core should remain:
-
-1. Lifecycle ownership
-2. Plugin execution
-3. Runtime measurements
-
-
-Nothing UI-related.
-
-**Engine Layer**
-
-Current:
-```code
-engine/
- ├─ ast-builder
- ├─ ast-renderer
- ├─ content-engine
- ├─ layout-engine
- └─ render-context-builder
-```
-
-Assessment:
-
-✅ Good
-
-But LayoutEngine is currently underutilized.
-
-Today:
-
-ULDELayoutEngineService.buildSections()
-
-
-Only does:
-
-Heading -> Section
-
-
-Part 5 will likely evolve it toward:
-```ts
-buildLayout()
-buildSections()
-buildNavigationArtifacts()
-```
-
-but not immediately.
-
-**Viewer Layer**
-
-Current:
-```code
-viewer/
- ├─ services/
- │   └─ ulde-renderer.service.ts
- └─ ulde-viewer.ts
-```
-
-This is the area that will grow most in Part 5.
-
-Current Viewer responsibilities:
-
-1. Render HTML
-2. Attach events
-3. Highlight sections
-4. TOC interaction
-5. Demo interaction
-
-
-Several of these should move out.
-
-### Major Finding #1
-
-Currently:
-```ts
-ULDERendererService
-```
-
-contains:
-```ts
-window.addEventListener('scroll', ...)
-```
-
-for:
-
-1. active sections
-2. toc highlighting
-3. anchor behavior
-
-
-This is runtime navigation logic.
-
-It does NOT belong in renderer.
-
-Renderer should only:
-
-1. render HTML
-2. update DOM
-3. emit events
-
-
-not observe navigation state.
-
-**Recommended New Runtime Services**
-
-Part 5 probably needs:
-```code
-viewer/services/
-
- ├─ ulde-renderer.service.ts
- ├─ ulde-scrollspy.service.ts
- ├─ ulde-navigation-runtime.service.ts
- └─ ulde-scroll-restoration.service.ts
-```
-
-ownership:
-
-**ULDEScrollSpyService**
-
-1. Observe sections
-2. Track active section
-3. Track visibility ratios
-4. Track heading changes
-
-**ULDENavigationRuntimeService**
-
-1. Anchor clicks
-2. TOC clicks
-3. Jump-to-section
-4. Internal navigation
-
-**ULDEScrollRestorationService**
-
-1. Save scroll position
-2. Restore scroll position
-3. Refresh recovery
-4. Back/forward recovery
-
-### Major Finding #2
-
-Current SessionState already contains:
-
-```ts
-export interface SessionState {
-  selector: SessionSelector;
-  docId: string | null;
-  prevDocId: string | null;
-  scrollTop: number;
-  prevScrollTop: number;
-  refreshed: boolean;
-  docTheme: string;
-}
-```
-
-This is already ~70% of what Part 5 Navigation Recovery needs.
-
-Very important observation:
-
-You already solved persistence.
-
-Part 5 should NOT invent a second persistence model.
-
-Instead extend SessionState.
-
-Likely:
-```ts
-export interface SessionState {
-  ...
-  activeAnchor?: string;
-
-  activeSection?: string;
-
-  history?: {
-    pageId: string;
-    scrollTop: number;
-  }[];
-}
-```
-
-### Major Finding #3
-
-Artifacts Model
-
-Current:
-```ts
-artifacts = {
-  toc,
-  anchors,
-  sections,
-  internalLinks,
-  externalLinks,
-  codeBlocks,
-  diagnostics
-}
-```
-
-This is already almost perfect.
-
-For Part 5 I recommend adding:
-```ts
-navigation?: {
-  pageId: string;
-  activeSection?: string;
-  activeAnchor?: string;
-  scrollPosition?: number;
-};
-```
-
-Example:
-```ts
-artifacts.navigation = {
-  pageId: 'docs/angular',
-  activeSection: 'dependency-injection',
-  activeAnchor: 'constructor-injection',
-  scrollPosition: 486
-};
-```
-
-This matches the Part 5 plan almost exactly.
-
-### Major Finding #4
-
-Layout Ownership
-
-Current:
-```ts
-render.layout = {
-  id: 'technical-docs',
-  type: 'book'
-};
-```
-
-This is currently a placeholder.
-
-Part 5 should formalize:
-```ts
-export interface ULDELayout {
-  id: string;
-  type:
-    | 'book'
-    | 'sidebar'
-    | 'article'
-    | 'api'
-    | 'landing';
-
-  responsive?: boolean;
-}
-```
-
-Then future plugins can produce:
-```ts
-layout.type = 'sidebar';
-```
-
-or
-```ts
-layout.type = 'api';
-```
-
-without Viewer needing special logic.
-
-### Major Finding #5
-
-DevTools Ownership
-
-Current DevTools already display:
-
-1. AST
-2. TOC
-3. Anchors
-4. Sections
-5. Timeline
-6. Diagnostics
-
-
-Excellent foundation.
-
-Part 5 Navigation DevTools tab becomes very natural:
-
-```code
-Inspector
- ├─ AST
- ├─ TOC
- ├─ Anchors
- ├─ Sections
- ├─ Navigation
- └─ Runtime
-```
-
-Where Navigation displays:
-```ts
-artifacts.navigation
-```
-
-directly.
-
-### Recommendation For Next Session
-
-Following the plan and what I found in the codebase, I would proceed in this order:
-
-**Part 5.1**
-
-Design:
-```ts
-ULDENavigationArtifact
-```
-
-Add:
-```ts
-artifacts.navigation
-```
-
-**Part 5.2**
-
-Design:
-```ts
-ULDEScrollRestorationService
-```
-
-using existing:
-```ts
-SessionState
-```
-
-**Part 5.3**
-
-Design:
-```ts
-ULDEScrollSpyService
-```
-
-using:
-```ts
-artifacts.sections
-artifacts.anchors
-```
-
-**Part 5.4**
-
-Move navigation logic out of:
-```ts
-ULDERendererService
-```
-
-into:
-```ts
-ULDENavigationRuntimeService
-```
-
-My overall assessment is that Part 4 produced a surprisingly solid foundation. The biggest architectural issue I see is that **navigation/runtime concerns are currently living insideULDERendererService**, and Part 5 should focus on extracting those concerns into dedicated runtime services while using the already-existing SessionState and Artifacts systems rather than introducing new parallel models.
-
----
-
-# Misc Notes 
-
-## 1. Coding Specifications
-
-### 1-1. Page Restoration
-
-**Ownership: UldeVIewer**
-
-1. Page Opening
-This logic applies to :
-- book opening
-- page refresh
-- intra-page navigation
-
-```mermaid
----
-title: Page Opening
-config:
-  theme: forest
-  look: handDrawn
----
-
-flowchart TD
-    Start(["Page Opening"]) -->Q1{"Intra-page navigation?"}
-    Q1 -->|YES - New page opening| Q-A1{"LocalStorage: UldeSessionSate \n pageId in pagePosition exists? "}
-    Q-A1 -->|YES| A1-1["Restore lastScrolltop"]
-    Q-A1 -->|NO| A1-2["set page scrollTop to 0"]
-    Q1 -->|NO| Q2{"LocalStorage: UldeSessionSate Exists?"}
-    Q2 -->|NO - book opening| A2["set Default to UldeSessionState"]
-    Q2 -->|YES - page refresh| A3["Open lastPageId of LocalStorage with scrollTop = lastScrollTop"]
 ```

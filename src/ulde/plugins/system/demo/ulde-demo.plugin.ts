@@ -1,8 +1,15 @@
 // src/ulde/plugins/system/demo/ulde-demo.plugin.ts
 
-import { ULDEPluginInstance, ULDEPluginKind } from '../../../types/plugin/ulde-plugin.types';
-import { visitUldeAst } from '@ulde/engine';
-import { ULDEExecutionContext } from "../../../types/context/ulde-context.types";
+import type{
+   ULDEPluginInstance,
+    ULDEPluginKind
+  } from '../../../types/plugin/ulde-plugin.types';
+import type{
+  ULDEExecutionContext
+} from "../../../types/context/ulde-context.types";
+import {
+  visitUldeAst
+ } from '../../../engine';
 
 export class ULDEDemoPlugin implements ULDEPluginInstance {
   pluginKind: ULDEPluginKind = 'demo';

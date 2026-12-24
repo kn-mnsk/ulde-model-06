@@ -2,11 +2,11 @@
 
 import { Injectable } from '@angular/core';
 
-import {
+import type{
   ULDEAstNode,
   ULDEHeadingNode,
   ULDESectionNode
-} from '@ulde/types/context';
+} from '../types/context/ulde-context.types';
 
 import { slugify } from '@ulde/tools';
 

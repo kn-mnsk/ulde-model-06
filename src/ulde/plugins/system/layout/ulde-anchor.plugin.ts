@@ -1,12 +1,14 @@
 // src/ulde/plugins/system/layout/ulde-anchor.plugin.ts
 
-import { visitUldeAst } from '@ulde/engine';
 import {
+  visitUldeAst
+} from '../../../engine';
+import type{
   ULDEAnchorEntry,
   ULDEExecutionContext
 } from '../../../types/context/ulde-context.types';
 
-import {
+import type{
   ULDEPluginInstance,
   ULDEPluginKind
 } from '../../../types/plugin/ulde-plugin.types';

@@ -1,7 +1,12 @@
 // src/ulde/plugins/system/navigation/ulde-externallink.plugin.ts
 
-import { ULDEExecutionContext } from "../../../types/context/ulde-context.types";
-import { ULDEPluginInstance, ULDEPluginKind } from '../../../types/plugin/ulde-plugin.types';
+import type{
+  ULDEExecutionContext
+ } from "../../../types/context/ulde-context.types";
+import type{
+  ULDEPluginInstance,
+   ULDEPluginKind
+  } from '../../../types/plugin/ulde-plugin.types';
 
 export class ULDEExternalLinkPlugin
   implements ULDEPluginInstance {
@@ -18,6 +23,9 @@ export class ULDEExternalLinkPlugin
   run(
     ctx: ULDEExecutionContext
   ): void {
+
+    if (ctx.lifecyclePhase !== 'load') return;
+
 
     ctx.page.source.raw =
       this.normalizeExternalLinks(
@@ -62,33 +70,5 @@ export class ULDEExternalLinkPlugin
     return normalized;
 
   }
-
-  // private normalizeExternalLinks(
-  //   raw: string
-  // ): string {
-
-  //   const pattern = /<a\s+href="([^"]+)"(?:\s+title="([^"]*)")?>(.*?)<\/a>/gi;
-
-  //   const normalized = raw.replace(
-  //     pattern,
-  //     (_, href, title, text) => {
-
-  //       const safeHref = (href || '').trim();
-  //       const safeTitle = (title || '').trim();
-  //       const safeText = (text || '').trim();
-
-  //       // If title exists, include it in markdown
-  //       return safeTitle
-  //         ? `[external:${safeText}](${safeHref} "${safeTitle}")`
-  //         : `[external:${safeText}](${safeHref})`;
-  //     }
-  //   );
-
-  //   // console.log(`Log: [ULDEExternalLinkPlugin] \nnormalized raw=\n`, normalized);
-
-  //   return normalized;
-
-  // }
-
 
 }

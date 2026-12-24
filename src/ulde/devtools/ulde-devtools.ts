@@ -13,21 +13,14 @@ import {
   DecimalPipe,
   JsonPipe
 } from '@angular/common';
-// import { ULDERendererState } from '@ulde/types';
-import {
+
+import type {
   ULDEDevtoolsSnapshot,
   ULDEDevToolsTab
-} from '@ulde/types/devtools';
-import { ULDEDiagnostic } from '@ulde/types/diagnostics';
-import { ULDEFrame } from '@ulde/types/frame';
-import { ULDELifecyclePhaseTiming } from '@ulde/types/lifecycle';
-// import {
-//   UldeDevToolsDiagnosticsPanel,
-//   UldeDevtoolsFrameTimelinePanel,
-//   UldeDevtoolsPluginTimelinePanel,
-//   UldeDevtoolsRuntimeInspectorPanel,
-//   ULDEDevtoolsService
-// } from '@ulde/devtools';
+} from '../types/devtools/ulde-devtools.types';
+import type { ULDEDiagnostic } from '../types/diagnostics/ulde-diagnostics.types';
+import type { ULDEFrame } from '../types/frame/ulde-frame.types';
+import type { ULDELifecyclePhaseTiming } from '../types/lifecycle/ulde-lifecycle.types';
 import {
   UldeDevToolsDiagnosticsPanel,
   UldeDevtoolsFrameTimelinePanel,
@@ -35,7 +28,8 @@ import {
   UldeDevtoolsRuntimeInspectorPanel,
 } from './panels';
 import {
-  ULDEDevtoolsService} from './ulde-devtools.service';
+  ULDEDevtoolsService
+} from './ulde-devtools.service';
 
 @Component({
   selector: 'ulde-devtools',

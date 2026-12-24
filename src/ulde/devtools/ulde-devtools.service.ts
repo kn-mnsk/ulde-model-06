@@ -1,13 +1,23 @@
 // src/ulde/devtools/ulde-devtools.service.ts
 
 import { computed, Injectable, signal, Signal } from '@angular/core';
-import { ULDEExecutionContext } from '../types/context';
-import {  ULDEPluginKind } from '../types/plugin/ulde-plugin.types';
-import { ULDEDevtoolsSnapshot, ULDEHeatmapCell,  ULDEPluginStatistics, ULDETimelinePoint, ULDETrendSnapshot } from '../types/devtools';
-import { ULDEDiagnostic } from '@ulde/types/diagnostics';
-import { ULDEFrame } from '@ulde/types/frame';
-import { ULDELifecyclePhase, ULDELifecyclePhaseTiming } from '@ulde/types/lifecycle';
-import { ULDEPluginTiming } from '@ulde/types/timing';
+
+import type { ULDEExecutionContext } from '../types/context';
+import type { ULDEPluginKind } from '../types/plugin/ulde-plugin.types';
+import type {
+  ULDEDevtoolsSnapshot,
+  ULDEHeatmapCell,
+  ULDEPluginStatistics,
+  ULDETimelinePoint,
+  ULDETrendSnapshot
+} from '../types/devtools/ulde-devtools.types';
+import type { ULDEDiagnostic } from '../types/diagnostics/ulde-diagnostics.types';
+import type { ULDEFrame } from '../types/frame/ulde-frame.types';
+import type {
+  ULDELifecyclePhase,
+  ULDELifecyclePhaseTiming
+} from '../types/lifecycle/ulde-lifecycle.types';
+import type { ULDEPluginTiming } from '../types/timing/ulde-timing.types';
 
 @Injectable({ providedIn: 'root' })
 export class ULDEDevtoolsService {

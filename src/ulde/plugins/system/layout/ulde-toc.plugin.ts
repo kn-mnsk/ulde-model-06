@@ -1,15 +1,15 @@
 // src/ulde/plugins/system/layout/ulde-toc.plugin.ts
 
-import {
+import type{
   ULDEPluginInstance,
   ULDEPluginKind,
 } from '../../../types/plugin/ulde-plugin.types';
-import {
+import type{
   ULDEExecutionContext,
   ULDETocEntry,
   ULDETocNode
 } from "../../../types/context/ulde-context.types";
-import { visitUldeAst } from '@ulde/engine';
+import { visitUldeAst } from '../../../engine';
 
 import { slugify } from '@ulde/tools';
 

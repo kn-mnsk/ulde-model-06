@@ -1,4 +1,4 @@
-// src/ulde/plugins/system/navigation/ulde-internal-link.plugin.ts
+// src/ulde/plugins/system/navigation/ulde-interpage-link.plugin.ts
 
 import type{
   ULDEPluginInstance,

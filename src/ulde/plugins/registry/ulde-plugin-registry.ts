@@ -1,36 +1,58 @@
 // src/ulde/plugins/registry/ulde-plugin-registry.ts
 
 // import { UldeSessionstateManageService } from '@ulde/viewer';
-import { UldeSessionstateManageService } from '../../viewer/services/ulde-sessionstate-manage.service';
+import {
+  UldeSessionstateManageService
+ } from '../../viewer/services/ulde-sessionstate-manage.service';
 // import { UldeThemeService } from '@ulde/viewer';
-import { UldeThemeService } from '../../viewer/services/ulde-theme.service';
 import {
-  ULDECodeblockPlugin, ULDEFrontmatterNormalizerPlugin
-} from '@ulde/plugins/system/content';
+   UldeThemeService
+   } from '../../viewer/services/ulde-theme.service';
+import {
+  ULDECodeblockPlugin,
+  ULDEFrontmatterNormalizerPlugin
+} from '../system/content';
 
 import {
-  ULDEDemoPlugin, ULDEPlaygroundInjectorPlugin
-} from '@ulde/plugins/system/demo';
-
-import { ULDEDummyTestPlugin, UldeMermaidPlugin, UldeKatexPlugin } from '@ulde/plugins/system/interactive';
-
-import {
-  ULDEAnchorPlugin, ULDETocPlugin
-} from '@ulde/plugins/system/layout';
+  ULDEDemoPlugin,
+  ULDEPlaygroundInjectorPlugin
+} from '../system/demo';
 
 import {
-  ULDENavigationBreadcrumbsPlugin, UldeInterPageLinkPlugin,
+  ULDEDummyTestPlugin,
+  UldeMermaidPlugin,
+  UldeKatexPlugin
+} from '../system/interactive';
+
+import {
+  ULDEAnchorPlugin,
+  ULDETocPlugin
+} from '../system/layout';
+
+import {
+  ULDENavigationBreadcrumbsPlugin,
+  UldeInterPageLinkPlugin,
   ULDEExternalLinkPlugin
-} from '@ulde/plugins/system/navigation';
+} from '../system/navigation';
 
 import {
-  ULDEOverlayCustomPanelPlugin, ULDESlowPluginDetectorPlugin, ULDETimelineProfilerPlugin
-} from '@ulde/plugins/system/ulde';
+  ULDEOverlayCustomPanelPlugin,
+  ULDESlowPluginDetectorPlugin,
+  ULDETimelineProfilerPlugin
+} from '../system/ulde';
+import {
+   UldeGraphLinkPlugin
+  } from '../system/navigation/ulde-graph-link.plugin';
+import {
+  UldeMermaidLinkPlugin
+} from '../system/navigation/ulde-mermaid-link.plugin';
+import {
+  UldeImageLinkPlugin
+} from '../system/navigation/ulde-image-link.plugin';
 
-import { ULDEPluginRegistryMap } from '../../types/plugin/ulde-plugin.types';
-import { UldeGraphLinkPlugin } from '@ulde/plugins/system/navigation/ulde-graph-link.plugin';
-import { UldeMermaidLinkPlugin } from '@ulde/plugins/system/navigation/ulde-mermaid-link.plugin';
-import { UldeImageLinkPlugin } from '@ulde/plugins/system/navigation/ulde-image-link.plugin';
+import type{
+  ULDEPluginRegistryMap
+ } from '../../types/plugin/ulde-plugin.types';
 
 
 

@@ -1,6 +1,8 @@
 // src/ulde/engine/ulde-ast-visitor.engine.ts
 
-import { ULDEAstNode } from '@ulde/types/context';
+import type{
+  ULDEAstNode
+ } from '../types/context/ulde-context.types';
 
 export type ULDEAstVisitorFn = (
   node: ULDEAstNode,
@@ -84,7 +86,7 @@ export function visitUldeAst(
   for (const node of nodes) {
 
     const visited = walk(node, null);
-    
+
     if (visited !== null) {
       result.push(visited);
     }

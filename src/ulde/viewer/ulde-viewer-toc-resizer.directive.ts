@@ -1,6 +1,11 @@
-// app/feature/docs-viewer/toc-resizer.directive.ts
+// src/ulde/viewer/ulde-viewer-toc-resizer.directive.ts
 
-import { Directive, ElementRef, HostListener, input, Renderer2 } from '@angular/core';
+import {
+  Directive,
+   ElementRef,
+   HostListener,
+   Renderer2
+   } from '@angular/core';
 
 @Directive({
   selector: '[uldeViewerTocResizerDirective]',
@@ -58,7 +63,7 @@ export class UldeViewerTocResizerDirective {
     if (!this.isResizing) return;
 
     const newWidth = event.clientX;
-    
+
     if (newWidth > this.minWidth && newWidth < this.maxWidth) {
 
       console.log('[Resizer]  newWidth=', newWidth);

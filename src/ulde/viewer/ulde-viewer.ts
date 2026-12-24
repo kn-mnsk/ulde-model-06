@@ -23,11 +23,11 @@ import {
 } from '@angular/core';
 
 import { ULDEDevtools } from '../devtools/ulde-devtools';
-import { ULDETocNode } from '../types/context/ulde-context.types';
-import { ULDEDevtoolsSnapshot, } from '../types/devtools/ulde-devtools.types';
+import type{ ULDETocNode } from '../types/context/ulde-context.types';
+import type{ ULDEDevtoolsSnapshot, } from '../types/devtools/ulde-devtools.types';
 
 import { isBrowser } from '@ulde/tools';
-import type { ULDERendererState } from '@ulde/types/renderer';
+import type { ULDERendererState } from '../types/renderer';
 import { UldeOverlayService, } from './services/ulde-overlay.service';
 import { UldePageRestorationService, } from './services/ulde-page-restoration.service';
 import { ULDERendererService, } from './services/ulde-renderer.service';
@@ -37,7 +37,7 @@ import { UldePopupGraphDirective, } from './ulde-popup-graph.directive';
 import { UldePopupMermaidDirective } from './ulde-popup-mermaid.directive';
 import { UldeViewerTocResizerDirective, } from './ulde-viewer-toc-resizer.directive';
 
-import { UldePopupImageDirective } from '@ulde/viewer/ulde-popup-image.directive';
+import { UldePopupImageDirective } from './ulde-popup-image.directive';
 import { ULDE_DEFAULT_PAGE_ID } from '../constants/ulde-constant';
 
 @Component({

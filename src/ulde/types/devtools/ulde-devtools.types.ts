@@ -1,12 +1,19 @@
 // src/ulde/types/devtools/ulde-devtools.types.ts
 
-import { ULDEExecutionContext } from "@ulde/types/context";
-import { ULDELifecyclePhase } from "../lifecycle/ulde-lifecycle.types";
+import type {
+  ULDEExecutionContext
+} from "@ulde/types/context";
+import type {
+  ULDELifecyclePhase
+} from "../lifecycle/ulde-lifecycle.types";
 
-import { ULDEPluginKind, ULDEPluginExecutionHook } from "../plugin/ulde-plugin.types";
-import { ULDEFrame } from "@ulde/types/frame";
-import { ULDEPluginTiming } from "@ulde/types/timing";
-import { ULDEDiagnostic } from "@ulde/types/diagnostics";
+import type {
+  ULDEPluginKind,
+  ULDEPluginExecutionHook
+} from "../plugin/ulde-plugin.types";
+import type {
+  ULDEFrame
+} from "@ulde/types/frame";
 
 // ---------------------------------------------------------
 // ULDE DevTools Types

@@ -1,4 +1,4 @@
-// src/udel/viewer/services/ulde-popup-mermaid.services
+// src/udel/viewer/services/ulde-popup-mermaid.servicests.ts
 
 import { Injectable } from '@angular/core';
 
