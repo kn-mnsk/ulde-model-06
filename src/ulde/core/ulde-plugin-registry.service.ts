@@ -6,7 +6,10 @@ import { Injectable } from '@angular/core';
 import { ULDEDevtoolsService } from '../devtools/ulde-devtools.service';
 
 // import { ULDEPluginInstance, ULDEPluginFactory } from '@ulde/types/plugin';
-import { ULDEPluginInstance, ULDEPluginFactory } from '../types/plugin/ulde-plugin.types';
+import {
+  ULDEPluginInstance,
+  // ULDEPluginFactory
+} from '../types/plugin/ulde-plugin.types';
 
 // import { ULDE_PLUGIN_REGISTRY } from '@ulde/plugins/registry';
 import { ULDE_PLUGIN_REGISTRY } from '../plugins/registry/ulde-plugin-registry';
@@ -19,31 +22,33 @@ export class ULDEPluginRegistryService {
    * All instantiated plugins (run‑based instances).
    * Legacy plugins are wrapped using ULDEPluginHookAdapter.
    */
-  private instances: ULDEPluginInstance[] = [];
+  // private instances: ULDEPluginInstance[] = [];
 
   constructor(private devtoolsService: ULDEDevtoolsService) {
-    this.instantiateAllPlugins();
+
+    // this.instantiateAllPlugins();
+
   }
 
   /**
   * Instantiate all plugins from the registry using factories.
   */
-  private instantiateAllPlugins() {
-    this.instances = Object.values(ULDE_PLUGIN_REGISTRY)
-      .flat()
-      .map((factory: any) => this.instantiateFromFactory(factory))
-      .filter(plugin => plugin.enabled !== false);
-  }
+  // private instantiateAllPlugins() {
+  //   this.instances = Object.values(ULDE_PLUGIN_REGISTRY)
+  //     .flat()
+  //     .map((factory: any) => this.instantiateFromFactory(factory))
+  //     .filter(plugin => plugin.enabled !== false);
+  // }
 
   /**
    * Instantiate plugin from factory.
    * Detect legacy plugins (ULDEPlugin) vs new plugins (ULDEPluginInstance).
    */
-  private instantiateFromFactory(factory: ULDEPluginFactory): ULDEPluginInstance {
-    const raw = factory();
+  // private instantiateFromFactory(factory: ULDEPluginFactory): ULDEPluginInstance {
+  //   const raw = factory();
 
-    return raw as ULDEPluginInstance;
-  }
+  //   return raw as ULDEPluginInstance;
+  // }
 
   /**
    * Run all plugins assigned to a lifecycle phase.
@@ -93,42 +98,43 @@ export class ULDEPluginRegistryService {
    */
   async destroyAll() {
 
-    for (const plugin of this.instances) {
-      if (!plugin.destroy) continue;
+    // for (const plugin of this.instances) {
+    //   if (!plugin.destroy) continue;
 
-      const start = performance.now();
+    //   const start = performance.now();
 
-      try {
-        await plugin.destroy();
-      } catch (err) {
+    //   try {
+    //     await plugin.destroy();
+    //   } catch (err) {
 
-        this.devtoolsService.addDiagnostic({
-          level: 'error',
-          message: `Plugin "${plugin.pluginName}" failed in destroy(): ${String(err)}`,
-          pluginName: plugin.pluginName,
-          lifecyclePhase: 'afterRender',
-        });
-      }
+    //     this.devtoolsService.addDiagnostic({
+    //       level: 'error',
+    //       message: `Plugin "${plugin.pluginName}" failed in destroy(): ${String(err)}`,
+    //       pluginName: plugin.pluginName,
+    //       lifecyclePhase: 'afterRender',
+    //     });
+    //   }
 
-      const end = performance.now();
+    //   const end = performance.now();
 
-      this.devtoolsService.recordPluginTiming({
-        pluginName: plugin.pluginName,
-        pluginKind: plugin.pluginKind,
-        hookName: 'destroy',
-        lifecyclePhase: 'afterRender',
-        duration: end - start,
-      });
-    }
+    //   this.devtoolsService.recordPluginTiming({
+    //     pluginName: plugin.pluginName,
+    //     pluginKind: plugin.pluginKind,
+    //     hookName: 'destroy',
+    //     lifecyclePhase: 'afterRender',
+    //     duration: end - start,
+    //   });
+    // }
 
-    this.instances = [];
+    // this.instances = [];
+
   }
 
   /**
    * List all instantiated plugins.
    */
-  list() {
-    return [...this.instances];
-  }
+  // list() {
+  //   return [...this.instances];
+  // }
 }
 
