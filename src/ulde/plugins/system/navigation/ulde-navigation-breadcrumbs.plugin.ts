@@ -16,19 +16,34 @@ export class ULDENavigationBreadcrumbsPlugin implements ULDEPluginInstance {
   async run(ctx: ULDEExecutionContext) {
 
     if (ctx.lifecyclePhase !== 'load') return;
-    if (ctx.page.source.raw === undefined) return;
+
+    /** */
+    // if (ctx.page.source.raw === undefined) return;
+    // ⇓
+    // revised
+    const pageId = ctx.page.pageId;
+    if (!pageId) return;
+    /** */
 
     // console.log('Log: [ULDENavigationBreadcrumbsPlugin] run');
 
-    const parts =
-      ctx.page.source.raw.split("/").
-        filter(Boolean);
+    /** */
+    // const parts =
+    //   ctx.page.source.raw.split("/").
+    //     filter(Boolean);
+    // ⇓
+    // revised
 
-    const breadCrumbs =
-      parts.map((p, i) =>
-      (
-        { label: p, href: "/" + parts.slice(0, i + 1).join("/") }
-      ));
+    const parts = pageId.split("/").filter(Boolean);
+
+    /** */
+
+    const breadCrumbs = parts.map((p, i) => (
+      {
+        label: p,
+        href: "/" + parts.slice(0, i + 1).join("/")
+      }
+    ));
 
     ctx.artifacts.pluginData['breadcrumbs'] = breadCrumbs;
 

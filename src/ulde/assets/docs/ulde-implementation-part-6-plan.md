@@ -13639,7 +13639,7 @@ This is an important architectural decision.
 
 It introduces the concept of identifier scope.
 
-2. Resource Identity Becomes Book-Scoped
+### 2. Resource Identity Becomes Book-Scoped
 
 Previously, we discussed identifiers such as:
 
@@ -13690,7 +13690,7 @@ My recommendation: Preserve simple identifiers within books, but support qualifi
 
 This would allow both local and cross-book references.
 
-3. Physical Organization Versus Logical Organization
+### 3. Physical Organization Versus Logical Organization
 
 Here is where your proposal becomes particularly interesting.
 
@@ -13709,26 +13709,26 @@ I think this is a perfectly reasonable physical organization.
 
 However, we should distinguish two structures.
 
-A. Physical structure
+**A. Physical structure**
 
 Determines where files are stored.
 
 For example:
-
+```code
 shelfA/bookA/chapter-1/section-1/page001.md
-
-B. Logical structure
+```
+**B. Logical structure**
 
 Determines how readers navigate the book.
 
 For example:
-
+```code
 Book A
   Chapter 1: Algebra of Vectors
     Section 1: Introductory Concepts
       Page 1
       Page 2
-
+```
 
 These structures may correspond, but they should not be required to match exactly.
 
@@ -13746,7 +13746,7 @@ Resource identity is independent of its position in the book's logical organizat
 
 I think this second principle is worth adopting.
 
-4. Who Owns Book Organization?
+## 4. Who Owns Book Organization?
 
 You wrote:
 
@@ -13758,16 +13758,17 @@ The resource registry should not automatically determine the author's intended c
 
 Instead, we could eventually distinguish:
 
-Responsibility	Owner
-Resource identity	Resource registration system
-Physical file placement	Repository organization
-Chapter and section organization	Author/editor
-Resource lookup	Resolver
-Resource rendering	ULDE pipeline/viewer
+Responsibility	|Owner
+----------------|-----
+Resource identity	|Resource registration system
+Physical file placement	|Repository organization
+Chapter and section organization	|Author/editor
+Resource lookup	|Resolver
+Resource rendering	|ULDE pipeline/viewer
 
 This separation would be useful when introducing the editor in Model 07.
 
-5. Should Book Registration Be Part of Model 07?
+### 5. Should Book Registration Be Part of Model 07?
 
 You asked whether introducing book registration functionality would be too much.
 
@@ -13778,7 +13779,7 @@ But as an architectural concept, it is not premature at all.
 In fact, I think we should define the minimum information required to describe a book now.
 
 For example:
-
+```ts
 interface ULDEBook {
   bookId: string;
   title: string;
@@ -13786,12 +13787,12 @@ interface ULDEBook {
     // Registered resources
   };
 }
-
+```
 
 This is only a conceptual sketch.
 
 Later, Model 07 could provide:
-
+```code
 Create a book
 Assign a book identifier
 Add chapters
@@ -13799,6 +13800,7 @@ Add sections
 Register resources
 Reorganize the table of contents
 Validate references
+```
 
 For Model 06, the author can manage the organization manually.
 
@@ -13806,36 +13808,36 @@ The registry generator can discover resources and validate their identities.
 
 That seems like a sensible progression.
 
-6. One Important Issue: Preserving Identifiers
+### 6. One Important Issue: Preserving Identifiers
 
 There is one point we should not overlook.
 
 Suppose the generator discovers:
-
+```code
 bookA/chapter-1/page001.md
-
+```
 
 and assigns:
-
+```code
 pageId = page001
-
+```
 
 Later, the author moves it to:
-
+```code
 bookA/chapter-2/page001.md
-
+```
 
 The identifier remains unchanged because the filename has not changed.
 
 But what if the author renames it?
-
+```code
 page001.md
-
+```
 
 becomes:
-
+```code
 introduction.md
-
+```
 
 If the generator derives identifiers from filenames, the identifier changes.
 
@@ -13846,7 +13848,7 @@ We still need a mechanism to remember previously assigned identifiers.
 One possibility is a book-level manifest.
 
 For example:
-
+```json
 {
   "bookId": "bookA",
   "title": "Introduction to Vector and Tensor Analysis",
@@ -13863,7 +13865,7 @@ For example:
     }
   ]
 }
-
+```
 
 This could serve as the persistent record of resource identity.
 
@@ -13873,32 +13875,33 @@ However, there is a trade-off: if an author moves a file without updating the ma
 
 We should decide how that situation should be handled rather than assume it can always be detected.
 
-7. My Updated Recommendation for Part 6
+### 7. My Updated Recommendation for Part 6
 
 Your proposal suggests the following architecture.
 
-Concept	Recommendation
-Library	Introduce as a logical collection
-Shelf	Optional organizational grouping
-Book	Primary content ownership boundary
-Book identifier	Unique within the library
-Resource identifier	Unique within its book and resource type
-Resource location	Independent of identifier
-Book organization	Author/editor responsibility
-Resource registration	Programmatically generated
-Book manifest	Worth investigating
-Book editor	Defer to Model 07
+Concept	|Recommendation
+--------|--------------
+Library	|Introduce as a logical collection
+Shelf	|Optional organizational grouping
+Book	|Primary content ownership boundary
+Book identifier	|Unique within the library
+Resource identifier	|Unique within its book and resource type
+Resource location	|Independent of identifier
+Book organization	|Author/editor responsibility
+Resource registration	|Programmatically generated
+Book manifest	|Worth investigating
+Book editor	|Defer to Model 07
 
 Notice that we have not yet introduced a resolver implementation.
 
 We are still establishing the resource model, exactly as planned.
 
-8. One Question I Think We Should Settle Next
+### 8. One Question I Think We Should Settle Next
 
 Your analogy raises an important question about the relationship between books and resources.
 
 Consider:
-
+```code
 Book A
   figures/
     image001.png
@@ -13906,27 +13909,28 @@ Book A
 Book B
   chapter-2/
     page005.md
-
+```
 
 Suppose page005.md in Book B wants to display image001 from Book A.
 
 Should ULDE permit this?
 
-Option A: Strict book ownership
+**Option A: Strict book ownership**
 
 Resources belong exclusively to their books.
 
 A book can reference only its own resources.
 
-Option B: Cross-book references
+**Option B: Cross-book references**
 
 Resources still belong to a particular book, but other books may reference them through qualified identifiers.
 
 For example:
-
+```code
 bookA:image:image001
+```
 
-My preference: Option B
+**My preference: Option B**
 
 It preserves book ownership while enabling a richer knowledge system.
 
@@ -13934,27 +13938,1254 @@ It also fits your long-term vision of interconnected technical documents and vis
 
 However, we do not need to implement cross-book resolution immediately.
 
-My Conclusion
+**My Conclusion**
 
 I think your library analogy has improved our architectural direction.
 
 We can now express the emerging ULDE model as:
-
+```code
 Library → Book → Resources
-
+```
 with chapters, sections, and tables of contents providing the author's logical organization.
 
 Most importantly:
 
-A resource has a persistent logical identity.
-That identity is independent of its physical location.
-Resource identifiers are generated programmatically.
-Resources belong to books.
-Authors control book organization.
-Registries provide resource discovery and validation.
+1. A resource has a persistent logical identity.
+2. That identity is independent of its physical location.
+3. Resource identifiers are generated programmatically.
+4. Resources belong to books.
+5. Authors control book organization.
+6. Registries provide resource discovery and validation.
 
 The fifth point is especially valuable because it separates content authorship from resource infrastructure.
 
 Before proceeding further, I'd like to settle whether cross-book references should be supported conceptually, even if their implementation is deferred.
 
 Once we agree on that, we can return to the practical question of how a book manifest and your existing registry generators should cooperate.
+
+## 5. Part 6, Step 1: Architectural Decisions
+
+Excellent, Masaaki. I agree completely.
+
+Your observation about citations and references between books reinforces the library model we've been developing.
+
+Let's record this as another architectural decision.
+
+
+No.	|Principle	|Status
+----|-----------|------
+1	|Resource identifiers represent logical identities, independent of physical locations.	|✅ Agreed
+2	|Resource identifiers are generated programmatically.	|✅ Agreed
+3	|Resource identifiers are unique within a book and resource type.	|✅ Agreed
+4	|Books have unique identifiers within the library.	|✅ Proposed
+5	|Authors/editors control the logical organization of books.	|✅ Agreed
+6	|Cross-book resource references are supported.	|✅ Agreed
+7	|Book-management functionality is deferred to ULDE Model 07.	|✅ Agreed
+An Important Distinction
+
+I suggest distinguishing two kinds of cross-book references.
+
+### 1. Resource reference
+
+Book B directly uses a resource belonging to Book A.
+
+For example:
+
+bookA:image:image001
+
+
+The resource may be displayed within Book B.
+
+### 2. Bibliographic reference
+
+Book B cites Book A as a publication.
+
+For example:
+
+See Book A, Chapter 2, Section 3.
+
+
+These are related concepts, but they serve different purposes.
+
+We can support both eventually without treating them as identical operations.
+
+Our Next Discussion: Book Identity and Registration
+
+Now I think we're ready for Step 1.3: Book Manifest and Registry Generation.
+
+The central question is:
+
+How can ULDE automatically generate and preserve resource identifiers while allowing authors to reorganize their books?
+
+My preliminary suggestion is to distinguish:
+
+Book manifest: Persistent information about the book and its resources.
+Registry generator: Discovers resources, assigns new identifiers, and validates existing registrations.
+Runtime registry: Provides resource information to the ULDE viewer and plugins.
+
+One important principle follows:
+
+The generated runtime registry should not be the sole authoritative record of resource identity.
+
+Otherwise, regenerating it could accidentally change existing identifiers.
+
+Where I Suggest We Begin
+
+Before designing the manifest interface, I'd like to discuss one question:
+
+Should a book's identity be assigned automatically once, then preserved permanently, much like an ISBN?
+
+For example:
+```json
+{
+  bookId: 'book-000001',
+  title: 'Introduction to Vector and Tensor Analysis'
+}
+```
+
+The title could change, and the book could move to another shelf, but bookId would remain unchanged.
+
+My recommendation is yes.
+
+This would extend our existing resource identity principle naturally to books themselves.
+
+Once we settle this, we can design the book manifest around a stable identity model, without prematurely changing your current registry generators.
+
+## 6. Step 1.3: Book Identity
+
+Excellent, Masaaki. We now have another important architectural decision for ULDE Implementation Part 6.
+
+**Decision 8: Persistent Book Identity**
+
+Agreed: A book receives a programmatically generated identifier when it is first registered. That identifier remains unchanged throughout the book's lifetime.
+
+For example:
+```json
+{
+  bookId: 'book-000001',
+  title: 'Introduction to Vector and Tensor Analysis'
+}
+```
+
+The following changes must not affect bookId:
+
+- Renaming the book
+- Moving it to another shelf
+- Reorganizing chapters and sections
+- Adding or removing resources
+- Changing its physical directory
+
+This is analogous to your ISBN example, although bookId is an internal ULDE identifier rather than an actual ISBN.
+
+### 1. An Important Consequence
+
+We now have two levels of persistent identity:
+
+Book identity
+```code
+bookId = book-000001
+```
+
+Resource identity within the book
+```code
+pageId  = page001
+graphId = bjs001
+imageId = image001
+```
+
+Together, they allow ULDE to identify resources across books.
+
+For example:
+```code
+book-000001:image:image001
+```
+
+The identifier remains meaningful even if the image moves to another directory.
+
+This gives us a foundation for cross-book resource references.
+
+### 2. The Next Architectural Question
+
+We should now consider where the persistent identity information belongs.
+
+I see two principal approaches.
+
+**Option A: Book-Level Manifest**
+
+Each book contains a manifest:
+```code
+assets/library/
+  shelfA/
+    bookA/
+      book.manifest.json
+      index.md
+      chapter-1/
+      figures/
+```
+
+The manifest records the book's identity and its registered resources.
+
+For example:
+```json
+{
+  "bookId": "book-000001",
+  "title": "Introduction to Vector and Tensor Analysis",
+  "resources": [
+    {
+      "type": "document",
+      "id": "page001",
+      "path": "chapter-1/section-1/page001.md"
+    },
+    {
+      "type": "image",
+      "id": "image001",
+      "path": "figures/images/image001.png"
+    }
+  ]
+}
+```
+
+Advantages:
+
+- One authoritative registration record per book.
+- Easy to validate resource identifiers.
+- Suitable for generating your existing registries.
+- Naturally supports future editor functionality.
+
+Consideration: Moving or renaming files requires updating the corresponding manifest entries.
+
+**Option B: Resource-Level Metadata**
+
+Each resource carries its own persistent identity.
+
+For Markdown, this could be frontmatter:
+
+```code
+---
+pageId: page001
+title: Introductory Concepts
+---
+```
+
+
+For images, BabylonJS components, and Mermaid files, we would need equivalent metadata mechanisms.
+
+Advantages:
+
+- Identity travels with the resource.
+- Moving a resource does not require changing its identifier.
+
+Consideration: Different resource types require different metadata-handling mechanisms.
+
+### 3. My Recommendation
+
+For ULDE Model 06, I currently favor Option **A: Book-Level Manifest**.
+
+It fits your library analogy particularly well.
+
+It also provides a natural foundation for Model 07, where an editor could eventually manage book organization and resource registration.
+
+However, I would make one distinction:
+
+The book manifest is persistent source data; the runtime registry is generated data.
+
+That means the generator can rebuild registries without inventing new identities for previously registered resources.
+
+We should also ensure that the generator reports missing files and duplicate identifiers rather than silently replacing registrations.
+
+### 4. Where We Stand
+
+Our emerging architecture now has three distinct responsibilities:
+
+Component	|Responsibility
+----------|--------------
+Book manifest	|Preserve book identity and resource registrations
+Registry generator	|Discover, validate, and generate registry entries
+Runtime registry	|Provide registered resources to ULDE at runtime
+
+We have not yet decided the exact interfaces or implementation.
+
+That is intentional.
+
+**One Question Before We Continue**
+
+Masaaki, would you prefer one book.manifest.json per book, containing all resource registrations, or would you prefer resource metadata distributed among the individual files?
+
+My preference is the book-level manifest, but I'd like to settle this with you before designing its structure.
+
+Once we agree, we can examine how it would cooperate with your existing generate-docs.registry.ts, generate-images.registry.ts, and other generators, making the smallest necessary changes.
+
+
+## 7. Book-level manifest
+
+Masaaki, I agree with your choice, and I think your reasoning reveals an important distinction we should preserve in ULDE.
+
+You observed:
+
+The resource-level seems to be more reusable across books, but the content subtlety may be different from one book to another.
+
+Exactly. The same resource may be used by different books, but its meaning, presentation, or interpretation may depend on the book using it.
+
+This is particularly relevant to your technical documents involving mathematics, diagrams, and BabylonJS visualizations.
+
+### 1. Decision 9: Book-Level Manifest
+
+**Status: Agreed**
+
+Each book will have a persistent manifest that records:
+
+- Book identity
+- Book metadata
+- Resource registrations
+- Resource locations
+
+For example:
+```code
+assets/
+  library/
+    shelfA/
+      bookA/
+        book.manifest.json
+        index.md
+        chapter-1/
+        chapter-2/
+        figures/
+```
+
+The manifest becomes the authoritative registration record for that book.
+
+The runtime registries remain generated artifacts.
+
+### 2. Resource Ownership Versus Resource Usage
+
+I would like to introduce one conceptual distinction.
+
+Suppose Book A contains:
+```code
+image001.png
+```
+
+Book B references that image.
+
+There are now two separate concerns.
+
+**Resource ownership**
+
+Book A owns the resource:
+```json
+{
+  bookId: 'book-000001',
+  imageId: 'image001'
+}
+```
+
+**Resource usage**
+
+Book B decides how to use it.
+
+For example:
+
+- Display the image at a particular size.
+- Provide a different caption.
+- Discuss it in a different mathematical context.
+- Reference it from another chapter.
+
+The resource itself does not necessarily need to be duplicated.
+
+This suggests a useful principle:
+
+Resource ownership belongs to the registering book, while resource usage and contextual interpretation belong to the consuming book.
+
+I recommend adopting this principle provisionally.
+
+It would also help us distinguish reusable resources from book-specific presentation metadata.
+
+3. What the Manifest Should Not Do
+
+I would be careful not to make book.manifest.json responsible for everything.
+
+For example, it should not necessarily contain:
+
+- Complete Markdown content
+- BabylonJS scene implementation
+- Mermaid diagram source
+- Rendering instructions for every resource reference
+- All presentation settings
+
+Those responsibilities already belong elsewhere in ULDE.
+
+Initially, the manifest should concentrate on identity, registration, and resource location.
+
+We can later consider whether book organization, such as chapters and sections, belongs in the same manifest or in a separate author-maintained structure.
+
+### 4. Our Next Design Question
+
+We have agreed that identifiers should be generated programmatically and preserved.
+
+Now consider this situation:
+
+1. An author creates chapter-1/page001.md.
+2. The registry generator discovers it.
+3. ULDE assigns pageId = 'page001'.
+4. The generator records that identity in book.manifest.json.
+5. The author later renames the file to introduction.md.
+
+How should the generator recognize that the renamed file is the same resource?
+
+There are three possibilities:
+
+Approach	|Behavior
+----------|--------
+Manual manifest update	|Author updates the path while preserving the ID
+Automatic matching	|Generator attempts to recognize moved or renamed files
+Explicit resource-management operation	|A command or future editor performs the move and updates the manifest
+
+
+**My recommendation**
+
+For ULDE Model 06, I suggest:
+
+1. Generate identifiers automatically for newly registered resources.
+2. Preserve existing identifiers in the manifest.
+3. Allow authors to reorganize files manually.
+4. Require manifest updates when files are moved or renamed.
+5. Have the generator validate the manifest and report inconsistencies.
+
+Later, ULDE Model 07 could provide resource-management operations that update the files and manifest together.
+
+I would avoid automatic matching for now because two resources can have identical or nearly identical content. Guessing that they are the same resource could accidentally corrupt their identities.
+
+### 5. A Small but Important Refinement
+
+I suggest distinguishing two operations:
+
+**Registration**
+
+Creates or preserves a resource identity in the book manifest.
+
+**Registry generation**
+
+Reads validated registrations and produces runtime registries.
+
+Although a single script could perform both operations, keeping them conceptually separate makes the system easier to understand and maintain.
+
+This also gives us a clearer foundation for future editor integration.
+
+**Where We Stand**
+
+We now have a coherent set of architectural principles:
+
+1. Books have stable, programmatically assigned identities.
+2. Resources have stable, book-scoped identities.
+3. Books own their registered resources.
+4. Other books may reference those resources.
+5. Consuming books control contextual presentation.
+6. Book-level manifests preserve registrations.
+7. Runtime registries are generated from persistent registrations.
+8. Authors control book organization.
+
+My suggestion for our next step is to design the minimum book.manifest.json structure, using your proposed Introduction to Vector and Tensor Analysis book as our concrete example.
+
+We can then compare that structure against your existing registry interfaces before modifying any code.
+
+I think this keeps us aligned with our disciplined approach: establish the model first, then make the smallest necessary implementation changes.
+
+## 8. Step1.4: Designing the Book of Manifest
+
+Excellent, Masaaki. Let's proceed to ULDE Implementation Part 6, Step 1.4: Designing the Book Manifest.
+
+We have agreed on the identity, ownership, and registration principles. Now we can translate them into a concrete data structure.
+
+I suggest we begin with a minimal design, compare it with your existing registries, and avoid implementation until we agree on the interface.
+
+### 1. The Purpose of book.manifest.json
+
+The manifest should answer four questions:
+
+1. Which book is this?
+2. What resources belong to this book?
+3. What are their persistent identifiers?
+4. Where are those resources currently stored?
+
+It should not be responsible for rendering resources or executing the ULDE pipeline.
+
+Those responsibilities already belong to other subsystems.
+
+### 2. Proposed Directory Structure
+
+Using your example:
+
+Introduction to Vector and Tensor Analysis
+```code
+src/ulde/assets/
+└── library/
+    └── shelfA/
+        └── bookA/
+            ├── book.manifest.json
+            ├── index.md
+            │
+            ├── chapter-1/
+            │   ├── section-1/
+            │   │   ├── page001.md
+            │   │   └── page002.md
+            │   └── section-2/
+            │
+            ├── chapter-2/
+            │
+            └── figures/
+                ├── bjsgraphs/
+                │   ├── bjs001/
+                │   └── bjs002/
+                ├── images/
+                │   ├── image001.png
+                │   └── image002.jpg
+                └── mermaid/
+                    ├── mermaid001.mmd
+                    └── mermaid002.mmd
+
+```
+
+This remains a physical organization chosen by the author.
+
+The resource identities will not depend on the directory hierarchy.
+
+### 3. Proposed Minimal Book Manifest
+
+Here is my initial proposal.
+```json
+{
+  "bookId": "book-000001",
+  "title": "Introduction to Vector and Tensor Analysis",
+  "resources": {
+    "documents": [
+      {
+        "id": "page001",
+        "path": "chapter-1/section-1/page001.md"
+      },
+      {
+        "id": "page002",
+        "path": "chapter-1/section-1/page002.md"
+      }
+    ],
+    "graphs": [
+      {
+        "id": "bjs001",
+        "path": "figures/bjsgraphs/bjs001/simple-scene.ts"
+      }
+    ],
+    "images": [
+      {
+        "id": "image001",
+        "path": "figures/images/image001.png"
+      }
+    ],
+    "mermaid": [
+      {
+        "id": "mermaid001",
+        "path": "figures/mermaid/mermaid001.mmd"
+      }
+    ]
+  }
+}
+```
+
+This is a proposed structure, not yet an implementation.
+
+Why I prefer this structure
+
+It is intentionally simple.
+
+Each resource contains only:
+
+Property	|Responsibility
+----------|--------------
+id	|Persistent logical identifier
+path	|Current physical resource location
+
+The enclosing category determines the resource type.
+
+The bookId provides the ownership scope.
+
+For example, the complete logical identity of an image becomes:
+```code
+book-000001:image:image001
+```
+
+The physical location can change independently.
+
+### 4. Corresponding TypeScript Interfaces
+
+I suggest defining the interfaces separately from the generated registry interfaces.
+```ts
+export interface ULDEManifestResource {
+  id: string;
+  path: string;
+}
+
+export interface ULDEBookManifest {
+  bookId: string;
+  title: string;
+
+  resources: {
+    documents: ULDEManifestResource[];
+    graphs: ULDEManifestResource[];
+    images: ULDEManifestResource[];
+    mermaid: ULDEManifestResource[];
+  };
+}
+```
+
+These types describe persistent registration data.
+
+They are not intended to replace your existing ULDEDocResource, ULDEImageResource, or ULDEBjsGraphResource interfaces.
+
+That distinction is important.
+
+### 5. Relationship to Your Existing Registries
+
+Let's compare the manifest with your existing document registry.
+
+**Manifest entry**
+```json
+{
+  id: 'page001',
+  path: 'chapter-1/section-1/page001.md'
+}
+```
+**Existing registry entry**
+```json
+{
+  pageId: 'page001',
+  fileName: 'page001',
+  filePath: 'ulde/assets/docs/page001.md'
+}
+```
+
+The generator would translate the persistent registration into a runtime registry entry.
+
+Conceptually:
+```json
+{
+  pageId: 'page001',
+  fileName: 'page001',
+  filePath:
+    'ulde/assets/library/shelfA/bookA/chapter-1/section-1/page001.md'
+}
+```
+
+For the new book-scoped architecture, the registry will eventually also need the owning bookId.
+
+However, I recommend discussing that extension separately rather than modifying all existing interfaces immediately.
+
+### 6. A Special Case: BabylonJS Graphs
+
+Your BabylonJS registry differs from the other registries.
+
+It currently contains:
+```ts
+export interface ULDEBjsGraphResource {
+  graphId: string;
+  fileName: string;
+  loader: () => Promise<Type<any>>;
+}
+```
+
+The generator creates dynamic imports.
+
+For example:
+```ts
+loader: () =>
+  import('../../bjsgraphs/components/bjs001/simple-scene')
+    .then(m => m.default)
+```
+
+The book manifest should not contain executable loader functions.
+
+Instead, it records the resource's source location.
+
+The build-time generator can produce the appropriate dynamic import.
+
+This preserves the distinction between persistent resource registration and runtime loading.
+
+One detail we should eventually consider is whether the manifest should identify the component's source file or its exported component symbol.
+
+For now, the source file is sufficient for our conceptual model.
+
+### 7. How Registry Generation Would Work
+
+I suggest the following sequence.
+
+**Phase 1: Book discovery**
+
+Find all:
+```code
+book.manifest.json
+```
+
+files under:
+```code
+src/ulde/assets/library/
+```
+
+**Phase 2: Manifest validation**
+
+Check:
+
+- Every book has a bookId.
+- Book identifiers are unique.
+- Resource identifiers are unique within their book and type.
+- Referenced resource files exist.
+- Resource paths remain inside the intended book directory.
+
+**Phase 3: Resource registration**
+
+For newly discovered resources:
+
+- Assign a new identifier.
+- Add the registration to the manifest.
+- Preserve previously assigned identifiers.
+
+**Phase 4: Runtime registry generation**
+
+Generate the appropriate registries:
+```ts
+DOC_REGISTRY
+IMAGE_REGISTRY
+MERMAID_REGISTRY
+ULDE_BJSGRAPH_REGISTRY
+```
+
+**Phase 5: Diagnostics**
+
+Report problems such as:
+```code
+ERROR: Duplicate resource identifier
+Book: book-000001
+Type: image
+ID: image001
+```
+
+or:
+```code
+ERROR: Registered resource not found
+Book: book-000001
+Resource: page001
+```
+
+**One important refinement:** Registration should be an explicit operation that can update the manifest. Ordinary registry generation should validate and read manifests without silently rewriting them.
+
+This will make builds more predictable.
+
+### 8. What We Have Not Decided Yet
+
+There are still several open questions.
+
+Question	|Status
+----------|------
+Exact book identifier format	|Open
+Exact resource identifier format	|Open
+Book manifest structure	|Proposed
+Resource path representation	|Proposed as book-relative
+Identifier generation algorithm	|Open
+Book registration command	|Open
+Runtime registry changes	|Deferred
+Cross-book resolver	|Deferred
+Chapter/section organization metadata	|Deferred
+
+I think it is important not to solve all of these simultaneously.
+
+### 9. My Recommendation for the Next Decision
+
+Before we finalize the manifest, there is one question I would like to discuss.
+
+Your original library analogy included:
+
+- Book title
+- Unique serial number
+- Chapters
+- Sections
+- Table of contents
+
+Our proposed manifest currently contains only:
+```ts
+bookId
+title
+resources
+```
+
+Should the book's logical organization also be recorded in book.manifest.json?
+
+For example:
+```json
+{
+  bookId: 'book-000001',
+  title: 'Introduction to Vector and Tensor Analysis',
+
+  structure: {
+    chapters: [
+      {
+        id: 'chapter-1',
+        title: 'Algebra of Vectors',
+        sections: [
+          {
+            id: 'section-1',
+            title: 'Introductory Concepts',
+            pages: ['page001', 'page002']
+          }
+        ]
+      }
+    ]
+  },
+
+  resources: {
+    // ...
+  }
+}
+```
+
+Alternatively, we could keep the manifest focused on resource registration and maintain the book's table of contents separately.
+
+**My preference**
+
+Keep resource registration and book organization separate.
+
+For example:
+```code
+bookA/
+  book.manifest.json
+  book.structure.json
+  index.md
+```
+
+Why?
+
+Because resource identity and book organization have different lifecycles.
+
+A resource can remain unchanged while an author reorganizes chapters and sections.
+
+Separating these concerns would make that distinction explicit.
+
+What do you think, Masaaki? **Should the book manifest contain both registration and organization, or should we separate them?**
+
+I favor separating them, but this is an architectural decision worth making together before implementation.
+
+
+## 9. Keep your existing resource locations unchanged for now.
+
+Yes, Masaaki. Absolutely! You can keep your existing resource locations unchanged for now.
+
+In fact, I recommend doing exactly that.
+
+Your decision to separate resource registration from book organization makes this possible and reinforces our original architectural principle:
+
+Logical resource identity, physical resource location, and book organization are three independent concerns.
+
+### 1. Decision 10: Separate Book Registration and Organization
+
+Status: Agreed
+
+We will distinguish:
+
+Concept	|Responsibility
+--------|--------------
+book.manifest.json	 |Book identity and resource registration
+book.structure.json	|Chapters, sections, reading order, and navigation
+Resource files	|Actual Markdown, images, Mermaid diagrams, and BabylonJS components
+Generated registries	|Runtime resource lookup
+
+This separation allows authors to reorganize a book without changing its resource identifiers.
+
+### 2. Preserve Your Existing Folder Structure
+
+Currently, you have approximately:
+```code
+src/ulde/assets/
+├── bjsgraphs/
+│   ├── components/
+│   └── services/
+├── docs/
+├── images/
+├── mermaid/
+└── registries/
+```
+
+There is no immediate need to move these resources into assets/library/.
+
+Instead, we can introduce the logical library model gradually.
+
+For example, a book manifest could initially reference your existing resources:
+```json
+{
+  "bookId": "book-000001",
+  "title": "Introduction to Vector and Tensor Analysis",
+  "resources": {
+    "documents": [
+      {
+        "id": "page001",
+        "path": "docs/VectorTensorAnalysis/chap02/chap02-sec01.md"
+      }
+    ],
+    "graphs": [
+      {
+        "id": "bjs001",
+        "path": "bjsgraphs/components/bjs001/simple-scene.ts"
+      }
+    ],
+    "images": [],
+    "mermaid": []
+  }
+}
+```
+
+Here, path is relative to src/ulde/assets/, rather than to the book directory.
+
+That is a deliberate adjustment to our earlier proposal.
+
+We should define this path convention explicitly so that the generator does not have to guess how to interpret paths.
+
+Later, if you reorganize the files, only the corresponding paths in the manifest need to change.
+
+The resource identifiers remain unchanged.
+
+### 3. An Important Practical Advantage
+
+This gives us a gradual migration strategy.
+
+**Stage 1: Current implementation**
+
+Keep existing folders and registry generators working.
+
+**Stage 2: Introduce book manifests**
+
+Create persistent book registrations without changing resource locations.
+
+**Stage 3: Adapt registry generation**
+
+Generate runtime registries using the manifests as authoritative registration data.
+
+**Stage 4: Introduce book structure**
+
+Add book.structure.json to describe chapters, sections, and navigation.
+
+**Stage 5: Reorganize physical storage, if desired**
+
+Move resources into book-specific folders only when there is a practical reason.
+
+We do not need to complete all five stages during Part 6.
+
+### 4. One Small Architectural Refinement
+
+Because we are keeping the existing folder structure, I suggest that resource paths in the manifest should initially be relative to a common assets root:
+```code
+src/ulde/assets/
+```
+
+For example:
+```json
+{
+  "id": "page001",
+  "path": "docs/VectorTensorAnalysis/chap02/chap02-sec01.md"
+}
+```
+
+This is simpler than requiring every book to have its own physical directory.
+
+It also allows resources belonging to different logical books to coexist within the current folder structure.
+
+**Eventually, we could support book-relative paths, but that is not necessary now.**
+
+### 5. Where We Stand
+
+We have now agreed on a coherent foundation:
+
+1. Persistent book identities
+2. Persistent, book-scoped resource identities
+3. Programmatic identifier generation
+4. Cross-book references
+5. Book-level manifests
+6. Separate book organization
+7. Independent physical resource locations
+8. Gradual migration from the existing implementation
+
+I think this is a good point to conclude the conceptual part of Step 1.4.
+
+My Suggested Next Step
+
+**Step 1.5: Design the Book Manifest Interfaces and Identifier Generation Rules**
+
+
+We can now examine:
+
+- How bookId is generated and preserved
+- How pageId, graphId, imageId, and mermaidId are generated
+- How duplicate identifiers are detected
+- How manifests relate to your existing registry generators
+
+We should begin with the document registry because its current implementation is straightforward and already provides a useful example.
+
+Then we can apply the same principles to images, Mermaid diagrams, and BabylonJS components.
+
+
+No resource relocation or existing plugin changes are necessary at this stage.
+
+This lets us evolve ULDE Model 06 without disrupting the work you've already completed.
+
+## 10. Step 1.5: Book Manifest Interfaces and Identifier Generation Rules
+
+Excellent, Masaaki! Let's begin ULDE Implementation Part 6, Step 1.5: Book Manifest Interfaces and Identifier Generation Rules.
+
+We have already agreed on the essential architectural principles. Now we can translate them into TypeScript interfaces and registration rules.
+
+As agreed, we'll proceed incrementally. Today, let's concentrate on the identity model and identifier generation rules, without modifying your existing implementation yet.
+
+### 1. Our Starting Point
+
+We have three independent concepts:
+
+Concept	|Responsibility
+--------|--------------
+Book identity	|Identifies a book permanently
+Resource identity	|Identifies a resource within a book
+Resource location	|Describes where the resource currently exists
+
+Book organization remains separate in book.structure.json.
+
+For example:
+```json
+{
+  bookId: 'book-000001',
+  resourceType: 'document',
+  resourceId: 'doc-000001'
+}
+```
+
+The combination identifies one resource.
+
+Its filename and directory are not part of its identity.
+
+### 2. Proposed TypeScript Interfaces
+
+I suggest starting with three small types.
+
+#### 2.1 Resource type
+```ts
+export type ULDEResourceType =
+  | 'document'
+  | 'graph'
+  | 'image'
+  | 'mermaid';
+```
+
+This describes the four resource categories currently supported by ULDE.
+
+We can extend the union later.
+
+#### 2.2 Resource registration
+```ts
+export interface ULDEManifestResource {
+  id: string;
+  path: string;
+}
+```
+
+Notice that this interface does not contain bookId.
+
+That is intentional because the containing book manifest establishes ownership.
+
+#### 2.3 Book manifest
+```ts
+export interface ULDEBookManifest {
+  bookId: string;
+  title: string;
+
+  resources: {
+    documents: ULDEManifestResource[];
+    graphs: ULDEManifestResource[];
+    images: ULDEManifestResource[];
+    mermaid: ULDEManifestResource[];
+  };
+}
+```
+
+I prefer this explicit structure for Model 06 because it is easy to understand and validate.
+
+We don't need generics, abstract resource classes, or a complicated registry hierarchy yet.
+
+### 3. Identifier Generation Rules
+
+Here is my initial proposal.
+
+**Rule 1: Generate identifiers only once**
+
+When a new book is registered:
+```code
+book-000001
+```
+
+When a new document is registered:
+```code
+doc-000001
+```
+
+Once assigned, the identifier must be preserved.
+
+Rule 2: Identifiers are independent of filenames
+
+For example:
+
+{
+  id: 'doc-000001',
+  path: 'docs/VectorTensorAnalysis/chap02/chap02-sec01.md'
+}
+
+
+Renaming the file should not change its ID.
+
+Rule 3: Resource identifiers are scoped to books
+
+Two books may contain:
+
+Book A: doc-000001
+Book B: doc-000001
+
+
+Both are valid.
+
+Rule 4: Identifiers are unique within each resource category
+
+Within Book A:
+
+document: doc-000001
+image:    img-000001
+graph:    bjs-000001
+mermaid:  mmd-000001
+
+
+I suggest keeping type-specific prefixes because they make generated identifiers easier to recognize.
+
+Rule 5: Never silently reuse an identifier
+
+Suppose a resource is deleted.
+
+Its identifier should not automatically be assigned to another resource.
+
+Otherwise, an old reference might unexpectedly resolve to unrelated content.
+
+This means the registration system needs a way to remember previously assigned identifiers, even after resources are removed.
+
+4. Sequential IDs or UUIDs?
+
+This is our first significant design choice.
+
+Option A: Sequential identifiers
+book-000001
+doc-000001
+img-000001
+
+
+Advantages
+
+Readable
+Compact
+Easy to recognize
+Convenient for debugging
+
+Disadvantages
+
+Requires tracking the next available number.
+Independently created books or manifests can produce collisions.
+Importing or merging collections requires care.
+Option B: UUID-based identifiers
+book-550e8400-e29b-41d4-a716-446655440000
+
+
+Advantages
+
+Can be generated independently.
+Extremely low collision probability with properly generated UUIDs.
+Convenient for future repository separation.
+
+Disadvantages
+
+Longer identifiers.
+Less convenient to read and type manually.
+Option C: Short random identifiers
+
+For example:
+
+book-a7f3c2
+doc-b91e42
+
+
+Advantages
+
+Shorter than UUIDs.
+No central sequential counter required.
+Suitable for programmatic generation.
+
+Disadvantages
+
+Requires collision detection.
+Collision probability depends on identifier length and generation method.
+5. My Recommendation
+
+Given your long-term vision for ULDE, I lean toward Option B: UUID-based identifiers, with readable titles and labels stored separately.
+
+Why?
+
+Your library may eventually contain books developed independently, possibly in separate repositories.
+
+UUIDs make independent registration much easier.
+
+However, there is an important distinction:
+
+The internal identifier does not need to be the identifier displayed to authors and readers.
+
+For example:
+
+{
+  id: '550e8400-e29b-41d4-a716-446655440000',
+  title: 'Introduction to Vector Analysis'
+}
+
+
+An editor could display the title while preserving the opaque identifier internally.
+
+We could also use a UUID with a resource prefix:
+
+doc-550e8400-e29b-41d4-a716-446655440000
+
+
+The prefix is optional because the resource type is already established by the manifest category.
+
+6. One Important Implementation Consideration
+
+Regardless of the identifier format, the registration process must distinguish:
+
+A newly discovered resource requiring an identifier.
+An existing registered resource whose location has changed.
+A missing resource.
+A genuinely deleted resource.
+
+For Model 06, I recommend that registration never automatically interpret a missing file as a deletion.
+
+Instead, it should report the inconsistency and require an explicit correction.
+
+That protects persistent identities.
+
+7. Our Next Decision
+
+Before we design the registration algorithm, I suggest settling just one question:
+
+Which identifier format should ULDE adopt?
+
+Option	Example	My assessment
+A. Sequential	doc-000001	Simple, but requires coordination
+B. UUID	doc-550e8400-...	Most robust for independent books
+C. Short random	doc-a7f3c2	Compact, but needs collision management
+
+My preference is Option B, particularly because you envision ULDE eventually supporting independent books, cross-book references, and perhaps separate content repositories.
+
+But I would like to hear your preference before proceeding.
+
+Once we agree, we'll examine how the generator can assign identifiers once, preserve them in book.manifest.json, and detect registration inconsistencies without disrupting your existing registries.

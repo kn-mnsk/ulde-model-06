@@ -2,8 +2,8 @@
 - [Table of Contents](#pageId:vector-tensor-analysis.index)
 
 # §2. ULDE Implementation Plan - Part 6
-- [Folder Structure and Codebase](#pageId:ulde-implementation-part-6-plan)
-- [Coding Specifications](#pageId:ulde-implementation-part-6-plan)
+- [Main](#pageId:ulde-implementation-part-6-plan)
+- [Debugging Case Study](#pageId:ulde-implementation-part-6-debugging-case-study)
 
 
 # §3. TEST file
