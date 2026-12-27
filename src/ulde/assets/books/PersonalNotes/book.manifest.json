@@ -1,0 +1,26 @@
+{
+  "bookId": "GENERATED-UUID",
+  "title": "Personal Notes",
+  "resources": {
+    "documents": [
+      {
+        "id": "GENERATED-UUID",
+        "alias": "personal-notes.index",
+        "path": "docs/index.md"
+      },
+      {
+        "id": "GENERATED-UUID",
+        "alias": "angular-readme",
+        "path": "docs/angular-readme.md"
+      },
+      {
+        "id": "GENERATED-UUID",
+        "alias": "doc-ulde-0100",
+        "path": "docs/supplements/doc-ulde-0100.md"
+      }
+    ],
+    "graphs": [],
+    "images": [],
+    "mermaid": []
+  }
+}

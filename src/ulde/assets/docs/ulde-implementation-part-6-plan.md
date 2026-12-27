@@ -13279,9 +13279,9 @@ export default defineConfig({
 
 ```
 
-# § 4. Discussion Note with Copilot
+# Discussion Note with Copilot
 
-## 1. Priotities for Part6
+# 1. Priotities for Part6
 Priority	|Topic	|Recommendation
 ---------|-------|--------------
 1	|Existing implementation review	|Verify current registry and reference-plugin behavior
@@ -13294,7 +13294,7 @@ Priority	|Topic	|Recommendation
 8	|Model 07 preparation	|Preserve future editor requirements
 
 
-## 2. Step 1.1: Understanding the Existing Implementation
+# 2. Step 1.1: Understanding the Existing Implementation
 
 ## 1. What you have implemented
 
@@ -13746,7 +13746,7 @@ Resource identity is independent of its position in the book's logical organizat
 
 I think this second principle is worth adopting.
 
-## 4. Who Owns Book Organization?
+### 4. Who Owns Book Organization?
 
 You wrote:
 
@@ -13963,7 +13963,7 @@ Before proceeding further, I'd like to settle whether cross-book references shou
 
 Once we agree on that, we can return to the practical question of how a book manifest and your existing registry generators should cooperate.
 
-## 5. Part 6, Step 1: Architectural Decisions
+## 10. Part 6, Step 1: Architectural Decisions
 
 Excellent, Masaaki. I agree completely.
 
@@ -14051,7 +14051,7 @@ This would extend our existing resource identity principle naturally to books th
 
 Once we settle this, we can design the book manifest around a stable identity model, without prematurely changing your current registry generators.
 
-## 6. Step 1.3: Book Identity
+## 11. Step 1.3: Book Identity
 
 Excellent, Masaaki. We now have another important architectural decision for ULDE Implementation Part 6.
 
@@ -14216,7 +14216,7 @@ My preference is the book-level manifest, but I'd like to settle this with you b
 Once we agree, we can examine how it would cooperate with your existing generate-docs.registry.ts, generate-images.registry.ts, and other generators, making the smallest necessary changes.
 
 
-## 7. Book-level manifest
+## 12. Book-level manifest
 
 Masaaki, I agree with your choice, and I think your reasoning reveals an important distinction we should preserve in ULDE.
 
@@ -14318,7 +14318,7 @@ Initially, the manifest should concentrate on identity, registration, and resour
 
 We can later consider whether book organization, such as chapters and sections, belongs in the same manifest or in a separate author-maintained structure.
 
-### 4. Our Next Design Question
+### 3. Our Next Design Question
 
 We have agreed that identifiers should be generated programmatically and preserved.
 
@@ -14355,7 +14355,7 @@ Later, ULDE Model 07 could provide resource-management operations that update th
 
 I would avoid automatic matching for now because two resources can have identical or nearly identical content. Guessing that they are the same resource could accidentally corrupt their identities.
 
-### 5. A Small but Important Refinement
+### 4. A Small but Important Refinement
 
 I suggest distinguishing two operations:
 
@@ -14390,7 +14390,8 @@ We can then compare that structure against your existing registry interfaces bef
 
 I think this keeps us aligned with our disciplined approach: establish the model first, then make the smallest necessary implementation changes.
 
-## 8. Step1.4: Designing the Book of Manifest
+---
+## 13. Step1.4: Designing the Book of Manifest
 
 Excellent, Masaaki. Let's proceed to ULDE Implementation Part 6, Step 1.4: Designing the Book Manifest.
 
@@ -14769,8 +14770,8 @@ What do you think, Masaaki? **Should the book manifest contain both registration
 
 I favor separating them, but this is an architectural decision worth making together before implementation.
 
-
-## 9. Keep your existing resource locations unchanged for now.
+---
+### 10. Keep your existing resource locations unchanged for now.
 
 Yes, Masaaki. Absolutely! You can keep your existing resource locations unchanged for now.
 
@@ -14930,7 +14931,8 @@ No resource relocation or existing plugin changes are necessary at this stage.
 
 This lets us evolve ULDE Model 06 without disrupting the work you've already completed.
 
-## 10. Step 1.5: Book Manifest Interfaces and Identifier Generation Rules
+---
+## 14. Step 1.5: Book Manifest Interfaces and Identifier Generation Rules
 
 Excellent, Masaaki! Let's begin ULDE Implementation Part 6, Step 1.5: Book Manifest Interfaces and Identifier Generation Rules.
 
@@ -15029,41 +15031,41 @@ doc-000001
 
 Once assigned, the identifier must be preserved.
 
-Rule 2: Identifiers are independent of filenames
+**Rule 2: Identifiers are independent of filenames**
 
 For example:
-
+```code
 {
   id: 'doc-000001',
   path: 'docs/VectorTensorAnalysis/chap02/chap02-sec01.md'
 }
-
+```
 
 Renaming the file should not change its ID.
 
-Rule 3: Resource identifiers are scoped to books
+**Rule 3: Resource identifiers are scoped to books**
 
 Two books may contain:
-
+```code
 Book A: doc-000001
 Book B: doc-000001
-
+```
 
 Both are valid.
 
-Rule 4: Identifiers are unique within each resource category
+**Rule 4: Identifiers are unique within each resource category**
 
 Within Book A:
-
+```code
 document: doc-000001
 image:    img-000001
 graph:    bjs-000001
 mermaid:  mmd-000001
-
+```
 
 I suggest keeping type-specific prefixes because they make generated identifiers easier to recognize.
 
-Rule 5: Never silently reuse an identifier
+**Rule 5: Never silently reuse an identifier**
 
 Suppose a resource is deleted.
 
@@ -15071,63 +15073,62 @@ Its identifier should not automatically be assigned to another resource.
 
 Otherwise, an old reference might unexpectedly resolve to unrelated content.
 
-This means the registration system needs a way to remember previously assigned identifiers, even after resources are removed.
+***This means the registration system needs a way to remember previously assigned identifiers, even after resources are removed.***
 
-4. Sequential IDs or UUIDs?
+### 4. Sequential IDs or UUIDs?
 
 This is our first significant design choice.
 
-Option A: Sequential identifiers
+**Option A: Sequential identifiers**
+```code
 book-000001
 doc-000001
 img-000001
+```
 
-
-Advantages
-
-Readable
-Compact
-Easy to recognize
-Convenient for debugging
+Advantages:
+- Readable
+- Compact
+- Easy to recognize
+- Convenient for debugging
 
 Disadvantages
+- Requires tracking the next available number.
+- Independently created books or manifests can produce collisions.
+- Importing or merging collections requires care.
 
-Requires tracking the next available number.
-Independently created books or manifests can produce collisions.
-Importing or merging collections requires care.
-Option B: UUID-based identifiers
+**Option B: UUID-based identifiers**
+```code
 book-550e8400-e29b-41d4-a716-446655440000
+```
 
+Advantages:
+- Can be generated independently.
+- Extremely low collision probability with properly generated UUIDs.
+- Convenient for future repository separation.
 
-Advantages
+Disadvantages:
+- Longer identifiers.
+- Less convenient to read and type manually.
 
-Can be generated independently.
-Extremely low collision probability with properly generated UUIDs.
-Convenient for future repository separation.
-
-Disadvantages
-
-Longer identifiers.
-Less convenient to read and type manually.
-Option C: Short random identifiers
+**Option C: Short random identifiers**
 
 For example:
-
+```code
 book-a7f3c2
 doc-b91e42
+```
 
+Advantages:
+- Shorter than UUIDs.
+- No central sequential counter required.
+- Suitable for programmatic generation.
 
-Advantages
+Disadvantages:
+- Requires collision detection.
+C- ollision probability depends on identifier length and generation method.
 
-Shorter than UUIDs.
-No central sequential counter required.
-Suitable for programmatic generation.
-
-Disadvantages
-
-Requires collision detection.
-Collision probability depends on identifier length and generation method.
-5. My Recommendation
+### 5. My Recommendation
 
 Given your long-term vision for ULDE, I lean toward Option B: UUID-based identifiers, with readable titles and labels stored separately.
 
@@ -15142,50 +15143,1939 @@ However, there is an important distinction:
 The internal identifier does not need to be the identifier displayed to authors and readers.
 
 For example:
-
+```code
 {
   id: '550e8400-e29b-41d4-a716-446655440000',
   title: 'Introduction to Vector Analysis'
 }
-
+```
 
 An editor could display the title while preserving the opaque identifier internally.
 
 We could also use a UUID with a resource prefix:
-
+```code
 doc-550e8400-e29b-41d4-a716-446655440000
-
+```
 
 The prefix is optional because the resource type is already established by the manifest category.
 
-6. One Important Implementation Consideration
+### 6. One Important Implementation Consideration
 
 Regardless of the identifier format, the registration process must distinguish:
-
-A newly discovered resource requiring an identifier.
-An existing registered resource whose location has changed.
-A missing resource.
-A genuinely deleted resource.
+1. A newly discovered resource requiring an identifier.
+2. An existing registered resource whose location has changed.
+3. A missing resource.
+4. A genuinely deleted resource.
 
 For Model 06, I recommend that registration never automatically interpret a missing file as a deletion.
 
-Instead, it should report the inconsistency and require an explicit correction.
+**Instead, it should report the inconsistency and require an explicit correction.**
 
 That protects persistent identities.
 
-7. Our Next Decision
+### 7. Our Next Decision
 
 Before we design the registration algorithm, I suggest settling just one question:
 
 Which identifier format should ULDE adopt?
 
-Option	Example	My assessment
-A. Sequential	doc-000001	Simple, but requires coordination
-B. UUID	doc-550e8400-...	Most robust for independent books
-C. Short random	doc-a7f3c2	Compact, but needs collision management
+Option	|Example	|My assessment
+--------|---------|-------------
+A. |Sequential	doc-000001	|Simple, but requires coordination
+B. |UUID	doc-550e8400-...	|Most robust for independent books
+C. |Short random	doc-a7f3c2	|Compact, but needs collision management
 
 My preference is Option B, particularly because you envision ULDE eventually supporting independent books, cross-book references, and perhaps separate content repositories.
 
 But I would like to hear your preference before proceeding.
 
 Once we agree, we'll examine how the generator can assign identifiers once, preserve them in book.manifest.json, and detect registration inconsistencies without disrupting your existing registries.
+
+
+### 8. Step 1.5: Decision 11
+
+Excellent, Masaaki! I think this is a sound decision for ULDE's long-term architecture.
+
+Although UUIDs are longer than sequential identifiers, they provide an important advantage: books and resources can be registered independently without requiring a central identifier-allocation service.
+
+Let's formally record our decision.
+
+Part 6, Step 1.5: Decision 11
+
+Use UUIDs for persistent book and resource identities.
+
+Property	|Decision
+----------|--------
+Identifier format	|UUID
+Generation	|Programmatic
+Assignment	|Once, at initial registration
+Persistence	|Book-level manifest
+Modification	|Never automatically regenerate
+Book independence	|Supported
+Cross-book references	|Supported
+Collision handling	|Validate uniqueness
+Human-readable names	|Separate from identifiers
+
+I recommend **UUID version 4**, generated using a cryptographically secure random generator.
+
+In your Node.js registration scripts, this can be as simple as:
+```ts
+import { randomUUID } from 'node:crypto';
+
+const bookId = randomUUID();
+const resourceId = randomUUID();
+```
+
+No additional npm package is necessary.
+
+#### 1. A Small Refinement: UUIDs and Resource Types
+
+Previously, I suggested identifiers such as:
+```code
+doc-550e8400-e29b-41d4-a716-446655440000
+```
+
+However, after considering our book manifest structure, I now prefer storing plain UUIDs.
+
+For example:
+```json
+{
+  "bookId": "550e8400-e29b-41d4-a716-446655440000",
+  "title": "Introduction to Vector and Tensor Analysis",
+  "resources": {
+    "documents": [
+      {
+        "id": "c2d20e40-0e52-49e7-8f3e-4eec3e74c71a",
+        "path": "docs/VectorTensorAnalysis/chap02/chap02-sec01.md"
+      }
+    ],
+    "graphs": [],
+    "images": [],
+    "mermaid": []
+  }
+}
+```
+
+The enclosing category already tells us the resource type.
+
+This avoids encoding the same information twice.
+
+It also means that resource type and resource identity remain conceptually separate.
+
+#### 2. What About Your Existing pageId and graphId?
+
+I would not remove them.
+
+Your existing interfaces and plugins already use:
+```code
+pageId
+graphId
+imageId
+mermaidId
+```
+
+These names are meaningful and useful.
+
+For example:
+```ts
+interface ULDEDocResource {
+  pageId: string;
+  fileName: string;
+  filePath: string;
+}
+```
+
+Eventually, pageId could contain the persistent UUID.
+
+But we should not change that immediately because existing Markdown references may depend on identifiers such as index or bjs001.
+
+We will need a deliberate compatibility strategy.
+
+#### 3. An Important Distinction: Identity and Reference
+
+I suggest keeping two concepts separate:
+
+Persistent identity
+```code
+c2d20e40-0e52-49e7-8f3e-4eec3e74c71a
+```
+
+Human-friendly reference
+```code
+page001
+```
+
+The first is assigned once and never changes.
+
+The second could serve as an author-friendly alias.
+
+For example:
+```json
+{
+  "id": "c2d20e40-0e52-49e7-8f3e-4eec3e74c71a",
+  "alias": "page001",
+  "path": "docs/VectorTensorAnalysis/chap02/chap02-sec01.md"
+}
+```
+
+This would allow your existing Markdown references to remain readable.
+
+However, aliases introduce their own uniqueness and renaming rules.
+
+**I suggest we treat aliases as a proposal rather than an agreed architectural decision.**
+
+#### 4. Our Next Discussion: Registration Lifecycle
+
+Now that UUIDs are agreed upon, the next question is how ULDE should register resources.
+
+Consider four situations:
+
+1. New resource: Generate a UUID and add it to the manifest.
+2. Existing resource: Preserve its registered UUID.
+3. Moved or renamed resource: Update its path without changing its UUID.
+4. Deleted resource: Decide how its identity and references should be handled.
+
+I recommend beginning with a conservative rule:
+
+**The registry generator must never silently create, replace, or delete persistent resource identities.**
+
+Instead, a separate registration operation should manage manifest changes.
+
+This distinction protects your existing resources and makes the registration process predictable.
+
+My Suggested Next Step: Step 1.6
+
+Let's examine the resource registration lifecycle, particularly how the system distinguishes a newly added file from a moved or renamed file.
+
+That is the next practical challenge we need to solve before implementing the book manifest.
+
+We can continue using your existing assets folder structure throughout this process.
+
+And, as agreed, we will make no changes to the current registry generators until the design is settled.
+
+---
+## 15. Stpe 1.6: Resource Registration Lifecycle
+
+Excellent, Masaaki. Let's proceed to ULDE Implementation Part 6, Step 1.6: Resource Registration Lifecycle.
+
+We have agreed on the identity model, UUID generation, and book-level manifests. Now we need to address an important practical question:
+
+How does ULDE recognize whether a resource is new, existing, moved, renamed, or deleted without accidentally changing its identity?
+
+I suggest we examine the lifecycle first, agree on the behavior, and only then design the implementation.
+
+### 1. Registration and Registry Generation Are Different Operations
+
+This is the most important distinction in Step 1.6.
+
+We should separate two responsibilities.
+
+**A. Resource registration**
+
+Responsible for maintaining persistent identities.
+
+It may:
+
+- Generate a UUID for a new resource.
+- Add a resource to book.manifest.json.
+- Update a registered resource's location.
+- Remove or retire a registration through an explicit operation.
+
+**B. Runtime registry generation**
+
+Responsible for transforming existing registrations into runtime data.
+
+It may:
+
+- Read book manifests.
+- Validate identifiers and paths.
+- Generate TypeScript registries.
+- Report inconsistencies.
+
+Registry generation must not silently modify persistent identities.
+
+This gives us a predictable foundation.
+
+### 2. Proposed Resource Lifecycle
+
+I suggest distinguishing five situations.
+
+Situation	|Registration behavior	|UUID
+----------|-----------------------|----
+New resource	|Register explicitly	|Generate
+Existing resource	|Preserve registration	|Unchanged
+Moved resource	|Update path	|Unchanged
+Renamed resource	|Update path	|Unchanged
+Deleted resource	|Explicitly retire registration	|Never reused
+
+Let's examine each.
+
+**Case 1: A New Resource**
+
+Suppose you create:
+```code
+assets/docs/VectorTensorAnalysis/chap03/new-page.md
+```
+
+The registration tool discovers that the file is not registered.
+
+It should report:
+```code
+Unregistered resource detected:
+
+File:
+  docs/VectorTensorAnalysis/chap03/new-page.md
+
+Suggested action:
+  Register as a document in Book A
+```
+
+Once registration is requested, ULDE generates a UUID:
+```ts
+import { randomUUID } from 'node:crypto';
+
+const resourceId = randomUUID();
+```
+
+And adds an entry to the book manifest:
+```json
+{
+  "id": "c2d20e40-0e52-49e7-8f3e-4eec3e74c71a",
+  "alias": "new-page",
+  "path": "docs/VectorTensorAnalysis/chap03/new-page.md"
+}
+```
+
+The alias is illustrative. We have not yet agreed to adopt aliases.
+
+*Important: The UUID is generated only during registration, not every time the registry generator runs.*
+
+**Case 2: An Existing Resource**
+
+Suppose the manifest already contains:
+```json
+{
+  "id": "c2d20e40-0e52-49e7-8f3e-4eec3e74c71a",
+  "path": "docs/VectorTensorAnalysis/chap03/new-page.md"
+}
+```
+
+When the generator runs:
+
+1. It reads the manifest.
+2. It verifies that the file exists.
+3. It preserves the identifier.
+4. It generates the corresponding runtime registry entry.
+
+No new UUID is generated.
+
+This is the normal case.
+
+**Case 3: A Moved Resource**
+
+Suppose you move:
+```code
+docs/VectorTensorAnalysis/chap03/new-page.md
+```
+
+to:
+```code
+docs/VectorTensorAnalysis/chap04/new-page.md
+```
+
+The manifest still points to the old path.
+
+The generator should report:
+```code
+Registered resource not found:
+
+Resource ID:
+  c2d20e40-0e52-49e7-8f3e-4eec3e74c71a
+
+Registered path:
+  docs/VectorTensorAnalysis/chap03/new-page.md
+```
+
+It should not automatically assign a new UUID.
+
+Instead, the registration operation updates the path:
+```json
+{
+  "id": "c2d20e40-0e52-49e7-8f3e-4eec3e74c71a",
+  "path": "docs/VectorTensorAnalysis/chap04/new-page.md"
+}
+```
+
+The resource identity remains unchanged.
+
+**Case 4: A Renamed Resource**
+
+Renaming a file follows exactly the same principle.
+
+For example:
+```code
+new-page.md
+```
+
+becomes:
+```code
+vector-introduction.md
+```
+
+Only the registered path changes.
+
+The UUID remains unchanged.
+
+This is why deriving resource identity from filenames would no longer be appropriate.
+
+**Case 5: A Deleted Resource**
+
+This situation deserves special attention.
+
+Suppose Book B references a resource owned by Book A.
+
+Then the author deletes the resource from Book A.
+
+If ULDE silently removes the registration, Book B's reference becomes invalid without any explanation.
+
+**I recommend introducing the concept of resource retirement.**
+
+Instead of immediately forgetting a resource, the manifest could preserve its identity and mark it as retired.
+
+Conceptually:
+```json
+{
+  "id": "c2d20e40-0e52-49e7-8f3e-4eec3e74c71a",
+  "path": "docs/VectorTensorAnalysis/chap03/new-page.md",
+  "status": "retired"
+}
+```
+
+A retired resource:
+
+- Keeps its UUID.
+- Cannot be confused with a newly registered resource.
+- Is not loaded as an active resource.
+- Can produce a meaningful diagnostic when referenced.
+
+We do not necessarily need to implement retirement immediately, but I think it is worth including in the design.
+
+### 3. The Difficult Case: Detecting Moves Automatically
+
+Let's consider a practical example.
+
+The generator observes:
+```code
+Missing:
+  docs/chap03/page001.md
+
+Unregistered:
+  docs/chap04/page001.md
+```
+
+It might appear obvious that the file was moved.
+
+But consider another possibility:
+
+The original file was deleted.
+A different file with the same name was created elsewhere.
+
+From the filesystem alone, ULDE cannot reliably distinguish these situations.
+
+Even comparing file contents is not definitive.
+
+Therefore, my recommendation is:
+
+Do not automatically infer resource identity from filename, path, or content similarity.
+
+Instead, require an explicit operation to preserve identity during moves.
+
+For example, a future registration command might look like:
+```code
+npm run ulde:resource -- move \
+  --id c2d20e40-0e52-49e7-8f3e-4eec3e74c71a \
+  --to docs/chap04/page001.md
+```
+
+This is only a proposed command interface, not an existing ULDE command.
+
+For Model 06, manually updating the manifest would be sufficient.
+
+### 4. Proposed Registration Workflow
+
+I suggest a simple workflow for Model 06.
+
+**Step A: Discover**
+
+Scan the existing resource directories.
+
+**Step B: Compare**
+
+Compare discovered files with registered manifest paths.
+
+**Step C: Classify**
+
+Report:
+
+Classification	|Meaning
+----------------|-------
+Registered	|Manifest entry and file agree
+Unregistered	|File exists without a registration
+Missing	|Registration points to a nonexistent file
+Duplicate	|Identifier or registered path conflicts
+Retired	|Resource identity is preserved but inactive
+
+**Step D: Correct**
+
+The author decides whether to:
+
+- Register a new resource.
+- Update a moved resource's path.
+- Correct a registration.
+- Retire a resource.
+
+**Step E: Generate**
+
+Once validation succeeds, generate runtime registries.
+
+This allows the existing Node.js scripts to evolve gradually.
+
+### 5. What About Automatic Registration?
+
+You previously emphasized:
+
+An identifier should be programmatically generated.
+
+I want to distinguish this from automatic registration.
+
+These are not necessarily the same thing.
+
+Programmatic identifier generation means the software creates the UUID.
+
+Automatic registration means the software decides when a discovered file should become a registered resource.
+
+I recommend:
+
+- Programmatic UUID generation: Yes
+- Automatic discovery: Yes
+- Automatic registration without confirmation: Not initially
+
+This is especially important while your existing resources are being migrated into the book model.
+
+### 6. My Recommendation for ULDE Model 06
+
+I suggest adopting these rules:
+
+1. Every registered book and resource has a persistent UUID.
+2. UUIDs are generated only during registration.
+3. Registration data is stored in book manifests.
+4. Registry generation reads manifests without changing them.
+5. Missing and unregistered resources produce diagnostics.
+6. Moves and renames require explicit registration updates.
+7. Resource retirement is supported conceptually.
+8. Existing resource directories remain unchanged.
+
+These rules are sufficient to begin designing the registration system without restructuring the ULDE engine.
+
+### 7. One Architectural Decision Before Implementation
+
+There is one question I would like us to settle.
+
+Should resource registration be an explicit operation, or should ULDE automatically register every newly discovered file?
+
+**Option A: Explicit registration**
+
+The generator discovers unregistered resources and reports them.
+
+The author then decides which resources belong to which book.
+
+Advantages:
+
+- Preserves author control.
+- Avoids accidental registration.
+- Makes book ownership explicit.
+- Prevents some identity mistakes.
+
+**Option B: Automatic registration**
+
+Every newly discovered resource receives a UUID and is added to a manifest automatically.
+
+Advantages:
+
+- Convenient.
+- Less manual work.
+- Similar to your current registry-generation scripts.
+
+Disadvantages:
+
+- The system must determine which book owns each resource.
+- A moved file may be mistaken for a new resource.
+- Unwanted files may be registered.
+
+**Option C: Assisted registration**
+
+The tool discovers unregistered resources and proposes registrations.
+
+The author reviews or confirms them before the manifest is modified.
+
+This could initially be implemented through a command-line tool and later integrated into the Model 07 editor.
+
+**My Preference: Option C**
+
+I favor assisted registration.
+
+It combines automated discovery and UUID generation with author control over resource ownership.
+
+For Model 06, the initial implementation could be quite simple:
+
+1. Scan resources.
+2. Display unregistered files.
+3. Let the author select a book.
+4. Generate UUIDs.
+5. Update the manifest.
+
+No graphical interface is necessary yet.
+
+What do you think, Masaaki? Would you prefer assisted registration, or would you rather keep registration entirely explicit for Model 06?
+
+Once we agree, we can define the minimum registration workflow and then examine your existing registry generators before changing any code.
+
+### 8. Step 1.6: Decision 12, Assisted Resource Registration
+
+Excellent, Masaaki! I agree with your reasoning.
+
+Assisted registration is a natural bridge between ULDE Model 06 and the future Model 07 editor.
+
+More importantly, it allows us to develop the underlying resource-management logic now, without tying it to a particular user interface.
+
+Step 1.6: Decision 12, Assisted Resource Registration
+
+Status: Agreed ✅
+
+Our registration process will follow these principles:
+
+1. Automatic discovery: ULDE scans available resource files.
+2. Assisted registration: ULDE proposes registrations for unregistered resources.
+3. Author confirmation: The author determines which book owns each resource.
+4. Programmatic UUID generation: ULDE assigns persistent identifiers.
+5. Manifest persistence: Confirmed registrations are saved in book.manifest.json.
+6. Identity preservation: Moving or renaming a resource does not change its UUID.
+7. Validation: Missing resources, duplicate registrations, and invalid paths are reported.
+8. Controlled retirement: Resources are not silently deleted from the manifest.
+
+**An Important Architectural Benefit**
+
+I suggest designing the registration logic independently of its interface.
+
+For example, conceptually:
+```ts
+interface ULDEResourceRegistrationService {
+  discover(): Promise<ULDEDiscoveredResource[]>;
+
+  register(
+    bookId: string,
+    resource: ULDEDiscoveredResource
+  ): Promise<void>;
+
+  updateLocation(
+    resourceId: string,
+    newPath: string
+  ): Promise<void>;
+
+  validate(): Promise<ULDERegistrationDiagnostic[]>;
+}
+```
+
+This is an illustrative interface, not yet a proposed implementation.
+
+For Model 06, a Node.js command-line tool could use these operations.
+
+For Model 07, an Angular editor could provide a graphical interface for the same concepts, although browser-side persistence would require an appropriate storage or backend mechanism.
+
+This would avoid duplicating the resource-management rules.
+
+**Where We Stand**
+
+We have now established the essential foundation for resource identity and registration.
+
+Decision	|Status
+----------|------
+Stable logical resource identity	|Agreed
+Programmatically generated UUIDs	|Agreed
+Book-scoped resource ownership	|Agreed
+Cross-book references	|Agreed
+Book-level manifests	|Agreed
+Separate book organization	|Agreed
+Preserve existing assets layout	|Agreed
+Assisted registration	|Agreed
+Explicit move/rename handling	|Agreed
+Resource retirement	|Conceptually proposed
+Human-readable aliases	|Still open
+
+I think this completes the conceptual discussion of Step 1.6.
+
+Suggested Step 1.7: Registration Workflow and Existing Generators
+
+Before implementing anything, I recommend examining your existing registry-generation scripts.
+
+We should determine:
+
+1. How they currently discover resources.
+2. How they derive identifiers.
+3. How they generate runtime registry entries.
+4. Which parts can be reused.
+5. What minimal changes are needed to introduce book manifests.
+
+I suggest starting with generate-docs.registry.ts because the document registry is the simplest case.
+
+Please share the current version of that script, along with its generated registry interface, when you're ready.
+
+We'll review what already works before proposing any modifications.
+
+This keeps us aligned with our agreed development process: understand, evaluate, decide, implement, and verify, one step at a time.
+
+---
+## 16. Step 1.7: Reviewing the Existing Document Registry Generator
+
+Thank you, Masaaki, for sharing the actual implementation.
+
+Now we can examine ULDE Part 6, Step 1.7: Reviewing the Existing Document Registry Generator.
+
+I appreciate that you included both the generator and its output. This allows us to distinguish what the code actually does from what we intend the future architecture to do.
+
+My initial assessment is that your current generator is simple, effective, and worth preserving as the foundation of the new registration system.
+
+I would not replace it wholesale.
+
+### 1. Understanding Your Current Implementation
+
+Your generator performs four main operations.
+
+#### 1.1 Discover Markdown files
+
+const files = fg.sync('./src/ulde/assets/docs/**/*.md');
+
+This recursively discovers Markdown files under:
+
+src/ulde/assets/docs/
+
+
+It includes documents in nested directories such as:
+```code
+docs/
+  supplements/
+  test/
+  VectorTensorAnalysis/
+    chap02/
+    chap03/
+    home/
+```
+
+This is already suitable for your current physical resource organization.
+
+We do not need to change this discovery mechanism immediately.
+
+#### 1.2 Derive document identifiers
+
+const fileName = path.basename(file, '.md');
+const pageId = fileName.toLowerCase();
+
+
+For example:
+```code
+File:
+  VectorTensorAnalysis/chap02/chap02-sec01.md
+
+fileName:
+  chap02-sec01
+
+pageId:
+  chap02-sec01
+```
+
+This gives you a convenient, human-readable identifier.
+
+However, it also means that the identifier is derived from the filename.
+
+That is the first architectural limitation we will eventually address.
+
+#### 1.3 Generate resource locations
+
+const filePath = file.replace('./src/', '');
+
+
+For example:
+```code
+./src/ulde/assets/docs/VectorTensorAnalysis/chap02/chap02-sec01.md
+```
+
+becomes:
+```code
+ulde/assets/docs/VectorTensorAnalysis/chap02/chap02-sec01.md
+```
+
+This path is used by your runtime registry.
+
+Notice that the generated path is not the same as the source filesystem path.
+
+That distinction is important.
+
+#### 1.4 Generate the TypeScript registry
+
+Your script constructs:
+```ts
+export const DOC_REGISTRY:
+  Record<string, ULDEDocResource> = {
+    // Generated entries
+  };
+```
+
+This is straightforward and appropriate for a build-time generator.
+
+### 2. What Already Works Well
+
+I see four strengths worth preserving.
+
+Feature	|Assessment
+--------|----------
+Recursive file discovery	|Good
+Automated registry generation	|Good
+Simple runtime lookup	|Good
+Separation of generation and runtime	|Good
+
+Your generated registry contains entries such as:
+```json
+'chap02-sec01': {
+  pageId: 'chap02-sec01',
+  fileName: 'chap02-sec01',
+  filePath:
+    'ulde/assets/docs/VectorTensorAnalysis/chap02/chap02-sec01.md'
+}
+```
+
+This allows runtime code to locate a document without scanning the filesystem.
+
+That is exactly the responsibility a runtime registry should have.
+
+### 3. Limitations I Identified
+
+I see four issues, but they do not all require immediate changes.
+
+**Issue A: Filename-Based Identity**
+
+Currently:
+```code
+const pageId = fileName.toLowerCase();
+```
+
+If the filename changes, the generated identifier changes.
+
+This conflicts with our newly agreed principle of persistent logical identity.
+
+*Priority: High for the new architecture.*
+
+However, I would not change it until we establish the compatibility strategy.
+
+**Issue B: Duplicate Identifiers**
+
+Consider:
+```code
+docs/bookA/index.md
+docs/bookB/index.md
+```
+
+Both produce:
+```code
+pageId = 'index';
+```
+
+The generator would produce duplicate keys.
+
+JavaScript allows duplicate object-literal property names, so the later entry would effectively replace the earlier one.
+
+There is no duplicate detection in your current generator.
+
+*Priority: High.*
+
+Even before introducing UUIDs, this is worth addressing.
+
+**Issue C: No Book Ownership**
+
+Your existing interface is:
+```ts
+export interface ULDEDocResource {
+  pageId: string;
+  fileName: string;
+  filePath: string;
+}
+```
+
+It contains no bookId.
+
+That was perfectly reasonable for your earlier architecture.
+
+However, under our new library model, the runtime eventually needs to distinguish:
+```code
+Book A → page001
+Book B → page001
+````
+
+We will therefore need some representation of book ownership.
+
+*Priority: Required eventually, but not necessarily in the first implementation change.*
+
+**Issue D: Direct String Generation**
+
+Your generator constructs TypeScript source using template strings:
+```ts
+registry.push(`
+  '${pageId}': {
+    pageId: '${pageId}',
+    fileName: '${fileName}',
+    filePath: '${filePath}'
+  },`
+);
+```
+
+This works for your current filenames.
+
+However, filenames containing characters such as apostrophes could produce invalid generated TypeScript.
+
+For example:
+```code
+Newton's-method.md
+```
+
+would require proper escaping.
+
+Eventually, I recommend using JSON.stringify() for generated string values.
+
+This is a small robustness improvement, not an architectural problem.
+
+### 4. One Important Observation About Your Existing Documents
+
+Your registry contains several distinct document collections.
+
+For example:
+
+General ULDE documentation
+```code
+docs/ULDE-README.md
+docs/ULDE-Implementation.md
+docs/ulde-document-system-spec.md
+```
+
+Supplementary documentation
+```code
+docs/supplements/doc-ulde-0100.md
+docs/supplements/doc-ulde-0110.md
+```
+
+Test documents
+```code
+docs/test/test.katex.md
+docs/test/test.mermaid.md
+```
+
+Vector and Tensor Analysis
+```code
+docs/VectorTensorAnalysis/
+  vector-tensor-analysis.index.md
+  chap02/
+  chap03/
+  home/
+```
+
+This raises an interesting question.
+
+Your current physical directory structure already suggests several logical collections.
+
+But we should not automatically assume that each directory represents a book.
+
+Under our agreed model, book ownership is an author-controlled decision.
+
+For example, the supplements directory might contain resources belonging to several books.
+
+This is precisely why the book manifest is useful.
+
+### 5. How the New Architecture Would Change the Generator
+
+Let's compare the two approaches.
+
+Current implementation:
+```code
+Current implementation
+Discover Markdown files
+        ↓
+Derive pageId from filename
+        ↓
+Generate registry
+```
+Proposed implementation:
+```code
+Discover Markdown files
+        ↓
+Compare with book manifests
+        ↓
+Identify registered and unregistered resources
+        ↓
+Validate registrations
+        ↓
+Generate runtime registry
+```
+
+New resource registration would be a separate assisted operation.
+
+The important change is:
+
+The manifest, rather than the filename, becomes the authoritative source of persistent resource identity.
+
+The existing file-discovery logic can remain.
+
+### 6. A Compatibility Concern We Should Resolve First
+
+This is where I would like to pause before proposing code changes.
+
+Your existing documents and plugins probably reference pages using identifiers such as:
+```code
+chap02-sec01
+doc-ulde-0100
+test.katex
+```
+
+These are convenient and human-readable.
+
+If we immediately replace them with UUIDs, existing references could stop working.
+
+Therefore, I suggest distinguishing:
+
+Property	|Purpose
+id	|Persistent UUID
+alias	|Human-readable reference
+path	|Physical resource location
+
+For example:
+```json
+{
+  "id": "c2d20e40-0e52-49e7-8f3e-4eec3e74c71a",
+  "alias": "chap02-sec01",
+  "path": "docs/VectorTensorAnalysis/chap02/chap02-sec01.md"
+}
+```
+
+The UUID would represent permanent identity.
+
+The alias would preserve compatibility with your existing Markdown references.
+
+This also gives authors readable names without requiring them to remember UUIDs.
+
+However, we have not yet agreed on alias behavior.
+
+### 7. My Recommendation for the First Implementation Change
+
+I would not introduce the complete book-manifest system immediately.
+
+Instead, I suggest the following order.
+
+#### Step 1.7A: Establish compatibility rules
+
+Decide whether existing pageId values should become aliases.
+
+#### Step 1.7B: Introduce duplicate detection
+
+Modify the current generator to detect duplicate pageId values.
+
+This would be a small, independently verifiable improvement.
+
+#### Step 1.7C: Define the manifest interface
+
+Finalize the TypeScript types for persistent registration.
+
+#### Step 1.7D: Implement manifest-based generation
+
+Adapt the generator to read registrations from manifests.
+
+#### Step 1.7E: Introduce assisted registration
+
+Add the discovery and confirmation workflow.
+
+This sequence allows us to test each change before proceeding.
+
+### 8. My First Question
+
+Masaaki, I think we should settle one important design choice.
+
+Should your existing human-readable pageId values become aliases, while UUIDs serve as the permanent resource identities?
+
+For example:
+```json
+{
+  id: 'c2d20e40-0e52-49e7-8f3e-4eec3e74c71a',
+  alias: 'chap02-sec01',
+  path: 'docs/VectorTensorAnalysis/chap02/chap02-sec01.md'
+}
+```
+
+My recommendation is yes.
+
+It preserves your existing references while introducing stable resource identity.
+
+Later, we can decide whether aliases should be unique within each book, whether they can change, and how cross-book references should use them.
+
+I would like to agree on this distinction before modifying your generator.
+
+For now, no code changes are necessary. We've identified what works, what needs improvement, and the first architectural decision required for a safe migration.
+
+### 9. Step 1.7 Decision 13
+
+Masaaki, thank you for explaining the history of your Markdown documents. That background is important, and it actually makes our proposed library architecture more concrete.
+
+I now understand that your existing documents have accumulated over several years as working notes during ULDE development. They were not originally intended to form a carefully organized library.
+
+I agree with your proposal to organize them into two logical books: VectorTensorAnalysis and PersonalNotes.
+
+Let's incorporate this into our Step 1.7 decisions.
+
+#### 1. UUID Identity and Human-Readable Aliases
+
+Status: Agreed ✅
+
+Each resource will have:
+
+Property	|Purpose
+----------|-------
+id	|Permanent, programmatically generated UUID
+alias	|Human-readable identifier, such as chap02-sec01
+path	|Current physical resource location
+
+For example:
+```json
+{
+  "id": "c2d20e40-0e52-49e7-8f3e-4eec3e74c71a",
+  "alias": "chap02-sec01",
+  "path": "docs/VectorTensorAnalysis/chap02/chap02-sec01.md"
+}
+```
+
+Your existing pageId values can become aliases without immediately changing Markdown references.
+
+The UUID will remain unchanged even if an alias or file location changes.
+
+#### 2. Your Proposed Document Organization
+
+I understand your intended structure as:
+```code
+src/ulde/assets/docs/
+│
+├── VectorTensorAnalysis/
+│   ├── vector-tensor-analysis.index.md
+│   ├── chap02/
+│   ├── chap03/
+│   └── home/
+│
+└── PersonalNotes/
+    ├── index.md
+    ├── angular-readme.md
+    ├── application-readme.md
+    ├── github-readme.md
+    ├── supplements/
+    └── test/
+```
+
+This is an illustrative organization. You can decide the precise placement of individual documents.
+
+Importantly, both collections would be registered as books, even though they have different characteristics.
+
+*Book A: VectorTensorAnalysis*
+
+A collection of excerpts from Introduction to Vector and Tensor Analysis.
+
+It may eventually have:
+
+- Chapters
+- Sections
+- A table of contents
+- Mathematical diagrams
+- BabylonJS visualizations
+
+*Book B: PersonalNotes*
+
+A collection of your own technical notes accumulated during ULDE development.
+
+It may contain:
+
+- Angular notes
+- TypeScript notes
+- ULDE implementation notes
+- Browser API notes
+- Test documents
+- Supplementary documentation
+
+It does not need a conventional textbook structure.
+
+This is an important point:
+
+In ULDE, a book is a logical collection of resources with a persistent identity. It does not have to resemble a published textbook.
+
+That definition accommodates both of your collections.
+
+#### 3. An Important Benefit of PersonalNotes
+
+You mentioned that resources in PersonalNotes may be referenced from other books.
+
+I think this is a particularly good use case for our cross-book reference design.
+
+For example, suppose PersonalNotes contains:
+```code
+doc-webapi-0100.md
+```
+
+Later, a different book may refer to that document.
+
+Conceptually:
+```code
+PersonalNotes → doc-webapi-0100
+```
+
+The consuming book does not need to duplicate the Markdown file.
+
+Eventually, ULDE can resolve the reference using the owning book's UUID and the resource's alias or UUID.
+
+This is precisely the kind of reuse our library architecture should support.
+
+#### 4. One Recommendation: Don't Move the Files Yet
+
+Although I agree with the proposed directory structure, I recommend not physically moving the Markdown files immediately.
+
+There is a practical reason.
+
+Your current registry generator produces entries such as:
+```code
+{
+  pageId: 'doc-ulde-0100',
+  fileName: 'doc-ulde-0100',
+  filePath: 'ulde/assets/docs/supplements/doc-ulde-0100.md'
+}
+```
+
+Moving that file into:
+```code
+ulde/assets/docs/PersonalNotes/supplements/doc-ulde-0100.md
+```
+
+changes its physical path.
+
+Your generator would update the registry path automatically, but we should first verify whether other parts of ULDE rely on the original location.
+
+For example:
+
+- Direct Markdown links
+- Resource URLs
+- Navigation configuration
+- Existing plugin assumptions
+
+The new architecture should make future relocation easier, but we should not introduce unnecessary changes during the initial migration.
+
+#### 5. A Small Refinement to Our Book Model
+
+I suggest treating book identity and directory organization separately.
+
+For example:
+```json
+{
+  "bookId": "generated-uuid",
+  "title": "Personal Notes",
+  "resources": {
+    "documents": []
+  }
+}
+```
+
+This book could initially own documents stored in several directories.
+
+Later, those files could move under:
+
+docs/PersonalNotes/
+
+
+without changing the book UUIDs or resource UUIDs.
+
+**This reinforces our agreed principle:**
+
+**A book's logical identity and ownership do not depend on the directory containing its resources.**
+
+#### 6. Updated Architectural Decisions
+
+We now have the following agreed direction:
+
+Concern	|Decision
+--------|--------
+Book identity	|Persistent UUID
+Resource identity	|Persistent |UUID
+Existing pageId	|Human-readable alias
+Book ownership	|Explicitly registered
+Cross-book references	|Supported
+Book manifest	|Authoritative registration record
+Book structure	|Separate from registration
+Registration workflow	|Assisted
+Existing documents	|Preserve during initial migration
+VectorTensorAnalysis	|Logical book
+PersonalNotes	|Logical book
+Physical reorganization	|Gradual
+
+#### 7. My Suggested Next Step
+
+I think we are now ready to move from conceptual design toward a small implementation.
+
+However, before changing generate-docs.registry.ts, I recommend one preparatory step:
+
+Step 1.8: Initial Book Registration
+
+We would:
+
+1. Define the final minimal ULDEBookManifest interface.
+2. Create manifests for VectorTensorAnalysis and PersonalNotes.
+3. Generate permanent UUIDs for both books.
+4. Assign UUIDs to their existing documents.
+5. Preserve existing pageId values as aliases.
+6. Leave the existing registry generator unchanged initially.
+7. Validate the generated manifests.
+
+This would establish persistent identities without disrupting your current viewer.
+
+After that, we could adapt generate-docs.registry.ts to read those manifests.
+
+One Small Question
+
+For PersonalNotes, should we initially include all existing Markdown documents outside VectorTensorAnalysis, including the test and supplements directories?
+
+My recommendation is yes, because they are part of your accumulated technical notes and development materials.
+
+We can reorganize their logical chapters and sections later through book.structure.json.
+
+This would let us establish two complete book registrations while preserving the current working ULDE implementation.
+
+---
+## 17. Step 1.8: Initial Book Registration
+
+Excellent, Masaaki. Let's begin ULDE Implementation Part 6, Step 1.8: Initial Book Registration.
+
+We have now agreed that:
+
+- VectorTensorAnalysis and PersonalNotes will be our first two logical books.
+- PersonalNotes includes all existing Markdown documents outside VectorTensorAnalysis, including test and supplements.
+- Book and resource identities use persistent UUIDs.
+- Existing pageId values become human-readable aliases.
+- Physical resource locations remain unchanged for now.
+
+I suggest implementing this in small, verifiable stages.
+
+### 1. Step 1.8A: Establish the Manifest Structure(Define the manifest types and directory structure)
+
+First, let's introduce the book manifest without changing any existing ULDE runtime behavior.
+
+Proposed directory structure
+
+Since the book manifests represent logical ownership rather than physical storage, I recommend keeping them together:
+```code
+src/ulde/assets/
+├── books/
+│   ├── PersonalNotes/
+│   │   └── book.manifest.json
+│   │
+│   └── VectorTensorAnalysis/
+│       └── book.manifest.json
+│
+├── docs/
+│   ├── VectorTensorAnalysis/
+│   ├── supplements/
+│   ├── test/
+│   └── ...
+│
+├── images/
+├── mermaid/
+├── bjsgraphs/
+└── registries/
+```
+
+This preserves your existing assets layout.
+
+Later, book.structure.json can be placed alongside each manifest.
+
+Important: The books/ directory is a metadata location, not a new resource-storage requirement.
+
+#### 1. Define the Manifest Interface
+
+I suggest introducing:
+```code
+src/ulde/assets/books/ulde-book-manifest.types.ts
+```
+
+With the following contents:
+```code
+export interface ULDEManifestResource {
+  id: string;
+  alias: string;
+  path: string;
+}
+
+export interface ULDEBookManifest {
+  bookId: string;
+  title: string;
+
+  resources: {
+    documents: ULDEManifestResource[];
+    graphs: ULDEManifestResource[];
+    images: ULDEManifestResource[];
+    mermaid: ULDEManifestResource[];
+  };
+}
+```
+
+For now, all four resource categories are included, even though our initial registration focuses on documents.
+
+Why this interface?
+
+It preserves three distinct concepts:
+```code
+id     // Permanent identity
+alias  // Human-readable reference
+path   // Current resource location
+```
+
+It also keeps book identity separate from resource identity.
+
+#### 2. Proposed Initial Manifest
+
+For PersonalNotes, the structure would be:
+```json
+{
+  "bookId": "GENERATED-UUID",
+  "title": "Personal Notes",
+  "resources": {
+    "documents": [
+      {
+        "id": "GENERATED-UUID",
+        "alias": "angular-readme",
+        "path": "docs/angular-readme.md"
+      },
+      {
+        "id": "GENERATED-UUID",
+        "alias": "doc-ulde-0100",
+        "path": "docs/supplements/doc-ulde-0100.md"
+      }
+    ],
+    "graphs": [],
+    "images": [],
+    "mermaid": []
+  }
+}
+```
+
+For VectorTensorAnalysis:
+```json
+{
+  "bookId": "GENERATED-UUID",
+  "title": "Introduction to Vector and Tensor Analysis",
+  "resources": {
+    "documents": [
+      {
+        "id": "GENERATED-UUID",
+        "alias": "vector-tensor-analysis.index",
+        "path": "docs/VectorTensorAnalysis/vector-tensor-analysis.index.md"
+      },
+      {
+        "id": "GENERATED-UUID",
+        "alias": "chap02-sec01",
+        "path": "docs/VectorTensorAnalysis/chap02/chap02-sec01.md"
+      }
+    ],
+    "graphs": [],
+    "images": [],
+    "mermaid": []
+  }
+}
+```
+
+These are examples only. Actual UUIDs must be generated by the registration program.
+
+The paths are relative to:
+```code
+src/ulde/assets/
+```
+
+#### 3. How Initial Registration Should Work
+
+I recommend a one-time initialization operation.
+
+It would:
+
+1. Scan all Markdown files under src/ulde/assets/docs/.
+2. Determine book ownership.
+3. Preserve the existing filename-derived pageId as alias.
+4. Generate UUIDs for the books and documents.
+5. Write the two book manifests.
+6. Validate the registrations.
+
+For initial ownership, we already have a clear rule:
+```ts
+const bookName = file.startsWith(
+  'docs/VectorTensorAnalysis/'
+)
+  ? 'VectorTensorAnalysis'
+  : 'PersonalNotes';
+```
+
+This rule is appropriate for the initial migration only.
+
+Future resource ownership should come from the manifest, not from directory names.
+
+#### 4. An Important Safety Requirement
+
+Because identifiers must be permanent, the initialization operation must not regenerate UUIDs when run again.
+
+For example:
+
+**First execution**
+```code
+PersonalNotes:
+  bookId = UUID-A
+
+angular-readme:
+  id = UUID-B
+```
+
+**Second execution:**
+
+The identifiers must remain:
+```code
+PersonalNotes:
+  bookId = UUID-A
+
+angular-readme:
+  id = UUID-B
+```
+
+Therefore, the initialization operation should:
+
+- Read existing manifests when available.
+- Preserve existing registrations.
+- Generate UUIDs only for genuinely new registrations.
+- Reject duplicate aliases or paths.
+- Never silently overwrite existing manifests.
+
+This is more important than making the initialization script short.
+
+#### 5. Verification Criteria
+
+Before changing the existing document registry generator, we should verify:
+
+Test	|Expected result
+------|---------------
+First initialization	|Two manifests created
+Book UUIDs	|Unique
+Resource UUIDs	|Unique within their ownership scope
+Existing aliases	|Preserved
+Existing resource paths	|Unchanged
+Repeated initialization	|No UUID changes
+Duplicate aliases	|Reported
+Missing registered files	|Reported
+Existing DOC_REGISTRY	|Unchanged
+Existing ULDE viewer	|Continues working
+
+This gives us a clear stopping point before the next implementation stage.
+
+#### 6. One Refinement I Recommend
+
+For the initial registration, I suggest not automatically registering images, Mermaid diagrams, or BabylonJS components yet.
+
+Although the manifest supports them, each category has different discovery and loading requirements.
+
+We should first establish and verify the registration mechanism using Markdown documents.
+
+Once that works, we can extend the same model to the other resource types.
+
+Our Immediate Next Action
+
+I propose dividing Step 1.8 into three small stages:
+
+- Step 1.8A: Define the manifest types and directory structure
+
+- Step 1.8B: Implement a safe initial document-registration script
+
+- Step 1.8C: Generate and validate the two book manifests
+
+For now, let's stop at Step 1.8A.
+
+The interface and directory structure above are my proposed implementation.
+
+They introduce no changes to your existing registry generator, plugins, or viewer.
+
+Once you're comfortable with this structure, we can proceed to Step 1.8B and write the registration script, carefully preserving existing document identities and aliases.
+
+### 2. Step 1.8B: Implement a safe initial document-registration script
+
+Excellent, Masaaki. Let's implement Step 1.8B: Safe Initial Document Registration.
+
+Your proposed PersonalNotes manifest introduces one important refinement:
+```json
+{
+  "id": "GENERATED-UUID",
+  "alias": "personal-notes.index",
+  "path": "docs/index.md"
+}
+```
+
+I agree with this.
+
+You want docs/index.md to serve as the index of the Personal Notes book, with the alias personal-notes.index, rather than the generic index.
+
+We can accommodate this without renaming the Markdown file.
+
+For now, however, your existing DOC_REGISTRY will continue using index. We will preserve that behavior until we explicitly migrate the runtime registry.
+
+#### 1. What We Will Implement
+
+Our registration script will:
+
+1. Discover existing Markdown files.
+2. Assign them to PersonalNotes or VectorTensorAnalysis.
+3. Generate UUIDs for new books and resources.
+4. Preserve UUIDs from existing manifests.
+5. Preserve existing resource locations.
+6. Apply your special alias for docs/index.md.
+7. Detect duplicate aliases and paths.
+8. Report missing registered resources.
+9. Require confirmation before writing changes.
+
+It will not modify your existing registry generator.
+
+#### 2. Proposed File Location
+
+I suggest:
+```code
+src/ulde/assets/
+├── books/
+│   ├── register-documents.ts
+│   ├── ulde-book-manifest.types.ts
+│   ├── PersonalNotes/
+│   │   └── book.manifest.json
+│   └── VectorTensorAnalysis/
+│       └── book.manifest.json
+├── docs/
+└── registries/
+```
+
+The script is a Node.js build-time utility, not an Angular runtime service.
+
+#### 3. Registration Script
+
+Create:
+```ts
+//src/ulde/assets/books/register-documents.ts
+
+import fg from 'fast-glob';
+import fs from 'node:fs';
+import path from 'node:path';
+import { randomUUID, validate as unused } from 'node:crypto';
+
+
+Actually, node:crypto does not export validate. We only need randomUUID.
+
+Use:
+
+import fg from 'fast-glob';
+import fs from 'node:fs';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+
+import type {
+  ULDEBookManifest,
+  ULDEManifestResource,
+} from './ulde-book-manifest.types';
+
+const ASSETS_ROOT = path.resolve('src/ulde/assets');
+const BOOKS_ROOT = path.join(ASSETS_ROOT, 'books');
+
+type BookName = 'PersonalNotes' | 'VectorTensorAnalysis';
+
+const BOOKS: Record<BookName, string> = {
+  PersonalNotes: 'Personal Notes',
+  VectorTensorAnalysis: 'Introduction to Vector and Tensor Analysis',
+};
+
+function normalizePath(filePath: string): string {
+  return filePath.replace(/\\/g, '/');
+}
+
+function getBookName(resourcePath: string): BookName {
+  return resourcePath.startsWith('docs/VectorTensorAnalysis/')
+    ? 'VectorTensorAnalysis'
+    : 'PersonalNotes';
+}
+
+function getAlias(resourcePath: string): string {
+  if (resourcePath === 'docs/index.md') {
+    return 'personal-notes.index';
+  }
+
+  return path.posix
+    .basename(resourcePath, '.md')
+    .toLowerCase();
+}
+
+function createManifest(bookName: BookName): ULDEBookManifest {
+  return {
+    bookId: randomUUID(),
+    title: BOOKS[bookName],
+    resources: {
+      documents: [],
+      graphs: [],
+      images: [],
+      mermaid: [],
+    },
+  };
+}
+
+function readManifest(
+  bookName: BookName
+): ULDEBookManifest | undefined {
+  const manifestPath = path.join(
+    BOOKS_ROOT,
+    bookName,
+    'book.manifest.json'
+  );
+
+  if (!fs.existsSync(manifestPath)) {
+    return undefined;
+  }
+
+  return JSON.parse(
+    fs.readFileSync(manifestPath, 'utf8')
+  ) as ULDEBookManifest;
+}
+
+function validateDocuments(
+  manifest: ULDEBookManifest
+): void {
+  const ids = new Set<string>();
+  const aliases = new Set<string>();
+  const paths = new Set<string>();
+
+  for (const resource of manifest.resources.documents) {
+    if (ids.has(resource.id)) {
+      throw new Error(`Duplicate resource UUID: ${resource.id}`);
+    }
+
+    if (aliases.has(resource.alias)) {
+      throw new Error(`Duplicate document alias: ${resource.alias}`);
+    }
+
+    if (paths.has(resource.path)) {
+      throw new Error(`Duplicate resource path: ${resource.path}`);
+    }
+
+    ids.add(resource.id);
+    aliases.add(resource.alias);
+    paths.add(resource.path);
+
+    const absolutePath = path.resolve(
+      ASSETS_ROOT,
+      resource.path
+    );
+
+    if (!fs.existsSync(absolutePath)) {
+      throw new Error(
+        `Registered resource not found: ${resource.path}`
+      );
+    }
+  }
+}
+
+function writeManifest(
+  bookName: BookName,
+  manifest: ULDEBookManifest
+): void {
+  const directory = path.join(BOOKS_ROOT, bookName);
+
+  fs.mkdirSync(directory, { recursive: true });
+
+  const manifestPath = path.join(
+    directory,
+    'book.manifest.json'
+  );
+
+  fs.writeFileSync(
+    manifestPath,
+    JSON.stringify(manifest, null, 2) + '\n',
+    'utf8'
+  );
+}
+
+function registerDocuments(): void {
+  const apply = process.argv.includes('--apply');
+
+  const files = fg.sync('docs/**/*.md', {
+    cwd: ASSETS_ROOT,
+    onlyFiles: true,
+  });
+
+  const manifests = new Map<BookName, ULDEBookManifest>();
+
+  for (const bookName of Object.keys(BOOKS) as BookName[]) {
+    manifests.set(
+      bookName,
+      readManifest(bookName) ?? createManifest(bookName)
+    );
+  }
+
+  for (const file of files) {
+    const resourcePath = normalizePath(file);
+    const bookName = getBookName(resourcePath);
+    const manifest = manifests.get(bookName)!;
+
+    const existing = manifest.resources.documents.find(
+      resource => resource.path === resourcePath
+    );
+
+    if (existing) {
+      continue;
+    }
+
+    const resource: ULDEManifestResource = {
+      id: randomUUID(),
+      alias: getAlias(resourcePath),
+      path: resourcePath,
+    };
+
+    manifest.resources.documents.push(resource);
+
+    console.log(
+      `[NEW] ${bookName}: ${resource.alias} -> ${resource.path}`
+    );
+  }
+
+  for (const [bookName, manifest] of manifests) {
+    validateDocuments(manifest);
+
+    if (apply) {
+      writeManifest(bookName, manifest);
+      console.log(`[SAVED] ${bookName}`);
+    } else {
+      console.log(`[PREVIEW] ${bookName}`);
+    }
+  }
+
+  if (!apply) {
+    console.log(
+      '\nPreview only. Run with --apply to save manifests.'
+    );
+  }
+}
+
+registerDocuments();
+
+```
+
+#### 4. How to Run It
+
+Assuming your project already uses tsx for TypeScript utility scripts, you can add:
+```json
+{
+  "scripts": {
+    "ulde:register-docs": "tsx src/ulde/assets/books/register-documents.ts"
+  }
+}
+```
+
+If tsx is not installed, we should use the TypeScript execution mechanism already configured in your project rather than introduce a dependency unnecessarily.
+
+First: Preview
+```code
+npm run ulde:register-docs
+```
+
+This discovers files and reports proposed registrations without writing manifests.
+
+Second: Apply
+```code
+npm run ulde:register-docs -- --apply
+```
+
+This saves the manifests.
+
+I recommend reviewing the preview before running the apply command.
+
+#### 5. Expected PersonalNotes Result
+
+The generated manifest will include entries such as:
+```json
+{
+  "bookId": "generated-uuid",
+  "title": "Personal Notes",
+  "resources": {
+    "documents": [
+      {
+        "id": "generated-uuid",
+        "alias": "personal-notes.index",
+        "path": "docs/index.md"
+      },
+      {
+        "id": "generated-uuid",
+        "alias": "angular-readme",
+        "path": "docs/angular-readme.md"
+      },
+      {
+        "id": "generated-uuid",
+        "alias": "doc-ulde-0100",
+        "path": "docs/supplements/doc-ulde-0100.md"
+      }
+    ],
+    "graphs": [],
+    "images": [],
+    "mermaid": []
+  }
+}
+```
+
+The actual script generates distinct UUIDs.
+
+It will also include all other discovered documents outside VectorTensorAnalysis.
+
+#### 6. Verification
+
+After applying, run the script again in preview mode.
+
+Expected behavior:
+
+- No new registrations.
+- Existing UUIDs preserved.
+- No duplicate aliases.
+- No missing files.
+- No changes to DOC_REGISTRY.
+- No changes to the ULDE viewer.
+
+There is one limitation in this initial version: the preview generates temporary UUIDs in memory, so the UUIDs displayed or prepared during preview are not guaranteed to be the ones generated during a later apply run. Only UUIDs written to the manifests become persistent.
+
+Also, if a file is moved before its manifest path is updated, validation will report the missing old path. The author should correct the registration rather than allow the tool to treat the moved file as a new resource.
+
+#### 7. My Recommendation: Stop and Verify
+
+Masaaki, let's not proceed to adapting generate-docs.registry.ts yet.
+
+First, I suggest:
+
+1. Create ulde-book-manifest.types.ts using the interface from Step 1.8A.
+2. Create register-documents.ts.
+3. Run the preview.
+4. Examine the proposed registrations for both books.
+5. Confirm that docs/index.md receives the alias personal-notes.index.
+
+**One safety refinement before applying:** The script above is a first implementation draft. For production-safe use, I would strengthen it to validate both manifests and all proposed registrations before writing either file, and to reject unexpected manifest structures rather than relying on TypeScript casts. That avoids partial updates or malformed registrations.
+
+Once we verify the preview, we can make that small safety improvement before committing the first persistent UUIDs.
+
+This keeps us aligned with our disciplined approach: one change, one verification, then the next step.
+
+
+### 3. Step 1.8C: Generate and validate the two book manifests
