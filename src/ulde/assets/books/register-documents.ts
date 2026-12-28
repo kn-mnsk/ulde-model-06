@@ -56,6 +56,7 @@ function createManifest(bookName: BookName): ULDEBookManifest {
 function readManifest(
   bookName: BookName
 ): ULDEBookManifest | undefined {
+
   const manifestPath = path.join(
     BOOKS_ROOT,
     bookName,
@@ -69,16 +70,36 @@ function readManifest(
   return JSON.parse(
     fs.readFileSync(manifestPath, 'utf8')
   ) as ULDEBookManifest;
+  // note: this type assertion does not validate the JSON structure at runtime, so needs to adding explicit manifest schema validation for later improvemeny
+}
+
+function isValidUUID(value: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+    .test(value);
 }
 
 function validateDocuments(
   manifest: ULDEBookManifest
 ): void {
+
+  if (!isValidUUID(manifest.bookId)) {
+    throw new Error(
+      `Invalid book UUID: ${manifest.bookId}`
+    );
+  }
+
   const ids = new Set<string>();
   const aliases = new Set<string>();
   const paths = new Set<string>();
 
   for (const resource of manifest.resources.documents) {
+
+    if (!isValidUUID(resource.id)) {
+      throw new Error(
+        `Invalid resource UUID: ${resource.id}`
+      );
+    }
+
     if (ids.has(resource.id)) {
       throw new Error(`Duplicate resource UUID: ${resource.id}`);
     }
@@ -150,9 +171,19 @@ function registerDocuments(): void {
     const bookName = getBookName(resourcePath);
     const manifest = manifests.get(bookName)!;
 
+    /** Note
+     * If an existing registered file is moved or renamed, the script will not recognize it by UUID.
+     * For now, the correct procedure remains:
+        1. Move the file.
+        2. Update its manifest path manually.
+        3. Preserve its UUID.
+        4. Run registration validation.
+      * Later, Model 07 can automate that operation.
+     */
     const existing = manifest.resources.documents.find(
       resource => resource.path === resourcePath
     );
+
 
     if (existing) {
       continue;
@@ -171,22 +202,31 @@ function registerDocuments(): void {
     );
   }
 
+  // Step 1: Validate all manifests before writing anything.
   for (const [bookName, manifest] of manifests) {
     validateDocuments(manifest);
 
-    if (apply) {
-      writeManifest(bookName, manifest);
-      console.log(`[SAVED] ${bookName}`);
-    } else {
-      console.log(`[PREVIEW] ${bookName}`);
-    }
+    console.log(`[VALIDATED] ${bookName}`);
   }
 
-  if (!apply) {
+  // Step 2: Write only after all validations succeed.
+  if (apply) {
+    for (const [bookName, manifest] of manifests) {
+      writeManifest(bookName, manifest);
+
+      console.log(`[SAVED] ${bookName}`);
+    }
+  } else {
+    for (const bookName of manifests.keys()) {
+      console.log(`[PREVIEW] ${bookName}`);
+    }
+
     console.log(
       '\nPreview only. Run with --apply to save manifests.'
     );
   }
+  
+
 }
 
 registerDocuments();

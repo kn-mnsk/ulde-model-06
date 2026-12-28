@@ -1,22 +1,297 @@
 {
-  "bookId": "GENERATED-UUID",
+  "bookId": "16e7136f-fc74-48ea-9d9e-41e52f400391",
   "title": "Personal Notes",
   "resources": {
     "documents": [
       {
-        "id": "GENERATED-UUID",
-        "alias": "personal-notes.index",
-        "path": "docs/index.md"
-      },
-      {
-        "id": "GENERATED-UUID",
+        "id": "5bf68a98-991c-44ae-bab3-76bb8818f6f3",
         "alias": "angular-readme",
         "path": "docs/angular-readme.md"
       },
       {
-        "id": "GENERATED-UUID",
+        "id": "992c5f0c-b095-405c-b47b-f7eba422f1c0",
+        "alias": "application-readme",
+        "path": "docs/application-readme.md"
+      },
+      {
+        "id": "9606e6a7-6c90-4cc4-9a60-c6141636342a",
+        "alias": "github-readme",
+        "path": "docs/github-readme.md"
+      },
+      {
+        "id": "53d50d4b-edd3-4bc0-ba1e-db12f2ac8dba",
+        "alias": "personal-notes.index",
+        "path": "docs/index.md"
+      },
+      {
+        "id": "7a9f3e9f-6fd9-4120-a7b2-7f8e57cf871f",
+        "alias": "ulde-document-system-spec",
+        "path": "docs/ulde-document-system-spec.md"
+      },
+      {
+        "id": "afda3ae4-6051-4267-9153-416de9f14e2e",
+        "alias": "ulde-documentsystem",
+        "path": "docs/ULDE-DocumentSystem.md"
+      },
+      {
+        "id": "f111c62f-6ccb-4546-b37e-74f894f805d8",
+        "alias": "ulde-implementation-part-6-debugging-case-study",
+        "path": "docs/ulde-implementation-part-6-debugging-case-study.md"
+      },
+      {
+        "id": "2e05223a-29ce-46ee-8269-4c4cb37dac77",
+        "alias": "ulde-implementation-part-6-plan",
+        "path": "docs/ulde-implementation-part-6-plan.md"
+      },
+      {
+        "id": "dc53ec12-9849-4f8b-ba37-785dcf169a30",
+        "alias": "ulde-implementation",
+        "path": "docs/ULDE-Implementation.md"
+      },
+      {
+        "id": "3200e005-6dd1-4518-995d-bb3e3d44b6d6",
+        "alias": "ulde-overlay-spec",
+        "path": "docs/ULDE-Overlay-Spec.md"
+      },
+      {
+        "id": "d0ef5d74-74d7-4719-a0ee-3478bb31f6d7",
+        "alias": "ulde-readme",
+        "path": "docs/ULDE-README.md"
+      },
+      {
+        "id": "2d2749fd-6186-4fc3-8ba6-210d2e05016b",
+        "alias": "doc-angular-0100",
+        "path": "docs/supplements/doc-angular-0100.md"
+      },
+      {
+        "id": "d3605187-2b3a-47ad-9554-64dff0025ddc",
+        "alias": "doc-app-0200",
+        "path": "docs/supplements/doc-app-0200.md"
+      },
+      {
+        "id": "9817e9d5-c341-42dc-b9e8-f07eb16d4399",
+        "alias": "doc-github-0100",
+        "path": "docs/supplements/doc-github-0100.md"
+      },
+      {
+        "id": "c2d3166f-15ae-4e6f-9266-7aa1afe68579",
+        "alias": "doc-marked-0100",
+        "path": "docs/supplements/doc-marked-0100.md"
+      },
+      {
+        "id": "e0e643c7-f58c-4968-b215-66704c29f9ce",
+        "alias": "doc-marked-0200",
+        "path": "docs/supplements/doc-marked-0200.md"
+      },
+      {
+        "id": "63209b1a-77f5-4b81-95be-98643d382c79",
+        "alias": "doc-stackingorder-0100",
+        "path": "docs/supplements/doc-stackingorder-0100.md"
+      },
+      {
+        "id": "bf07657e-c4fc-4e89-8a41-81f83e1623c2",
         "alias": "doc-ulde-0100",
         "path": "docs/supplements/doc-ulde-0100.md"
+      },
+      {
+        "id": "73474775-5eff-4a74-9994-10a8d5a0c5ee",
+        "alias": "doc-ulde-0110",
+        "path": "docs/supplements/doc-ulde-0110.md"
+      },
+      {
+        "id": "0371424b-f028-40f2-baa4-68217778a3b9",
+        "alias": "doc-ulde-0120",
+        "path": "docs/supplements/doc-ulde-0120.md"
+      },
+      {
+        "id": "013549b1-c34f-4ea6-8b34-1c006df181b3",
+        "alias": "doc-ulde-0130",
+        "path": "docs/supplements/doc-ulde-0130.md"
+      },
+      {
+        "id": "2ad65381-2de3-4698-8ff8-55919a9b4e5e",
+        "alias": "doc-ulde-0140",
+        "path": "docs/supplements/doc-ulde-0140.md"
+      },
+      {
+        "id": "8c3f412a-db42-4775-a3dc-498bdf5f4e79",
+        "alias": "doc-ulde-0150",
+        "path": "docs/supplements/doc-ulde-0150.md"
+      },
+      {
+        "id": "657b91e3-a23a-4cd0-8937-bdb7d92a6e30",
+        "alias": "doc-ulde-0160",
+        "path": "docs/supplements/doc-ulde-0160.md"
+      },
+      {
+        "id": "31d209d6-3eed-4b4f-a0e2-2c68e1c83616",
+        "alias": "doc-ulde-0170",
+        "path": "docs/supplements/doc-ulde-0170.md"
+      },
+      {
+        "id": "5df6cf60-5241-45dd-b1bb-fd687412e3a7",
+        "alias": "doc-ulde-0180",
+        "path": "docs/supplements/doc-ulde-0180.md"
+      },
+      {
+        "id": "00711fab-4bf0-4cbb-b4ab-dd6c107efbac",
+        "alias": "doc-ulde-0182",
+        "path": "docs/supplements/doc-ulde-0182.md"
+      },
+      {
+        "id": "222edb4c-5a67-4b11-9aa0-99c04ea0cbba",
+        "alias": "doc-ulde-artifacts-0010",
+        "path": "docs/supplements/doc-ulde-artifacts-0010.md"
+      },
+      {
+        "id": "9d3a060e-8374-4f3a-adec-a87e09e5cf3e",
+        "alias": "doc-ulde-ownership-0100",
+        "path": "docs/supplements/doc-ulde-ownership-0100.md"
+      },
+      {
+        "id": "4f8dcc27-230d-4471-9288-4f7213f88a00",
+        "alias": "doc-ulde-ownership-0110",
+        "path": "docs/supplements/doc-ulde-ownership-0110.md"
+      },
+      {
+        "id": "dac44081-9f92-4471-92fd-db4a8ef21366",
+        "alias": "doc-ulde-ownership-0120",
+        "path": "docs/supplements/doc-ulde-ownership-0120.md"
+      },
+      {
+        "id": "a89500d3-ce9a-4819-b09d-35123c58ab74",
+        "alias": "doc-ulde-ownership-0130",
+        "path": "docs/supplements/doc-ulde-ownership-0130.md"
+      },
+      {
+        "id": "f5dfe9b6-ae04-4516-87fe-0b7389aaa7b9",
+        "alias": "doc-ulde-ownership-0200",
+        "path": "docs/supplements/doc-ulde-ownership-0200.md"
+      },
+      {
+        "id": "14e1143e-5766-4893-be40-677bec71e6d7",
+        "alias": "doc-ulde-ownership-0300",
+        "path": "docs/supplements/doc-ulde-ownership-0300.md"
+      },
+      {
+        "id": "bfa1510e-7d91-4785-a145-9836676d302e",
+        "alias": "doc-ulde-ownership-0400",
+        "path": "docs/supplements/doc-ulde-ownership-0400.md"
+      },
+      {
+        "id": "83c600b0-2059-4368-a3a3-846e3bb624a3",
+        "alias": "doc-ulde-ownership-0500",
+        "path": "docs/supplements/doc-ulde-ownership-0500.md"
+      },
+      {
+        "id": "212dec8e-ae85-43ca-b41b-d530509b531d",
+        "alias": "doc-ulde-ownership-0510-diagram",
+        "path": "docs/supplements/doc-ulde-ownership-0510-diagram.md"
+      },
+      {
+        "id": "006979ef-856c-40dd-8864-af2f65b56a94",
+        "alias": "doc-ulde2-0200",
+        "path": "docs/supplements/doc-ulde2-0200.md"
+      },
+      {
+        "id": "f54e610c-f375-4d01-b051-9fc89dc438c8",
+        "alias": "doc-ulde2-0210",
+        "path": "docs/supplements/doc-ulde2-0210.md"
+      },
+      {
+        "id": "4935c7c3-47a8-4cb3-8094-146b47be2b1c",
+        "alias": "doc-ulde2-0220",
+        "path": "docs/supplements/doc-ulde2-0220.md"
+      },
+      {
+        "id": "13191961-90d8-4121-92c1-bba9c57ae810",
+        "alias": "doc-ulde2-0222",
+        "path": "docs/supplements/doc-ulde2-0222.md"
+      },
+      {
+        "id": "9ec257da-eb0e-4028-ae81-a08941d609dc",
+        "alias": "doc-ulde2-0230",
+        "path": "docs/supplements/doc-ulde2-0230.md"
+      },
+      {
+        "id": "6f973d4b-492b-4dec-875a-808a2f456781",
+        "alias": "doc-ulde2-0240",
+        "path": "docs/supplements/doc-ulde2-0240.md"
+      },
+      {
+        "id": "55bbef99-6ea7-4e40-a8ff-f099ec0f3adf",
+        "alias": "doc-webapi-0100",
+        "path": "docs/supplements/doc-webapi-0100.md"
+      },
+      {
+        "id": "7fe918e4-ef54-4919-bf08-c1d6d64011e5",
+        "alias": "doc-webapi-0120",
+        "path": "docs/supplements/doc-webapi-0120.md"
+      },
+      {
+        "id": "2c0ac15e-62b6-4821-b605-2dd5f6008449",
+        "alias": "doc-webapi-0130-queuemicrotask",
+        "path": "docs/supplements/doc-webapi-0130-queueMicrotask.md"
+      },
+      {
+        "id": "7abca3eb-6196-4cff-a3d3-25ac092797ef",
+        "alias": "doc10-app-0110",
+        "path": "docs/supplements/doc10-app-0110.md"
+      },
+      {
+        "id": "ac7baf82-2dd8-499e-92c2-07c1aa40601c",
+        "alias": "doc10-app-0140",
+        "path": "docs/supplements/doc10-app-0140.md"
+      },
+      {
+        "id": "e1491e29-ba88-450f-8c6c-079aa8f00e19",
+        "alias": "doc10-app-0150",
+        "path": "docs/supplements/doc10-app-0150.md"
+      },
+      {
+        "id": "04ef5dd5-087a-4f24-ba98-05036b45fc31",
+        "alias": "doc10-app-0151",
+        "path": "docs/supplements/doc10-app-0151.md"
+      },
+      {
+        "id": "ce8d0331-caaa-4732-9375-56d889d2dddf",
+        "alias": "test.angularreadme",
+        "path": "docs/test/test.ANGULARREADME.md"
+      },
+      {
+        "id": "35db1d42-53dd-4f2d-b769-aa870cefdead",
+        "alias": "test.appreadme",
+        "path": "docs/test/test.APPREADME.md"
+      },
+      {
+        "id": "99ae1d12-0ec0-4fcf-99bb-9c86abf3dbd9",
+        "alias": "test.doc-angular-0100",
+        "path": "docs/test/test.doc-angular-0100.md"
+      },
+      {
+        "id": "08674c72-5f37-415c-8a84-fb19d5cafd32",
+        "alias": "test.doc-app-0200",
+        "path": "docs/test/test.doc-app-0200.md"
+      },
+      {
+        "id": "4641d528-e110-4a7e-8522-559c3bef4a3d",
+        "alias": "test.getting-started",
+        "path": "docs/test/test.getting-started.md"
+      },
+      {
+        "id": "2e604744-5607-4077-af0b-a8300d98d98d",
+        "alias": "test.index",
+        "path": "docs/test/test.index.md"
+      },
+      {
+        "id": "296d13ab-cc07-4667-8f0e-0bfe79330e55",
+        "alias": "test.katex",
+        "path": "docs/test/test.katex.md"
+      },
+      {
+        "id": "fd4d7855-c3a9-4c04-89eb-75145c1454ef",
+        "alias": "test.mermaid",
+        "path": "docs/test/test.mermaid.md"
       }
     ],
     "graphs": [],
