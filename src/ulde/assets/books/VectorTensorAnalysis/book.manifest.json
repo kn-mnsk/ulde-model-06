@@ -1,17 +1,47 @@
 {
-  "bookId": "GENERATED-UUID",
+  "bookId": "a07a92a4-56ad-4d4d-8c78-c211b769387e",
   "title": "Introduction to Vector and Tensor Analysis",
   "resources": {
     "documents": [
       {
-        "id": "GENERATED-UUID",
+        "id": "1c6e965d-66c8-42e9-840c-ef29568cb807",
         "alias": "vector-tensor-analysis.index",
         "path": "docs/VectorTensorAnalysis/vector-tensor-analysis.index.md"
       },
       {
-        "id": "GENERATED-UUID",
+        "id": "c145efe6-88e5-4bff-9964-2b4b4e3a0c3d",
+        "alias": "chap02-readme",
+        "path": "docs/VectorTensorAnalysis/chap02/chap02-readme.md"
+      },
+      {
+        "id": "351eeb39-e6e8-4d17-acd4-f0bd68729221",
         "alias": "chap02-sec01",
         "path": "docs/VectorTensorAnalysis/chap02/chap02-sec01.md"
+      },
+      {
+        "id": "89dd1d7c-6b65-4d4e-9121-b41a0691ec00",
+        "alias": "chap02-sec02",
+        "path": "docs/VectorTensorAnalysis/chap02/chap02-sec02.md"
+      },
+      {
+        "id": "f2691367-8aab-44d8-951d-353bac0524bd",
+        "alias": "chap02-sec03",
+        "path": "docs/VectorTensorAnalysis/chap02/chap02-sec03.md"
+      },
+      {
+        "id": "2b7dc656-41b8-4ac7-acfa-abf4cfb76bd2",
+        "alias": "chap03-readme",
+        "path": "docs/VectorTensorAnalysis/chap03/chap03-readme.md"
+      },
+      {
+        "id": "22557141-1323-4965-a3fe-e639374a3324",
+        "alias": "chap03-sec01",
+        "path": "docs/VectorTensorAnalysis/chap03/chap03-sec01.md"
+      },
+      {
+        "id": "b1e6a20e-40d4-4fb3-a058-05b81de5a5f7",
+        "alias": "home-readme",
+        "path": "docs/VectorTensorAnalysis/home/home-readme.md"
       }
     ],
     "graphs": [],
