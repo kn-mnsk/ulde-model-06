@@ -446,7 +446,7 @@ export class UldeScrollspyService {
       });
 
       // scroll to headng, and highlight
-      el.scrollIntoView({ behavior: 'instant', block: 'center' });
+      el.scrollIntoView({ behavior: 'instant', block: 'start' });
       // el.scrollIntoView({ behavior: 'auto', block: 'start' });
       this.highlightElement(el as HTMLElement);
 

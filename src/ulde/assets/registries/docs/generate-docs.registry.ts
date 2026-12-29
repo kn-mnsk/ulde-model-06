@@ -1,11 +1,14 @@
 // src/ulde/assets/registies/docs/generate-docs.registry.ts
+
 /**New */
+
 import fs from 'node:fs';
 import path from 'node:path';
 
 import type {
   ULDEBookManifest,
 } from '../../books/ulde-book-manifest.types';
+
 
 const ASSETS_ROOT = path.resolve('src/ulde/assets');
 
@@ -14,25 +17,43 @@ const BOOKS_ROOT = path.join(
   'books'
 );
 
-const OUTPUT_PATH = path.join(
+const DOC_REGISTRY_PATH = path.join(
   ASSETS_ROOT,
   'registries/docs/docs.registry.ts'
 );
+
+const BOOK_DOC_REGISTRY_PATH = path.join(
+  ASSETS_ROOT,
+  'registries/docs/book-docs.registry.ts'
+);
+
 
 const BOOK_NAMES = [
   'PersonalNotes',
   'VectorTensorAnalysis',
 ] as const;
 
+
+/**
+ * Existing runtime compatibility.
+ *
+ * The manifest alias is "personal-notes.index",
+ * but the current viewer still uses "index".
+ */
 function getRuntimePageId(alias: string): string {
   return alias === 'personal-notes.index'
     ? 'index'
     : alias;
 }
 
+
+/**
+ * Read a book manifest.
+ */
 function loadManifest(
   bookName: string
 ): ULDEBookManifest {
+
   const manifestPath = path.join(
     BOOKS_ROOT,
     bookName,
@@ -50,26 +71,78 @@ function loadManifest(
   ) as ULDEBookManifest;
 }
 
+
+/**
+ * Existing document registry resource.
+ */
 interface GeneratedDocResource {
   pageId: string;
   fileName: string;
   filePath: string;
 }
 
-function generateDocsRegistry(): void {
-  const registry = new Map<string, GeneratedDocResource>();
 
+/**
+ * New book-aware document resource.
+ */
+interface GeneratedBookDocResource {
+  bookId: string;
+  resourceId: string;
+  alias: string;
+  fileName: string;
+  filePath: string;
+}
+
+
+/**
+ * Generate both document registries.
+ */
+function generateDocsRegistries(): void {
+
+  /**
+   * Existing flat registry.
+   *
+   * key: runtime pageId
+   */
+  const docRegistry = new Map<
+    string,
+    GeneratedDocResource
+  >();
+
+
+  /**
+   * New book-aware registry.
+   *
+   * bookId -> alias -> resource
+   */
+  const bookDocRegistry = new Map<
+    string,
+    Map<string, GeneratedBookDocResource>
+  >();
+
+
+  /**
+   * Read registrations from the book manifests.
+   */
   for (const bookName of BOOK_NAMES) {
+
     const manifest = loadManifest(bookName);
 
-    for (const resource of manifest.resources.documents) {
-      const pageId = getRuntimePageId(resource.alias);
+    if (bookDocRegistry.has(manifest.bookId)) {
+      throw new Error(
+        `Duplicate book UUID: ${manifest.bookId}`
+      );
+    }
 
-      if (registry.has(pageId)) {
-        throw new Error(
-          `Duplicate runtime pageId: ${pageId}`
-        );
-      }
+    const bookDocuments = new Map<
+      string,
+      GeneratedBookDocResource
+    >();
+
+
+    for (const resource of manifest.resources.documents) {
+
+      const pageId = getRuntimePageId(resource.alias);
 
       const absolutePath = path.resolve(
         ASSETS_ROOT,
@@ -92,25 +165,65 @@ function generateDocsRegistry(): void {
         resource.path.replace(/\\/g, '/')
       );
 
-      registry.set(pageId, {
+
+      /**
+       * Generate existing compatibility registry entry.
+       */
+      if (docRegistry.has(pageId)) {
+        throw new Error(
+          `Duplicate runtime pageId: ${pageId}`
+        );
+      }
+
+      docRegistry.set(pageId, {
         pageId,
         fileName,
         filePath,
       });
+
+
+      /**
+       * Generate new book-aware registry entry.
+       */
+      if (bookDocuments.has(resource.alias)) {
+        throw new Error(
+          `Duplicate alias in book ${bookName}: ${resource.alias}`
+        );
+      }
+
+      bookDocuments.set(resource.alias, {
+        bookId: manifest.bookId,
+        resourceId: resource.id,
+        alias: resource.alias,
+        fileName,
+        filePath,
+      });
     }
+
+
+    bookDocRegistry.set(
+      manifest.bookId,
+      bookDocuments
+    );
   }
 
-  const entries = Array.from(registry.entries())
-    .map(([pageId, resource]) => {
-      return `
+
+  /**
+   * --------------------------------------------------
+   * Generate DOC_REGISTRY
+   * --------------------------------------------------
+   */
+  const docEntries = Array.from(docRegistry.entries())
+    .map(([pageId, resource]) => `
   ${JSON.stringify(pageId)}: {
     pageId: ${JSON.stringify(resource.pageId)},
     fileName: ${JSON.stringify(resource.fileName)},
     filePath: ${JSON.stringify(resource.filePath)}
-  },`;
-    });
+  },`
+    );
 
-  const output = `
+
+  const docOutput = `
 // src/ulde/assets/registries/docs/docs.registry.ts
 
 /*
@@ -124,89 +237,237 @@ export interface ULDEDocResource {
 }
 
 export const DOC_REGISTRY: Record<string, ULDEDocResource> = {
-${entries.join('\n')}
+${docEntries.join('\n')}
 };
 `;
 
+
+  /**
+   * --------------------------------------------------
+   * Generate BOOK_DOC_REGISTRY
+   * --------------------------------------------------
+   */
+  const bookEntries = Array.from(bookDocRegistry.entries())
+    .map(([bookId, documents]) => {
+
+      const documentEntries = Array.from(documents.entries())
+        .map(([alias, resource]) => `
+    ${JSON.stringify(alias)}: {
+      bookId: ${JSON.stringify(resource.bookId)},
+      resourceId: ${JSON.stringify(resource.resourceId)},
+      alias: ${JSON.stringify(resource.alias)},
+      fileName: ${JSON.stringify(resource.fileName)},
+      filePath: ${JSON.stringify(resource.filePath)}
+    },`
+        );
+
+      return `
+  ${JSON.stringify(bookId)}: {
+${documentEntries.join('\n')}
+  },`;
+    });
+
+
+  const bookDocOutput = `
+// src/ulde/assets/registries/docs/book-docs.registry.ts
+
+/*
+ * Programmatically generated by generate-docs.registry.ts
+ */
+
+export interface ULDEBookDocResource {
+  bookId: string;
+  resourceId: string;
+  alias: string;
+  fileName: string;
+  filePath: string;
+}
+
+export type ULDEBookDocRegistry = Record<
+  string,
+  Record<string, ULDEBookDocResource>
+>;
+
+export const BOOK_DOC_REGISTRY: ULDEBookDocRegistry = {
+${bookEntries.join('\n')}
+};
+`;
+
+
+  /**
+   * --------------------------------------------------
+   * Write generated registries
+   * --------------------------------------------------
+   */
   fs.writeFileSync(
-    OUTPUT_PATH,
-    output,
+    DOC_REGISTRY_PATH,
+    docOutput,
     'utf8'
   );
 
+  fs.writeFileSync(
+    BOOK_DOC_REGISTRY_PATH,
+    bookDocOutput,
+    'utf8'
+  );
+
+
   console.log(
-    `[GENERATED] ${registry.size} document registry entries`
+    `[GENERATED] DOC_REGISTRY: ${docRegistry.size} documents`
+  );
+
+  console.log(
+    `[GENERATED] BOOK_DOC_REGISTRY: ${bookDocRegistry.size} books`
   );
 }
 
-generateDocsRegistry();
-
+generateDocsRegistries();
 
 /**New */
 
 
 /**Depricated */
-// import fg from 'fast-glob';
-// import fs from 'fs';
-// import path from 'path';
+// import fs from 'node:fs';
+// import path from 'node:path';
 
+// import type {
+//   ULDEBookManifest,
+// } from '../../books/ulde-book-manifest.types';
 
-// // const files = fg.sync('src/app/babylon/eg**/**/!(*.spec).component.ts');
-// const files = fg.sync('./src/ulde/assets/docs/**/*.md'); // angular v20 and later
-// const registry: string[] = [];
+// const ASSETS_ROOT = path.resolve('src/ulde/assets');
 
-// // console.log(files);
+// const BOOKS_ROOT = path.join(
+//   ASSETS_ROOT,
+//   'books'
+// );
 
-// files.forEach((file) => {
+// const OUTPUT_PATH = path.join(
+//   ASSETS_ROOT,
+//   'registries/docs/docs.registry.ts'
+// );
 
-//   // https://regextutorial.org/regex-for-numbers-and-ranges.php
+// const BOOK_NAMES = [
+//   'PersonalNotes',
+//   'VectorTensorAnalysis',
+// ] as const;
 
-//   const fileName = path.basename(file, '.md');
-//   const pageId = fileName.toLowerCase();
-//   const filePath = file.replace('./src/', '');
+// function getRuntimePageId(alias: string): string {
+//   return alias === 'personal-notes.index'
+//     ? 'index'
+//     : alias;
+// }
 
-//   registry.push(`
-//     '${pageId}':
-//       {
-//         pageId: '${pageId}',
-//         fileName: '${fileName}',
-//         filePath: '${filePath}'
-//       },`
+// function loadManifest(
+//   bookName: string
+// ): ULDEBookManifest {
+//   const manifestPath = path.join(
+//     BOOKS_ROOT,
+//     bookName,
+//     'book.manifest.json'
 //   );
 
-// });
+//   if (!fs.existsSync(manifestPath)) {
+//     throw new Error(
+//       `Book manifest not found: ${manifestPath}`
+//     );
+//   }
 
-// /**
-//  * @see https://v17.angular.io/guide/dynamic-component-loader
-//  *
-//  * https://stackoverflow.com/questions/60971689/how-to-dynamically-lazy-load-module-without-router-angular-9
-//  */
-// const dateGenerated = new Intl.DateTimeFormat('ja-Jp', {
-//   dateStyle: "short",
-//   timeStyle: "long",
-//   timeZone: "Japan",
-// }).format(Date.now());
+//   return JSON.parse(
+//     fs.readFileSync(manifestPath, 'utf8')
+//   ) as ULDEBookManifest;
+// }
 
-// const output = `
+// interface GeneratedDocResource {
+//   pageId: string;
+//   fileName: string;
+//   filePath: string;
+// }
+
+// function generateDocsRegistry(): void {
+//   const registry = new Map<string, GeneratedDocResource>();
+
+//   for (const bookName of BOOK_NAMES) {
+//     const manifest = loadManifest(bookName);
+
+//     for (const resource of manifest.resources.documents) {
+//       const pageId = getRuntimePageId(resource.alias);
+
+//       if (registry.has(pageId)) {
+//         throw new Error(
+//           `Duplicate runtime pageId: ${pageId}`
+//         );
+//       }
+
+//       const absolutePath = path.resolve(
+//         ASSETS_ROOT,
+//         resource.path
+//       );
+
+//       if (!fs.existsSync(absolutePath)) {
+//         throw new Error(
+//           `Document not found: ${resource.path}`
+//         );
+//       }
+
+//       const fileName = path.basename(
+//         resource.path,
+//         '.md'
+//       );
+
+//       const filePath = path.posix.join(
+//         'ulde/assets',
+//         resource.path.replace(/\\/g, '/')
+//       );
+
+//       registry.set(pageId, {
+//         pageId,
+//         fileName,
+//         filePath,
+//       });
+//     }
+//   }
+
+//   const entries = Array.from(registry.entries())
+//     .map(([pageId, resource]) => {
+//       return `
+//   ${JSON.stringify(pageId)}: {
+//     pageId: ${JSON.stringify(resource.pageId)},
+//     fileName: ${JSON.stringify(resource.fileName)},
+//     filePath: ${JSON.stringify(resource.filePath)}
+//   },`;
+//     });
+
+//   const output = `
 // // src/ulde/assets/registries/docs/docs.registry.ts
 
 // /*
-// * Programatically generated by ./generate-docs.registry.ts
-// * Date generated: ${dateGenerated}
-// */
+//  * Programmatically generated by generate-docs.registry.ts
+//  */
 
 // export interface ULDEDocResource {
 //   pageId: string;
 //   fileName: string;
 //   filePath: string;
-// };
+// }
 
-// /**
-//  * key: pageId
-//  */
-// export const DOC_REGISTRY: Record<string, ULDEDocResource> = {\n${registry.join('\n')}\n};\n
+// export const DOC_REGISTRY: Record<string, ULDEDocResource> = {
+// ${entries.join('\n')}
+// };
 // `;
 
-// fs.writeFileSync('./src/ulde/assets/registries/docs/docs.registry.ts', output);
+//   fs.writeFileSync(
+//     OUTPUT_PATH,
+//     output,
+//     'utf8'
+//   );
+
+//   console.log(
+//     `[GENERATED] ${registry.size} document registry entries`
+//   );
+// }
+
+// generateDocsRegistry();
+
 
 /**Depricated */
+

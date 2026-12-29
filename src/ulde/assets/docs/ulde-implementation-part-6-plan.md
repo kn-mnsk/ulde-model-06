@@ -18011,9 +18011,7 @@ What do you think, Masaaki? Should we adopt current-book-relative resolution as 
 Let's settle that first, then proceed to the runtime registry design.
 
 
-### 11-2 IMplementation
-
-#### 1. Step 1.10A: Decision 14, Current-Book-Relative Resolution
+### 11-2. Step 1.10A: Decision 14, Current-Book-Relative Resolution
 
 Excellent, Masaaki. Let's record this as another architectural decision for ULDE Model 06, Part 6.
 
@@ -18048,7 +18046,7 @@ Persistent identity	|Book UUID + resource UUID	|Exact registered resource
 
 These are conceptual forms. We have not yet defined their Markdown syntax.
 
-##### 1-1. One Important Consequence
+#### 1. One Important Consequence
 
 The resolver must know the identity of the current book.
 
@@ -18072,7 +18070,7 @@ First, we should make the registry and resolver capable of book-aware lookup ind
 
 Then we can examine how the viewer supplies the current book context.
 
-##### 1-2. Proposed Book-Aware Registry
+#### 2. Proposed Book-Aware Registry
 
 I suggest introducing a second generated registry:
 ```ts
@@ -18109,7 +18107,7 @@ BOOK_DOC_REGISTRY[bookId]['chap02-sec01']
 
 This allows two books to contain the same alias without collisions.
 
-##### 1-3. Why Keep Two Registries?
+#### 3. Why Keep Two Registries?
 
 For now:
 
@@ -18133,7 +18131,7 @@ This is important because we do not want two independently maintained sources of
 
 The manifests remain authoritative.
 
-##### 1-4. One Refinement I Recommend
+#### 4. One Refinement I Recommend
 
 The book-aware registry should contain both:
 ```ts
@@ -18161,7 +18159,7 @@ The alias supports convenient authoring.
 
 The UUID supports persistent identity.
 
-##### 1-5. Suggested Next Step: Step 1.10B
+#### 5. Suggested Next Step: Step 1.10B
 
 I propose that we now define the book-aware registry interface, without generating it yet.
 
@@ -18206,4 +18204,940 @@ This gives us a consistent principle:
 - Path: Physical location
 
 Would you agree with using UUIDs as the primary keys for BOOK_DOC_REGISTRY?
+
+### 11-3. Step 1.10B: define the book-aware registry interface
+
+Excellent, Masaaki. We have now settled another important architectural decision for ULDE Model 06.
+
+Step 1.10B: Decision 15, Book-Aware Registry Keys
+
+Status: Agreed ✅
+
+The book-aware document registry will use:
+
+- Book UUID as its primary key.
+- alias as its secondary key.
+- Resource UUID as the document's persistent identity.
+- Book alias as an optional human-readable reference, to be introduced later.
+
+This preserves our separation between identity and readability.
+
+#### 1. Proposed Registry Interface
+
+I suggest the following:
+```ts
+export interface ULDEBookDocResource {
+  bookId: string;
+  resourceId: string;
+  alias: string;
+  fileName: string;
+  filePath: string;
+}
+
+export type ULDEBookDocRegistry = Record<
+  string,
+  Record<string, ULDEBookDocResource>
+>;
+```
+
+The generated registry will have this structure:
+```ts
+export const BOOK_DOC_REGISTRY: ULDEBookDocRegistry = {
+  // book UUID
+  'a07a92a4-56ad-4d4d-8c78-c211b769387e': {
+    // document alias
+    'chap02-sec01': {
+      bookId: 'a07a92a4-56ad-4d4d-8c78-c211b769387e',
+      resourceId: '351eeb39-e6e8-4d17-acd4-f0bd68729221',
+      alias: 'chap02-sec01',
+      fileName: 'chap02-sec01',
+      filePath:
+        'ulde/assets/docs/VectorTensorAnalysis/chap02/chap02-sec01.md'
+    }
+  }
+};
+```
+
+This is a conceptual example using the UUIDs you generated.
+
+#### 2. How Resolution Would Work
+
+Suppose the current book is VectorTensorAnalysis.
+
+The resolver receives:
+```ts
+{
+  alias: 'chap02-sec01'
+}
+```
+
+Together with:
+```ts
+currentBookId =
+  'a07a92a4-56ad-4d4d-8c78-c211b769387e';
+```
+
+It could perform:
+```ts
+const resource =
+  BOOK_DOC_REGISTRY[currentBookId]?.['chap02-sec01'];
+```
+
+This returns the registered document.
+
+For cross-book references, the caller supplies a different bookId.
+
+The resolver would not need to know where the book is physically stored.
+
+#### 3. What About UUID-Based Document Lookup?
+
+There is one limitation worth identifying before implementation.
+
+Our proposed registry is indexed by:
+```code
+bookId → alias
+```
+
+But we also want to support persistent references:
+```code
+bookId → resourceId
+```
+
+Searching every alias entry would work, but it would be inefficient and unnecessarily complicated.
+
+We have two possible approaches.
+
+**Option A: One registry with two indexes**
+
+For example:
+```ts
+interface ULDEBookDocumentCollection {
+  byAlias: Record<string, ULDEBookDocResource>;
+  byId: Record<string, ULDEBookDocResource>;
+}
+```
+
+Then:
+```ts
+BOOK_DOC_REGISTRY[bookId].byAlias['chap02-sec01'];
+```
+
+or:
+```ts
+BOOK_DOC_REGISTRY[bookId].byId[resourceId];
+```
+
+**Option B: One registry indexed by alias**
+
+Keep our proposed structure:
+```ts
+BOOK_DOC_REGISTRY[bookId][alias];
+```
+
+The resolver can build a UUID lookup index when needed.
+
+#### 4. My Recommendation
+
+For ULDE Model 06, **I recommend Option B initially.**
+
+Why?
+
+1. It keeps the generated registry simple.
+2. It matches our current document-alias usage.
+3. It avoids duplicating resource entries in generated TypeScript.
+4. A resolver can construct a UUID index once when initialized.
+5. We can introduce additional indexes later if necessary.
+
+For your current collection of 67 documents, performance is not a concern.
+
+More importantly, we should not introduce additional structures before they are needed.
+
+#### 5. Proposed Next Step: Step 1.10C
+
+**We can now extend generate-docs.registry.ts to produce two registries from the same manifests:**
+```ts
+DOC_REGISTRY
+BOOK_DOC_REGISTRY
+```
+
+Their responsibilities will be:
+
+Registry	|Purpose
+----------|-------
+DOC_REGISTRY	|Existing viewer compatibility
+BOOK_DOC_REGISTRY	|Book-aware resource resolution
+
+I recommend keeping them in separate generated files:
+```code
+src/ulde/assets/registries/docs/
+├── generate-docs.registry.ts
+├── docs.registry.ts
+└── book-docs.registry.ts
+```
+
+Both generated registries will share the same authoritative book manifests.
+
+One Important Constraint
+
+We should not change the existing DOC_REGISTRY interface or its values during this step.
+
+That will allow us to verify the new registry independently before introducing the resolver.
+
+**My Suggested Implementation Sequence**
+1. Define ULDEBookDocResource and ULDEBookDocRegistry.
+2. Extend the existing generator to create book-docs.registry.ts.
+3. Verify that both book UUIDs appear.
+4. Verify that all 67 documents are represented.
+5. Verify that resource UUIDs match the manifests.
+6. Confirm that DOC_REGISTRY remains unchanged.
+7. Test the existing viewer.
+
+I suggest we proceed with Step 1.10C next, making only this generator change.
+
+Once the book-aware registry is generated and verified, we can implement the resolver separately in Step 1.10D.
+
+This continues our agreed approach: one architectural change, one verification, then the next step.
+
+### 11-4. Step 1.10C Book-Aware Document Registry Generation
+
+Excellent, Masaaki. Let's implement ULDE Model 06, Part 6, Step 1.10C: Book-Aware Document Registry Generation.
+
+We will extend your existing generate-docs.registry.ts so that it generates two registries from the same book manifests:
+
+1. DOC_REGISTRY, preserving your existing viewer compatibility.
+2. BOOK_DOC_REGISTRY, introducing book-aware resource lookup.
+
+We will not modify the viewer, plugins, document loader, or existing book manifests.
+
+#### 1. Proposed File Organization
+
+Let's retain your current structure:
+```code
+src/ulde/assets/
+├── books/
+│   ├── ulde-book-manifest.types.ts
+│   ├── PersonalNotes/
+│   │   └── book.manifest.json
+│   └── VectorTensorAnalysis/
+│       └── book.manifest.json
+│
+└── registries/
+    └── docs/
+        ├── generate-docs.registry.ts
+        ├── docs.registry.ts
+        └── book-docs.registry.ts
+```
+
+Only the generator will be modified manually.
+
+The two registry files will be generated automatically.
+
+#### 2. Revised generate-docs.registry.ts
+
+I suggest replacing your current generator with the following complete implementation.
+```ts
+// src/ulde/assets/registries/docs/generate-docs.registry.ts
+
+import fs from 'node:fs';
+import path from 'node:path';
+
+import type {
+  ULDEBookManifest,
+} from '../../books/ulde-book-manifest.types';
+
+
+const ASSETS_ROOT = path.resolve('src/ulde/assets');
+
+const BOOKS_ROOT = path.join(
+  ASSETS_ROOT,
+  'books'
+);
+
+const DOC_REGISTRY_PATH = path.join(
+  ASSETS_ROOT,
+  'registries/docs/docs.registry.ts'
+);
+
+const BOOK_DOC_REGISTRY_PATH = path.join(
+  ASSETS_ROOT,
+  'registries/docs/book-docs.registry.ts'
+);
+
+
+const BOOK_NAMES = [
+  'PersonalNotes',
+  'VectorTensorAnalysis',
+] as const;
+
+
+/**
+ * Existing runtime compatibility.
+ *
+ * The manifest alias is "personal-notes.index",
+ * but the current viewer still uses "index".
+ */
+function getRuntimePageId(alias: string): string {
+  return alias === 'personal-notes.index'
+    ? 'index'
+    : alias;
+}
+
+
+/**
+ * Read a book manifest.
+ */
+function loadManifest(
+  bookName: string
+): ULDEBookManifest {
+
+  const manifestPath = path.join(
+    BOOKS_ROOT,
+    bookName,
+    'book.manifest.json'
+  );
+
+  if (!fs.existsSync(manifestPath)) {
+    throw new Error(
+      `Book manifest not found: ${manifestPath}`
+    );
+  }
+
+  return JSON.parse(
+    fs.readFileSync(manifestPath, 'utf8')
+  ) as ULDEBookManifest;
+}
+
+
+/**
+ * Existing document registry resource.
+ */
+interface GeneratedDocResource {
+  pageId: string;
+  fileName: string;
+  filePath: string;
+}
+
+
+/**
+ * New book-aware document resource.
+ */
+interface GeneratedBookDocResource {
+  bookId: string;
+  resourceId: string;
+  alias: string;
+  fileName: string;
+  filePath: string;
+}
+
+
+/**
+ * Generate both document registries.
+ */
+function generateDocsRegistries(): void {
+
+  /**
+   * Existing flat registry.
+   *
+   * key: runtime pageId
+   */
+  const docRegistry = new Map<
+    string,
+    GeneratedDocResource
+  >();
+
+
+  /**
+   * New book-aware registry.
+   *
+   * bookId -> alias -> resource
+   */
+  const bookDocRegistry = new Map<
+    string,
+    Map<string, GeneratedBookDocResource>
+  >();
+
+
+  /**
+   * Read registrations from the book manifests.
+   */
+  for (const bookName of BOOK_NAMES) {
+
+    const manifest = loadManifest(bookName);
+
+    if (bookDocRegistry.has(manifest.bookId)) {
+      throw new Error(
+        `Duplicate book UUID: ${manifest.bookId}`
+      );
+    }
+
+    const bookDocuments = new Map<
+      string,
+      GeneratedBookDocResource
+    >();
+
+
+    for (const resource of manifest.resources.documents) {
+
+      const pageId = getRuntimePageId(resource.alias);
+
+      const absolutePath = path.resolve(
+        ASSETS_ROOT,
+        resource.path
+      );
+
+      if (!fs.existsSync(absolutePath)) {
+        throw new Error(
+          `Document not found: ${resource.path}`
+        );
+      }
+
+      const fileName = path.basename(
+        resource.path,
+        '.md'
+      );
+
+      const filePath = path.posix.join(
+        'ulde/assets',
+        resource.path.replace(/\\/g, '/')
+      );
+
+
+      /**
+       * Generate existing compatibility registry entry.
+       */
+      if (docRegistry.has(pageId)) {
+        throw new Error(
+          `Duplicate runtime pageId: ${pageId}`
+        );
+      }
+
+      docRegistry.set(pageId, {
+        pageId,
+        fileName,
+        filePath,
+      });
+
+
+      /**
+       * Generate new book-aware registry entry.
+       */
+      if (bookDocuments.has(resource.alias)) {
+        throw new Error(
+          `Duplicate alias in book ${bookName}: ${resource.alias}`
+        );
+      }
+
+      bookDocuments.set(resource.alias, {
+        bookId: manifest.bookId,
+        resourceId: resource.id,
+        alias: resource.alias,
+        fileName,
+        filePath,
+      });
+    }
+
+
+    bookDocRegistry.set(
+      manifest.bookId,
+      bookDocuments
+    );
+  }
+
+
+  /**
+   * --------------------------------------------------
+   * Generate DOC_REGISTRY
+   * --------------------------------------------------
+   */
+  const docEntries = Array.from(docRegistry.entries())
+    .map(([pageId, resource]) => `
+  ${JSON.stringify(pageId)}: {
+    pageId: ${JSON.stringify(resource.pageId)},
+    fileName: ${JSON.stringify(resource.fileName)},
+    filePath: ${JSON.stringify(resource.filePath)}
+  },`
+    );
+
+
+  const docOutput = `
+// src/ulde/assets/registries/docs/docs.registry.ts
+
+/*
+ * Programmatically generated by generate-docs.registry.ts
+ */
+
+export interface ULDEDocResource {
+  pageId: string;
+  fileName: string;
+  filePath: string;
+}
+
+export const DOC_REGISTRY: Record<string, ULDEDocResource> = {
+${docEntries.join('\n')}
+};
+`;
+
+
+  /**
+   * --------------------------------------------------
+   * Generate BOOK_DOC_REGISTRY
+   * --------------------------------------------------
+   */
+  const bookEntries = Array.from(bookDocRegistry.entries())
+    .map(([bookId, documents]) => {
+
+      const documentEntries = Array.from(documents.entries())
+        .map(([alias, resource]) => `
+    ${JSON.stringify(alias)}: {
+      bookId: ${JSON.stringify(resource.bookId)},
+      resourceId: ${JSON.stringify(resource.resourceId)},
+      alias: ${JSON.stringify(resource.alias)},
+      fileName: ${JSON.stringify(resource.fileName)},
+      filePath: ${JSON.stringify(resource.filePath)}
+    },`
+        );
+
+      return `
+  ${JSON.stringify(bookId)}: {
+${documentEntries.join('\n')}
+  },`;
+    });
+
+
+  const bookDocOutput = `
+// src/ulde/assets/registries/docs/book-docs.registry.ts
+
+/*
+ * Programmatically generated by generate-docs.registry.ts
+ */
+
+export interface ULDEBookDocResource {
+  bookId: string;
+  resourceId: string;
+  alias: string;
+  fileName: string;
+  filePath: string;
+}
+
+export type ULDEBookDocRegistry = Record<
+  string,
+  Record<string, ULDEBookDocResource>
+>;
+
+export const BOOK_DOC_REGISTRY: ULDEBookDocRegistry = {
+${bookEntries.join('\n')}
+};
+`;
+
+
+  /**
+   * --------------------------------------------------
+   * Write generated registries
+   * --------------------------------------------------
+   */
+  fs.writeFileSync(
+    DOC_REGISTRY_PATH,
+    docOutput,
+    'utf8'
+  );
+
+  fs.writeFileSync(
+    BOOK_DOC_REGISTRY_PATH,
+    bookDocOutput,
+    'utf8'
+  );
+
+
+  console.log(
+    `[GENERATED] DOC_REGISTRY: ${docRegistry.size} documents`
+  );
+
+  console.log(
+    `[GENERATED] BOOK_DOC_REGISTRY: ${bookDocRegistry.size} books`
+  );
+}
+
+
+generateDocsRegistries();
+
+```
+
+#### 3. What the New Registry Will Look Like
+
+Your VectorTensorAnalysis book has the UUID:
+```code
+a07a92a4-56ad-4d4d-8c78-c211b769387e
+```
+
+One of its documents has:
+```code
+resourceId:
+351eeb39-e6e8-4d17-acd4-f0bd68729221
+```
+
+The generated registry will contain:
+```ts
+export const BOOK_DOC_REGISTRY: ULDEBookDocRegistry = {
+
+  "a07a92a4-56ad-4d4d-8c78-c211b769387e": {
+
+    "chap02-sec01": {
+      bookId: "a07a92a4-56ad-4d4d-8c78-c211b769387e",
+      resourceId: "351eeb39-e6e8-4d17-acd4-f0bd68729221",
+      alias: "chap02-sec01",
+      fileName: "chap02-sec01",
+      filePath:
+        "ulde/assets/docs/VectorTensorAnalysis/chap02/chap02-sec01.md"
+    }
+
+  }
+};
+```
+
+The important distinction is that the outer key is the permanent book UUID.
+
+The inner key is the human-readable document alias.
+
+#### 4. How This Supports Future Resolution
+
+For example:
+```ts
+const bookId =
+  'a07a92a4-56ad-4d4d-8c78-c211b769387e';
+
+const resource =
+  BOOK_DOC_REGISTRY[bookId]?.['chap02-sec01'];
+```
+
+This retrieves:
+```ts
+{
+  bookId: 'a07a92a4-56ad-4d4d-8c78-c211b769387e',
+  resourceId: '351eeb39-e6e8-4d17-acd4-f0bd68729221',
+  alias: 'chap02-sec01',
+  fileName: 'chap02-sec01',
+  filePath:
+    'ulde/assets/docs/VectorTensorAnalysis/chap02/chap02-sec01.md'
+}
+```
+
+No Markdown loading occurs.
+
+The registry simply provides the resource description.
+
+This is the foundation for our future document resolver.
+
+#### 5. Verification Plan
+
+Let's verify the generator before moving on.
+
+**Test 1: Run the generator**
+
+Use your existing npm command for generate-docs.registry.ts.
+
+Expected console output:
+```code
+[GENERATED] DOC_REGISTRY: 67 documents
+[GENERATED] BOOK_DOC_REGISTRY: 2 books
+```
+
+**Test 2: Verify the generated files**
+
+Confirm that both exist:
+```code
+docs.registry.ts
+book-docs.registry.ts
+```
+
+**Test 3: Verify PersonalNotes**
+
+Check:
+```ts
+BOOK_DOC_REGISTRY[
+  '16e7136f-fc74-48ea-9d9e-41e52f400391'
+]['personal-notes.index']
+```
+
+Expected:
+```ts
+{
+  bookId: '16e7136f-fc74-48ea-9d9e-41e52f400391',
+  resourceId: '53d50d4b-edd3-4bc0-ba1e-db12f2ac8dba',
+  alias: 'personal-notes.index',
+  fileName: 'index',
+  filePath: 'ulde/assets/docs/index.md'
+}
+```
+
+**Test 4: Verify Existing Compatibility**
+
+Check:
+```ts
+DOC_REGISTRY['index']
+```
+
+Expected:
+```ts
+{
+  pageId: 'index',
+  fileName: 'index',
+  filePath: 'ulde/assets/docs/index.md'
+}
+```
+
+Both registries should identify the same physical document.
+
+**Test 5: Verify VectorTensorAnalysis**
+
+Check:
+```ts
+BOOK_DOC_REGISTRY[
+  'a07a92a4-56ad-4d4d-8c78-c211b769387e'
+]['chap02-sec01']
+```
+
+Confirm its UUID matches the book manifest.
+
+**Test 6: Verify Runtime Compatibility**
+
+Run your existing ULDE viewer.
+
+Check that navigation and rendering still work.
+
+#### 6. One Important Limitation
+
+There is one architectural limitation we are deliberately retaining.
+
+The new book-aware registry supports duplicate aliases across different books.
+
+However, the existing flat registry still requires globally unique runtime page IDs.
+
+Consequently, the generator currently rejects duplicate runtime aliases even when the book-aware registry could represent them.
+
+That is intentional for this migration stage.
+
+We should remove that restriction only when the viewer uses book-aware resolution.
+
+#### 7. What We Have Accomplished
+
+After successful verification, ULDE will have:
+
+Layer	|Implementation
+------|--------------
+Persistent registration	|book.manifest.json
+Existing runtime compatibility	|DOC_REGISTRY
+Book-aware runtime registration	|BOOK_DOC_REGISTRY
+Resource loading	|Existing loader
+Book-aware resolution	|Next step
+
+Notice that we still have not changed the ULDE lifecycle or plugin architecture.
+
+This is a good example of evolving the system incrementally.
+
+#### 8. Next Step
+
+**Step 1.10D: Implement the Document Resolver**
+
+But let's not begin that yet.
+
+First, please run the revised generator and verify:
+
+1. Both registries are generated.
+2. The expected book and document counts appear.
+3. The UUIDs and aliases match the manifests.
+4. Your existing viewer continues working.
+
+Once you confirm those results, we can proceed to the resolver design and implementation.
+
+This keeps us aligned with our agreed process: implement one small change, verify it, and only then continue.
+
+#### 9. Verication
+
+Excellent, Masaaki! Thank you for sharing both generated registries.
+
+I've compared their structures and representative entries against the book manifests you shared earlier.
+
+My assessment is that Step 1.10C has succeeded. Your generated registries are consistent with our intended architecture, and your confirmation that the ULDE viewer still works completes the runtime compatibility check.
+
+**1. Verification Results**
+Verification	|Result
+--------------|------
+BOOK_DOC_REGISTRY generated	|✅
+DOC_REGISTRY preserved	|✅
+Two book UUIDs represented	|✅
+Book-scoped document aliases	|✅
+Resource UUIDs match supplied manifests	|✅
+Document paths preserved	|✅
+personal-notes.index registered	|✅
+Legacy runtime index preserved	|✅
+Existing ULDE viewer	|✅ Confirmed working
+
+PersonalNotes
+
+Book UUID:
+```code
+16e7136f-fc74-48ea-9d9e-41e52f400391
+```
+
+The index document is correctly represented as:
+```ts
+BOOK_DOC_REGISTRY[bookId]['personal-notes.index']
+```
+
+Its resource UUID matches the manifest:
+```code
+53d50d4b-edd3-4bc0-ba1e-db12f2ac8dba
+```
+
+Meanwhile, the compatibility registry retains:
+```ts
+DOC_REGISTRY['index']
+```
+
+Both entries point to:
+```code
+ulde/assets/docs/index.md
+```
+
+Exactly as intended.
+
+VectorTensorAnalysis
+
+Book UUID:
+```code
+a07a92a4-56ad-4d4d-8c78-c211b769387e
+```
+
+For example:
+```ts
+BOOK_DOC_REGISTRY[bookId]['chap02-sec01']
+```
+
+correctly identifies:
+```code
+Resource UUID:
+351eeb39-e6e8-4d17-acd4-f0bd68729221
+```
+
+This matches your original book manifest.
+
+**2. What We Have Achieved**
+
+We now have three clearly separated layers:
+
+Layer	|Implementation
+------|--------------
+Persistent registration	|book.manifest.json
+Legacy runtime compatibility	|DOC_REGISTRY
+Book-aware runtime registration	|BOOK_DOC_REGISTRY
+
+The important architectural improvement is that both runtime registries are generated from the same authoritative manifests.
+
+We have not introduced a second source of truth.
+
+**3. One Observation Before Proceeding**
+
+Your book-aware registry is currently indexed by:
+```ts
+BOOK_DOC_REGISTRY[bookId][alias]
+```
+
+This provides efficient lookup by book UUID and document alias.
+
+However, it does not directly support lookup by resource UUID.
+
+For example:
+```ts
+resourceId =
+  '351eeb39-e6e8-4d17-acd4-f0bd68729221';
+```
+
+We cannot use:
+```ts
+BOOK_DOC_REGISTRY[bookId][resourceId]
+```
+
+because the second key is an alias.
+
+This is not a defect.
+
+It is the design we agreed upon.
+
+The resolver can build a secondary UUID index when initialized.
+
+I recommend keeping the generated registry unchanged.
+
+**4. Step 1.10C: Complete**
+
+Status: ✅ Verified
+
+I think this is a good point to preserve the changes in Git before moving on.
+
+The relevant files are:
+```code
+src/ulde/assets/registries/docs/
+  generate-docs.registry.ts
+  docs.registry.ts
+  book-docs.registry.ts
+```
+
+The book manifests should remain unchanged.
+
+**5. Next: Step 1.10D, Document Resolver**
+
+Now we can introduce a resolver that uses BOOK_DOC_REGISTRY.
+
+Its responsibilities will be:
+
+1. Resolve a document by its alias within the current book.
+2. Resolve a document by an explicitly specified book UUID and alias.
+3. Resolve a document by its persistent resource UUID.
+4. Return the corresponding registered resource.
+5. Return a predictable result when a reference cannot be resolved.
+
+It will not fetch Markdown or interact with the DOM.
+
+*One Design Question*
+
+Before implementing the resolver, I suggest settling its behavior when a document cannot be found.
+
+We have two options:
+
+**Option A: Return undefined**
+
+const resource = resolver.resolve(reference, currentBookId);
+
+if (!resource) {
+  // Handle missing document.
+}
+
+
+Option B: Return a structured result
+
+{
+  success: false,
+  reason: 'RESOURCE_NOT_FOUND'
+}
+
+
+A structured result can distinguish:
+
+Unknown book
+Unknown alias
+Unknown resource UUID
+Missing current-book context
+
+My preference is Option B, because ULDE already has a diagnostic-oriented architecture, and structured failures will eventually help both the viewer and the Model 07 editor.
+
+However, I would like to agree on this before introducing the resolver interface.
+
+**Would you prefer a structured resolution result, or the simpler undefined approach?**My recommendation remains Option B: a structured resolution result.
+
+It fits ULDE's existing emphasis on diagnostics and will make it easier to distinguish an invalid book reference from a missing document.
+
+We can keep the interface small and introduce it without changing the existing viewer.
+
+
+### 11-5. Step 1.10D: IMplement the Document Resolver
+
 

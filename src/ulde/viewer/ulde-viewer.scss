@@ -364,6 +364,9 @@ main.ulde-viewer-main {
 
 /*markdown host*/
 .markdown-host {
+  font-family: var(--font-family);
+  font-size: 90%;
+
   position: relative;
   flex: 1;
   padding: 10px 10px;
@@ -383,7 +386,6 @@ main.ulde-viewer-main {
 .markdown-host h5,
 .markdown-host h6 {
   scroll-margin-top: 50px; // 80 original adjust if needed
-
 
 }
 
@@ -480,7 +482,8 @@ main.ulde-viewer-main {
   z-index: 1000;
 }
 
-.ulde-popup-mermaid, .ulde-popup-image {
+.ulde-popup-mermaid,
+.ulde-popup-image {
   position: relative;
   display: flex;
   flex-direction: column;
