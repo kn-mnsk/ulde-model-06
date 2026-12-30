@@ -19104,28 +19104,28 @@ Before implementing the resolver, I suggest settling its behavior when a documen
 We have two options:
 
 **Option A: Return undefined**
-
+```ts
 const resource = resolver.resolve(reference, currentBookId);
 
 if (!resource) {
   // Handle missing document.
 }
-
+```
 
 Option B: Return a structured result
-
+```ts
 {
   success: false,
   reason: 'RESOURCE_NOT_FOUND'
 }
-
+```
 
 A structured result can distinguish:
 
-Unknown book
-Unknown alias
-Unknown resource UUID
-Missing current-book context
+- Unknown book
+- Unknown alias
+- Unknown resource UUID
+- Missing current-book context
 
 My preference is Option B, because ULDE already has a diagnostic-oriented architecture, and structured failures will eventually help both the viewer and the Model 07 editor.
 
@@ -19138,6 +19138,556 @@ It fits ULDE's existing emphasis on diagnostics and will make it easier to disti
 We can keep the interface small and introduce it without changing the existing viewer.
 
 
-### 11-5. Step 1.10D: IMplement the Document Resolver
+### 11-5. Step 1.10D: Implement the Document Resolver
+
+Absolutely, Masaaki. Let's proceed with ULDE Model 06, Part 6, Step 1.10D: Implement the Document Resolver.
+
+We now have a verified BOOK_DOC_REGISTRY, and we've agreed that resolution should return a structured result (Option B).
+
+Our objective is to introduce a small, independent resolver without changing your existing viewer, plugins, or lifecycle.
+
+#### 1. Responsibilities
+
+The resolver will support three operations:
+
+Reference	|Example	|Behavior
+----------|---------|--------
+Local alias	|chap02-sec01	|Resolve within current book
+Qualified |alias	Book UUID + chap02-sec01	|Resolve within specified book
+Persistent identity	|Book UUID + resource UUID	|Resolve exact resource
+
+Failures will distinguish:
+
+- Missing book context
+- Unknown book
+- Unknown alias
+- Unknown resource UUID
+
+The resolver will not fetch Markdown or render content.
+
+#### 2. Proposed File Organization
+
+I suggest:
+```code
+src/ulde/
+├── assets/
+│   └── registries/
+│       └── docs/
+│           ├── docs.registry.ts
+│           └── book-docs.registry.ts
+│
+└── resources/
+    └── resolvers/
+        ├── ulde-document-resolver.types.ts
+        └── ulde-document-resolver.ts
+```
+
+This keeps runtime resolution separate from build-time registration.
+
+It also leaves room for future image, Mermaid, and BabylonJS resolvers.
+
+#### 3. Resolver Types
+
+Create:
+```ts
+src/ulde/resources/resolvers/ulde-document-resolver.types.ts
+
+import type {
+  ULDEBookDocResource,
+} from '../../assets/registries/docs/book-docs.registry';
 
 
+export type ULDEDocumentReference =
+  | {
+      kind: 'alias';
+      alias: string;
+      bookId?: string;
+    }
+  | {
+      kind: 'id';
+      resourceId: string;
+      bookId: string;
+    };
+
+
+export type ULDEDocumentResolutionError =
+  | 'MISSING_BOOK_CONTEXT'
+  | 'BOOK_NOT_FOUND'
+  | 'ALIAS_NOT_FOUND'
+  | 'RESOURCE_NOT_FOUND';
+
+
+export type ULDEDocumentResolutionResult =
+  | {
+      success: true;
+      resource: ULDEBookDocResource;
+    }
+  | {
+      success: false;
+      reason: ULDEDocumentResolutionError;
+    };
+```
+
+**Why use a discriminated union?**
+
+The kind property tells TypeScript which reference fields are available.
+
+For example:
+```ts
+if (reference.kind === 'alias') {
+  console.log(reference.alias);
+}
+```
+
+TypeScript knows that alias exists in this branch.
+
+This avoids ambiguous combinations of optional fields.
+
+#### 4. Resolver Implementation
+
+Create:
+```ts
+src/ulde/resources/resolvers/ulde-document-resolver.ts
+
+import {
+  BOOK_DOC_REGISTRY,
+} from '../../assets/registries/docs/book-docs.registry';
+
+import type {
+  ULDEBookDocResource,
+} from '../../assets/registries/docs/book-docs.registry';
+
+import type {
+  ULDEDocumentReference,
+  ULDEDocumentResolutionResult,
+} from './ulde-document-resolver.types';
+
+
+export class ULDEDocumentResolver {
+
+  /**
+   * Secondary index:
+   *
+   * bookId -> resourceId -> resource
+   */
+  private readonly byId = new Map<
+    string,
+    Map<string, ULDEBookDocResource>
+  >();
+
+
+  constructor() {
+    this.buildIdIndex();
+  }
+
+
+  /**
+   * Build a UUID lookup index once.
+   */
+  private buildIdIndex(): void {
+
+    for (const [bookId, documents] of Object.entries(
+      BOOK_DOC_REGISTRY
+    )) {
+
+      const resources = new Map<
+        string,
+        ULDEBookDocResource
+      >();
+
+      for (const resource of Object.values(documents)) {
+        resources.set(resource.resourceId, resource);
+      }
+
+      this.byId.set(bookId, resources);
+    }
+  }
+
+
+  /**
+   * Resolve a document reference.
+   *
+   * currentBookId is required only for local aliases.
+   */
+  resolve(
+    reference: ULDEDocumentReference,
+    currentBookId?: string
+  ): ULDEDocumentResolutionResult {
+
+    const bookId =
+      reference.kind === 'alias'
+        ? reference.bookId ?? currentBookId
+        : reference.bookId;
+
+
+    if (!bookId) {
+      return {
+        success: false,
+        reason: 'MISSING_BOOK_CONTEXT',
+      };
+    }
+
+
+    const bookDocuments = BOOK_DOC_REGISTRY[bookId];
+
+    if (!bookDocuments) {
+      return {
+        success: false,
+        reason: 'BOOK_NOT_FOUND',
+      };
+    }
+
+
+    if (reference.kind === 'alias') {
+
+      const resource = bookDocuments[reference.alias];
+
+      if (!resource) {
+        return {
+          success: false,
+          reason: 'ALIAS_NOT_FOUND',
+        };
+      }
+
+      return {
+        success: true,
+        resource,
+      };
+    }
+
+
+    const resource = this.byId
+      .get(bookId)
+      ?.get(reference.resourceId);
+
+
+    if (!resource) {
+      return {
+        success: false,
+        reason: 'RESOURCE_NOT_FOUND',
+      };
+    }
+
+
+    return {
+      success: true,
+      resource,
+    };
+  }
+}
+```
+
+#### 5. Example Usage
+
+**Example A: Local alias**
+```ts
+const resolver = new ULDEDocumentResolver();
+
+const result = resolver.resolve(
+  {
+    kind: 'alias',
+    alias: 'chap02-sec01',
+  },
+  'a07a92a4-56ad-4d4d-8c78-c211b769387e'
+);
+
+if (result.success) {
+  console.log(result.resource.filePath);
+} else {
+  console.error(result.reason);
+}
+```
+
+Expected:
+```code
+ulde/assets/docs/VectorTensorAnalysis/chap02/chap02-sec01.md
+```
+
+**Example B: Cross-book reference**
+```ts
+const result = resolver.resolve({
+  kind: 'alias',
+  bookId: '16e7136f-fc74-48ea-9d9e-41e52f400391',
+  alias: 'doc-ulde-0100',
+});
+```
+
+This resolves a document belonging to PersonalNotes.
+
+**Example C: UUID** 
+```ts
+const result = resolver.resolve({
+  kind: 'id',
+  bookId: 'a07a92a4-56ad-4d4d-8c78-c211b769387e',
+  resourceId: '351eeb39-e6e8-4d17-acd4-f0bd68729221',
+});
+```
+
+This resolves the same document as Example A, independently of its alias.
+
+#### 6. Verification Plan
+
+I suggest testing the resolver independently before integrating it into ULDE.
+
+Test	|Expected result
+------|---------------
+Local alias	|Success
+Qualified alias	|Success
+UUID reference	|Success
+Missing current book	|MISSING_BOOK_CONTEXT
+Unknown book UUID	|BOOK_NOT_FOUND
+Unknown alias	|ALIAS_NOT_FOUND
+Unknown resource |UUID	RESOURCE_NOT_FOUND
+
+One additional test worth including is verifying that an explicit bookId overrides the current book context.
+
+#### 7. One Small Architectural Note
+
+The resolver currently imports:
+```ts
+BOOK_DOC_REGISTRY
+```
+
+directly.
+
+This is intentional for our first implementation.
+
+Later, if ULDE needs multiple libraries or dynamically loaded registries, we can consider dependency injection or a registry-provider abstraction.
+
+For now, adding such an abstraction would be premature.
+
+Also, the resolver is a plain TypeScript class, not an Angular service.
+
+That keeps it independent of Angular and makes it easy to test.
+
+#### 8. Our Immediate Next Action
+
+I recommend implementing only these two files:
+
+1. ```ulde-document-resolver.types.ts```
+2. ```ulde-document-resolver.ts```
+
+
+Then test the resolver independently.
+
+Do not integrate it into your viewer or plugins yet.
+
+Once we verify the resolver's behavior, we can proceed to Step 1.10E: Resolver Verification, followed by a discussion of how the current book identity should enter the ULDE execution context.
+
+That will be our next architectural boundary, and it deserves careful consideration.For our first test, you can instantiate ULDEDocumentResolver directly from a temporary development test or a small TypeScript test file.
+
+There is no need to register it with Angular dependency injection yet.
+
+The important thing is to verify that all three reference forms work and that failures produce the expected structured results.
+
+Once those tests pass, we'll have a working book-aware resolution layer without changing the existing ULDE runtime pipeline.
+
+### 11-6 Step 1.10E: Verification Summary and next step
+
+Absolutely, Masaaki. I agree that we can move forward.
+
+Your tests have established the essential behavior of ULDEDocumentResolver. Although they are not exhaustive unit tests, they provide sufficient evidence for us to continue with the architectural discussion.
+
+#### 1. Step 1.10E: Verification Summary
+
+Test	|Result
+------|------
+Resolve existing alias	|✅ Passed
+Resolve existing resource UUID	|✅ Passed
+Alias absent from book	|✅ Passed
+Resource UUID absent from book	|✅ Passed
+Missing book context	|✅ Passed
+Unknown book	|✅ Passed
+Existing viewer compatibility	|✅ Passed
+Explicit book overriding current context	|Not yet tested
+
+**One small observation: your NonExistent_BookId contains characters such as z, so it is not a valid UUID.**
+
+That is fine for testing BOOK_NOT_FOUND, because the current resolver checks whether the key exists in the registry rather than validating UUID syntax.
+
+**We can introduce stricter reference validation later if needed.**
+
+**Conclusion: Step 1.10 is functionally verified for our current implementation scope.**
+
+#### 2. Next Step: Step 1.11, Integrating Book Context into ULDE
+
+Now we reach an important architectural boundary.
+
+Until now, our new resource system has been independent of the ULDE execution pipeline.
+
+We have:
+
+- Persistent book manifests
+- Book-aware runtime registries
+- A working document resolver
+
+But the viewer still navigates using:
+```code
+pageId: string
+```
+
+And the content engine still loads documents through:
+```code
+DOC_REGISTRY[pageId]
+```
+
+The missing piece is book context.
+
+For example, when ULDE displays:
+```code
+chap02-sec01
+```
+
+the system should know that the document belongs to:
+```code
+VectorTensorAnalysis
+```
+
+without requiring every plugin to rediscover that information.
+
+#### 3. What Is Book Context?
+
+I suggest defining it initially as:
+```ts
+interface ULDEBookContext {
+  bookId: string;
+}
+```
+
+This is intentionally minimal.
+
+Later, we might include:
+```ts
+interface ULDEBookContext {
+  bookId: string;
+  currentDocumentId: string;
+}
+```
+
+But I would not add document identity prematurely.
+
+We already have separate concepts for resource identity and navigation.
+
+#### 4. Where Should Book Context Live?
+
+I see three possibilities.
+
+**Option A: Viewer owns book context**
+
+The Angular viewer maintains the current book identity and passes it to the content engine and pipeline.
+
+Advantages:
+
+- Natural relationship to navigation.
+- The viewer already knows which document is being displayed.
+- Easy to integrate with Angular signals.
+
+Consideration: Book context must be propagated into the pipeline.
+
+**Option B: Execution context owns book context**
+
+Add book identity to your existing ULDEExecutionContext.
+
+Advantages:
+
+Plugins can access it consistently.
+Suitable for document-reference resolution during pipeline execution.
+
+Consideration: The execution context must receive the correct book identity before execution begins.
+
+**Option C: Global resource service owns current book**
+
+A singleton service maintains the currently active book.
+
+Advantages:
+
+- Convenient access.
+
+Disadvantages:
+
+- Introduces global mutable state.
+- Can become ambiguous with multiple viewers or concurrent document processing.
+- Makes testing more difficult.
+
+I would avoid Option C.
+
+#### 5. My Recommendation: Combine A and B
+
+I recommend:
+
+The viewer determines the active book, while the execution context carries that book identity during processing.
+
+These responsibilities are complementary rather than competing.
+
+Conceptually:
+
+1. The viewer receives a navigation request.
+2. The document reference is resolved.
+3. The resolved resource identifies its owning book.
+4. The viewer establishes the active book context.
+5. The execution context receives that book identity.
+6. Plugins can resolve local references relative to that book.
+
+This avoids introducing global state.
+
+It also fits our existing separation between resource resolution and content processing.
+
+#### 6. An Important Architectural Detail
+
+I would not add book context directly to every plugin interface.
+
+Instead, it should be available through the execution context that plugins already receive.
+
+Conceptually:
+```ts
+executionCtx.bookId
+```
+
+or:
+```ts
+executionCtx.bookContext.bookId
+```
+
+However, we should not choose the exact property until we examine your current ULDEExecutionContext interface.
+
+Your existing architecture has several lifecycle and context boundaries, and I want to avoid proposing a change that conflicts with them.
+
+#### 7. Suggested Step 1.11 Sequence
+
+I propose:
+
+Stage	|Task
+------|----
+1.11A	|Examine current navigation and execution context
+1.11B	|Agree on book-context ownership
+1.11C	|Define the smallest necessary context change
+1.11D	|Integrate resolver into document navigation
+1.11E	|Verify existing and book-aware navigation
+
+We should begin with Step 1.11A, understanding your actual implementation.
+
+#### 8. What I'd Like to Examine Next
+
+Before making changes, please share the current versions of:
+
+ULDEExecutionContext interface, including its related context types.
+The viewer code responsible for selecting or navigating to a document.
+The code that creates the execution context and starts the ULDE pipeline.
+
+You have already shared ContentEngineService.loadPage(), so there is no need to repeat it unless it has changed.
+
+These files will help us trace:
+
+Navigation → Document resolution → Content loading → Execution context → Plugins
+
+Then we can determine exactly where book identity belongs, without disturbing the lifecycle architecture we've established in ULDE Model 06.
+
+My recommendation is to pause implementation at this boundary and inspect those files first. This is where our disciplined approach will be especially valuable.
+
+---
+## 12. Step 1.11 Integrating Book Context into ULDE
+
+### 12-1. Step 1.11A Examine current navigation and execution context
+
+Shared Files:
+1. UldeContext.types.ts 
