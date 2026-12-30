@@ -8,10 +8,13 @@ import { MERMAID_REGISTRY } from '../assets/registries/mermaid/mermaid.registry'
 import { IMAGE_REGISTRY } from '../assets/registries/images/images.registry';
 import { isBrowser } from '@ulde/tools';
 
-
 import MarkdownIt from 'markdown-it';
 
 import type Token from 'markdown-it/lib/token.mjs';
+
+/** Document Resolver Test */
+import { UldeDocumentResolverTest } from '../resources/resolvers/ulde-document-resolver.test';
+/** Document Resolver Test */
 
 
 @Injectable({
@@ -30,6 +33,12 @@ export class ContentEngineService {
   ): Promise<string | undefined> {
 
     if (!isBrowser()) return undefined;
+
+
+    /** Document Resolver Test */
+    // const docResolverTest = new UldeDocumentResolverTest();
+    // docResolverTest.testRun(pageId);
+    /** Document Resolver Test */
 
 
     const url = DOC_REGISTRY[pageId]?.filePath;
