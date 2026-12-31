@@ -58,7 +58,7 @@ export class UldeKatexPlugin implements ULDEPluginInstance {
           diagnostics.push({
             level: "error",
             lifecyclePhase: ctx.lifecyclePhase,
-            message: `Error in renderMathInElement, ${JSON.stringify(err)}`,
+            message: `Error in renderMathInElement, err}`,
             pluginKind: this.pluginKind,
             pluginName: this.pluginName
           });
