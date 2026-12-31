@@ -2,7 +2,7 @@
 
 import { Injectable } from '@angular/core';
 
-import { ULDEPluginRegistryService} from './ulde-plugin-registry.service';
+import { ULDEPluginRegistryService } from './ulde-plugin-registry.service';
 import { ULDERuntimeService } from './ulde-runtime.service';
 
 
@@ -11,14 +11,26 @@ import { ULDEExecutionContext, ULDEPageContext } from '@ulde/types/context';
 import { ULDELifecyclePhase } from '@ulde/types/lifecycle';
 import { ULDEDevtoolsService } from '../devtools/ulde-devtools.service';
 
-import { ContentEngineService} from '../engine/ulde-content.engine.service';
-import {ULDERenderContextBuilderService } from '../engine/ulde-render-context-builder.engine.service';
+import { ContentEngineService } from '../engine/ulde-content.engine.service';
+import { ULDERenderContextBuilderService } from '../engine/ulde-render-context-builder.engine.service';
 
 import { ULDERendererState } from '../types/renderer/ulde-renderer.types';
+import type { ULDEDocumentRequest } from '../resources/resolvers/ulde-document-resolver.types';
 
+import { ULDEDocumentResolver } from
+  '../resources/resolvers/ulde-document-resolver';
+
+import { DOC_REGISTRY } from
+  '../assets/registries/docs/docs.registry';
+
+import { BOOK_DOC_REGISTRY } from
+  '../assets/registries/docs/book-docs.registry';
 
 @Injectable({ providedIn: 'root' })
 export class ULDELifecycleService {
+
+  private readonly documentResolver =
+    new ULDEDocumentResolver();
 
   constructor(
     private devtoolsService: ULDEDevtoolsService,
@@ -28,30 +40,86 @@ export class ULDELifecycleService {
     private contentEngine: ContentEngineService,
   ) { }
 
-
+  /**
+   *
+   * @param request
+   * @returns
+   */
   private async buildPageContext(
-    pageId: string
+    request: ULDEDocumentRequest
   ): Promise<ULDEPageContext | undefined> {
 
-    // load markdown file
-    const markdown =
-      await this.contentEngine.loadPage(pageId);
-      // await this.contentEngine.load(pageId);
+    const result = this.resolveDocumentRequest(request);
 
-    if (!markdown) {
-      console.log(`[ULDELifeCycleService] markdown undefined`);
+    if (!result.success) {
+      console.error(
+        '[ULDELifecycleService] Document resolution failed:',
+        result.reason
+      );
+
       return undefined;
     }
 
+    const resource = result.resource;
+
+    const markdown =
+      await this.contentEngine.loadPageByPath(
+        resource.filePath
+      );
+
+    if (markdown === undefined) {
+      return undefined;
+    }
+
+    const pageId =
+      request.kind === 'legacy'
+        ? request.pageId
+        : resource.alias;
+
     return {
-      pageId: pageId,
+      pageId,
+      bookId: resource.bookId,
+      resourceId: resource.resourceId,
+
       source: {
         raw: markdown,
         tokens: [],
       },
+
       meta: {},
     };
   }
+
+
+  /**
+   *
+   * @param pageId
+   * @returns
+   * @depricated
+   */
+  // private async buildPageContext(
+  //   pageId: string
+  // ): Promise<ULDEPageContext | undefined> {
+
+  //   // load markdown file
+  //   const markdown =
+  //     await this.contentEngine.loadPage(pageId);
+  //   // await this.contentEngine.load(pageId);
+
+  //   if (!markdown) {
+  //     console.log(`[ULDELifeCycleService] markdown undefined`);
+  //     return undefined;
+  //   }
+
+  //   return {
+  //     pageId: pageId,
+  //     source: {
+  //       raw: markdown,
+  //       tokens: [],
+  //     },
+  //     meta: {},
+  //   };
+  // }
 
 
   /**
@@ -90,20 +158,50 @@ export class ULDELifecycleService {
    * @returns
    */
   async executeLifecycle(
-    pageId: string,
+    // pageId: string,
+    request: string | ULDEDocumentRequest,
     host: HTMLElement,
   ): Promise<ULDERendererState | undefined> {
 
-    // Build ULDEPageContext Object
-    const pageContext = await this.buildPageContext(pageId);
+    // Normalize the request
+    const documentRequest: ULDEDocumentRequest =
+      typeof request === 'string'
+        ? {
+          kind: 'legacy',
+          pageId: request,
+        }
+        : request;
+
+    // if (documentRequest.kind !== 'legacy') {
+    //   console.warn(
+    //     '[ULDELifecycleService] Book-aware requests are not yet supported.'
+    //   );
+
+    //   return undefined;
+    // }
+
+    // const pageId = documentRequest.pageId;
+
+    // // Build ULDEPageContext Object
+    // const pageContext = await this.buildPageContext(pageId);
 
 
+    const pageContext =
+      await this.buildPageContext(documentRequest);
 
-    // console.log(`[UldeLifeCycleService] pagecontext`)
+    if (!pageContext) {
+      return undefined;
+    }
+
+    console.log(`[UldeLifeCycleService] executeLifecycle() pageContext`,
+      `\n\t pageId=`, pageContext.pageId,
+      `\n\t bookId=`, pageContext.bookId,
+      `\n\t resourceId=`, pageContext.resourceId,
+    );
+
+
     if (pageContext === undefined) {
       return undefined;
-      // throw Error;
-      return;
     }
 
     // ULDEExecuinContext initial object
@@ -221,6 +319,52 @@ export class ULDELifecycleService {
 
     return rendererState;
 
+  }
+
+
+
+  private resolveDocumentRequest(
+    request: ULDEDocumentRequest
+  ) {
+    if (request.kind === 'reference') {
+      return this.documentResolver.resolve(
+        request.reference,
+        request.currentBookId
+      );
+    }
+
+    const legacyResource = DOC_REGISTRY[request.pageId];
+
+    if (!legacyResource) {
+      return {
+        success: false as const,
+        reason: 'ALIAS_NOT_FOUND' as const,
+      };
+    }
+
+    // Temporary compatibility lookup.
+    const alias =
+      request.pageId === 'index'
+        ? 'personal-notes.index'
+        : request.pageId;
+
+    // Existing aliases are currently globally unique.
+    // Find their owning book.
+    for (const bookId of Object.keys(BOOK_DOC_REGISTRY)) {
+      const resource = BOOK_DOC_REGISTRY[bookId][alias];
+
+      if (resource) {
+        return {
+          success: true as const,
+          resource,
+        };
+      }
+    }
+
+    return {
+      success: false as const,
+      reason: 'RESOURCE_NOT_FOUND' as const,
+    };
   }
 
 }

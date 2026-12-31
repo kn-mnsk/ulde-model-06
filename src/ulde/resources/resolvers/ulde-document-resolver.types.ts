@@ -8,15 +8,15 @@ import type {
 
 export type ULDEDocumentReference =
   | {
-      kind: 'alias';
-      alias: string;
-      bookId?: string;
-    }
+    kind: 'alias';
+    alias: string;
+    bookId?: string;
+  }
   | {
-      kind: 'id';
-      resourceId: string;
-      bookId: string;
-    };
+    kind: 'id';
+    resourceId: string;
+    bookId: string;
+  };
 
 
 export type ULDEDocumentResolutionError =
@@ -28,11 +28,35 @@ export type ULDEDocumentResolutionError =
 
 export type ULDEDocumentResolutionResult =
   | {
-      success: true;
-      resource: ULDEBookDocResource;
-    }
+    success: true;
+    resource: ULDEBookDocResource;
+  }
   | {
-      success: false;
-      reason: ULDEDocumentResolutionError;
-    };
+    success: false;
+    reason: ULDEDocumentResolutionError;
+  };
 
+/**
+ * A request to display a document.
+ *
+ * Legacy requests preserve the existing pageId-based
+ * navigation system.
+ *
+ * Reference requests support book-aware resolution.
+ */
+export type ULDEDocumentRequest =
+  | {
+    kind: 'legacy';
+    pageId: string;
+  }
+  | {
+    kind: 'reference';
+    reference: ULDEDocumentReference;
+    currentBookId?: string;
+  };
+
+export interface ULDEResolvedDocumentIdentity {
+  bookId: string;
+  resourceId: string;
+  pageId: string;
+}

@@ -43,6 +43,9 @@ export interface ULDEPageSource {
 export interface ULDEPageContext {
   pageId: string;
 
+  bookId: string;
+  resourceId: string;
+
   /**
   * Original document source.
   * Must never be mutated by render plugins.

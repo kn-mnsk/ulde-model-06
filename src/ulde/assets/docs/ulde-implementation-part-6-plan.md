@@ -19689,5 +19689,2002 @@ My recommendation is to pause implementation at this boundary and inspect those 
 
 ### 12-1. Step 1.11A Examine current navigation and execution context
 
-Shared Files:
-1. UldeContext.types.ts 
+[Shared Files: sharedFiles_step1.11A.md](#pageId:sharedFiles_step1.11A)  => wrong formatting
+
+Masaaki, thank you for taking the trouble to copy those methods, especially after your PC unexpectedly froze.
+
+Yes, the method bodies were missing from the content I received through the previous upload. But that does not necessarily mean they were missing from your original Markdown file.
+
+Let me clarify.
+
+#### 1. What Happened with the Previous Upload?
+
+When I examined sharedFiles_step1.11A.md, I could see:
+```ts
+async executeLifecycle(
+  pageId: string,
+  host: HTMLElement
+): Promise<ULDERendererState | undefined> {
+}
+```
+
+The same happened with buildPageContext() and loadAndRender().
+
+The method declarations were present, but their implementations were absent from the extracted content.
+
+Now that you've pasted the actual implementations, I can see them correctly.
+
+About the Red and Black Text
+
+You mentioned:
+
+At the site, the method body part is written in red, while the interface is in black.
+
+If you are viewing a Markdown diff, red text commonly indicates removed lines.
+
+However, the color alone does not establish why those lines were omitted from the uploaded content.
+
+I cannot confidently attribute the problem to your PC freezing, the upload process, or the Markdown parser.
+
+For our current work, the important thing is that we now have the actual implementations.
+
+#### 2. Step 1.11A: We Can Now Confirm the Execution Flow
+
+Your code establishes the following sequence:
+
+1. ULDERendererService.loadAndRender() calls ULDELifecycleService.executeLifecycle(pageId, host).
+2. executeLifecycle() calls buildPageContext(pageId).
+3. buildPageContext() calls ContentEngineService.loadPage(pageId).
+4. The lifecycle creates ULDEExecutionContext.
+5. The lifecycle executes the init, load, render, hydrate, and afterRender phases.
+6. The lifecycle returns ULDERendererState.
+7. The renderer updates signals, navigation bindings, scroll tracking, and TOC state.
+
+This is now confirmed directly by your implementation.
+
+#### 3. An Important Architectural Observation
+
+Your current buildPageContext() is:
+```ts
+private async buildPageContext(
+  pageId: string
+): Promise<ULDEPageContext | undefined> {
+
+  const markdown =
+    await this.contentEngine.loadPage(pageId);
+
+  if (!markdown) {
+    return undefined;
+  }
+
+  return {
+    pageId: pageId,
+    source: {
+      raw: markdown,
+      tokens: [],
+    },
+    meta: {},
+  };
+}
+```
+
+This is the natural boundary where document identity and document content come together.
+
+Currently, it receives only pageId.
+
+For our book-aware architecture, we eventually want the page context to contain:
+```ts
+{
+  pageId,
+  bookId,
+  resourceId,
+  source,
+  meta
+}
+```
+
+But I would not modify this method yet.
+
+First, we should decide how the resolved document reaches it.
+
+#### 4. One Additional Observation About Your Renderer
+
+Your loadAndRender() method is declared:
+```ts
+async loadAndRender(...): Promise<void | undefined>
+```
+
+However, internally it uses:
+```ts
+this.lifeCycleService.executeLifecycle(
+  pageId,
+  host
+).then((rendererState) => {
+  // ...
+});
+```
+
+Notice that the promise returned by executeLifecycle() is not awaited or returned.
+
+Consequently, callers awaiting loadAndRender() may receive completion before the lifecycle and subsequent renderer updates have finished.
+
+**This is a definite asynchronous sequencing issue.**
+
+**I recommend eventually changing it to:**
+```ts
+const rendererState =
+  await this.lifeCycleService.executeLifecycle(
+    pageId,
+    host
+  );
+```
+
+Then continue with the existing renderer operations.
+
+That would make loadAndRender() represent completion of the entire operation.
+
+However, this is separate from book-context integration. We can address it as a focused correction rather than mixing it into the resource architecture.
+
+#### 5. Step 1.11B: Book Context Ownership
+
+With the actual implementations available, I recommend the following ownership model:
+
+Component	|Responsibility
+----------|--------------
+Viewer	|Initiates navigation
+Lifecycle service	|Coordinates document resolution and execution
+Document resolver	|Resolves document identity
+Content engine	|Loads the resolved document
+Page context	|Carries the document's book and resource identity
+Plugins	|Consume identity through the execution context
+
+This preserves your existing architectural boundaries.
+
+The most important rule is:
+
+**Resolve the document before constructing ULDEPageContext.**
+
+That way, the context is created with a consistent document identity.
+
+#### 6. One Decision Before Implementation
+
+I suggest introducing a small document request type.
+
+Conceptually:
+```ts
+export type ULDEDocumentRequest =
+  | {
+      kind: 'legacy';
+      pageId: string;
+    }
+  | {
+      kind: 'reference';
+      reference: ULDEDocumentReference;
+      currentBookId?: string;
+    };
+```
+
+Why?
+
+Because your existing viewer still navigates with pageId, while the new architecture supports book-aware references.
+
+This would allow us to preserve existing navigation while introducing the new model gradually.
+
+For example:
+
+Existing navigation:
+```ts
+{
+  kind: 'legacy',
+  pageId: 'chap02-sec01'
+}
+```
+
+Book-aware navigation:
+```ts
+{
+  kind: 'reference',
+  reference: {
+    kind: 'alias',
+    alias: 'chap02-sec01'
+  },
+  currentBookId: 'a07a92a4-56ad-4d4d-8c78-c211b769387e'
+}
+```
+
+We would then adapt the lifecycle to accept this request type rather than an unqualified string.
+
+But before doing that, I would like to settle whether we should introduce the request type now or preserve the existing pageId: string signature until the viewer is ready.
+
+My preference is to introduce the request type at the lifecycle boundary while retaining a compatibility path for the existing viewer.
+
+That provides a gradual transition without forcing immediate changes throughout the navigation system.
+
+Would you agree with this approach, Masaaki?
+
+### 12-2 1.11B: Document Request Type
+
+[Shared Files: sharedFiles_step1.11A.md](#pageId:sharedFiles_step1.11A)  => revised formatting
+
+Masaaki, yes! This time I can see the complete method implementations in your newly uploaded sharedFiles_step1.11A 1.md. Thank you for uploading it again.
+
+And you were right about the Markdown formatting.
+
+#### 1. The New Upload Is Readable
+
+I can now see the complete implementations of:
+
+Section	File	|Method bodies
+--------------|-------------
+#2	ulde-viewer.ts	|✅ Visible
+#3	ulde-renderer.service.ts	|✅ Visible
+#5	ulde-navigation-runtime.service.ts	|✅ Visible
+#6	ulde-lifecycle.service.ts	|✅ Visible
+#7	ulde-devtools.service.ts	|✅ Visible
+#8	ulde-plugin-registry.service.ts	|✅ Visible
+#9	ulde-runtime.service.ts	|✅ Visible
+#10	ulde-render-context-builder.engine.service.ts	|✅ Visible
+#11	ulde-content.engine.service.ts	|✅ Visible
+
+Sections #3 and #4 are still duplicated, as you mentioned.
+
+About Markdown Code Fences
+
+You mentioned that you did not enclose each script in:
+
+```ts
+...
+```
+
+
+That is fine for sharing code, but **I recommend using fenced code blocks for future uploads.**
+
+For example:
+
+```## 1. ulde-lifecycle.service.ts```
+
+```typescript
+export class ULDELifecycleService {
+  // Complete implementation
+}
+```
+
+
+Code fences preserve code formatting and help distinguish TypeScript source from Markdown content.
+
+They may also reduce the risk of Markdown processing interfering with special characters.
+
+I cannot establish that missing code fences caused the previous extraction problem, but using them is a sensible precaution.
+
+#### 2. One Important Finding from the Complete Viewer Code
+
+Now that I can see your actual UldeViewer, I can confirm something important.
+
+You have two separate navigation effects:
+
+Initial document loading
+```ts
+effect(() => {
+  const pageId = this.$initialPageId();
+
+  // ...
+
+  this.loadAndRender(pageId, debugMsg);
+});
+```
+
+Inter-page navigation
+```ts
+effect(() => {
+  const pageId = this.$interpageId();
+
+  // ...
+
+  this.loadAndRender(pageId, debugMsg);
+});
+```
+
+Both ultimately call:
+```ts
+this.rendererService.loadAndRender(...)
+```
+
+This is important because our future document request type must support both navigation paths without duplicating resolution logic.
+
+#### 3. Another Important Finding: Navigation Events
+
+Your UldeNavigationRuntimeService currently handles:
+```ts
+host.addEventListener(
+  'ulde:interpagelink',
+  (e: any) => {
+    const newPageId = e.detail.newPageId;
+    $interpageId.set(newPageId);
+  }
+);
+```
+
+This means inter-page navigation currently transports only a pageId.
+
+It does not carry book identity or resource UUID.
+
+That is consistent with the existing flat registry architecture.
+
+We should preserve this behavior during the initial migration.
+
+#### 4. Step 1.11B: Document Request Type
+
+You have agreed to introduce a request type.
+
+I suggest starting with:
+```ts
+export type ULDEDocumentRequest =
+  | {
+      kind: 'legacy';
+      pageId: string;
+    }
+  | {
+      kind: 'reference';
+      reference: ULDEDocumentReference;
+      currentBookId?: string;
+    };
+```
+
+This gives us two ways to request a document.
+
+Existing navigation
+
+```ts
+{
+  kind: 'legacy',
+  pageId: 'chap02-sec01'
+}
+```
+Book-aware navigation
+
+```
+{
+  kind: 'reference',
+  reference: {
+    kind: 'alias',
+    alias: 'chap02-sec01'
+  },
+  currentBookId:
+    'a07a92a4-56ad-4d4d-8c78-c211b769387e'
+}
+```
+
+I recommend placing the new type alongside your existing resolver types:
+
+```
+src/ulde/resources/resolvers/
+  ulde-document-resolver.types.ts
+```
+
+It belongs there because it describes how callers request document resolution.
+
+However, we should keep the request type independent of Angular.
+
+#### 5. One Architectural Refinement
+
+After reviewing your actual code, **I would make one adjustment to my earlier recommendation.**
+
+**The lifecycle should receive a document request, but the viewer should not need to construct book-aware references immediately.**
+
+**For now, the viewer can continue using:**
+
+**pageId: string**
+
+
+The renderer can adapt it into:
+```ts
+{
+  kind: 'legacy',
+  pageId
+}
+```
+
+The lifecycle then receives a consistent request structure.
+
+This minimizes changes to your viewer.
+
+**Later, when we introduce cross-book navigation, the viewer can supply a book-aware request.**
+
+#### 6. One Issue We Should Address Separately
+
+Your ULDERendererService.loadAndRender() still uses:
+```ts
+this.lifeCycleService.executeLifecycle(
+  pageId,
+  host
+).then((rendererState) => {
+  // ...
+});
+```
+
+As we discussed, the promise is not awaited.
+
+This matters because your viewer does:
+```ts
+await this.rendererService.loadAndRender(...);
+```
+
+and then hides the loading overlays.
+
+The viewer may therefore hide the overlays before the lifecycle finishes.
+
+I recommend correcting this before we modify the request flow, because reliable asynchronous completion will make subsequent verification easier.
+
+This is a small, independent change.
+
+#### 7. Where We Stand
+
+We now have enough information to proceed safely.
+
+**Agreed:**
+
+- Introduce ULDEDocumentRequest.
+- Preserve legacy pageId navigation.
+- Resolve documents at the lifecycle boundary.
+- Carry book and resource identity in ULDEPageContext.
+- Avoid global mutable book state.
+- Keep plugins and renderer responsibilities unchanged.
+
+**My Suggested Next Step**
+
+**Step 1.11C: Implement the Request Type and Correct Renderer Awaiting**
+
+I suggest doing this in two separate, verifiable changes:
+
+Correct ULDERendererService.loadAndRender() to await the lifecycle.
+Introduce ULDEDocumentRequest without changing existing navigation behavior.
+
+Then we can integrate book-aware resolution into buildPageContext().
+
+This preserves our disciplined approach and gives us a reliable foundation for the next architectural transition.
+
+Would you like us to begin with the small asynchronous correction first?
+
+### 12-3. Step 1.11C: Introduce ULDEDocumentRequest
+
+Masaaki, your asynchronous correction is correct. You've made exactly the change we discussed, while preserving the existing renderer behavior.
+
+Let's review it briefly, then proceed to Step 1.11C: Implement the Document Request Type.
+
+#### 1. Review of Your Asynchronous Correction
+
+Previously:
+
+```ts
+this.lifeCycleService.executeLifecycle(
+  pageId,
+  host
+).then((rendererState) => {
+  // Renderer operations
+});
+```
+
+Now:
+
+```ts
+const rendererState =
+  await this.lifeCycleService.executeLifecycle(
+    pageId,
+    host
+  );
+```
+
+This is the correct approach.
+
+What Has Improved?
+
+Previously, loadAndRender() could finish before the lifecycle and renderer operations completed.
+
+Now, execution proceeds sequentially:
+
+1. Wait for executeLifecycle() to finish.
+2. Check rendererState.
+3. Update $currRendererState.
+4. Configure scrollspy.
+5. Bind navigation events.
+6. Restore scroll position.
+7. Update the TOC.
+8. Return from loadAndRender().
+
+This is important because your UldeViewer.loadAndRender() already awaits the renderer service.
+
+Consequently, the viewer's loading overlays can now remain visible until the renderer operations finish.
+
+One Small Recommendation
+
+You can safely remove the deprecated .then() implementation.
+
+It is no longer needed.
+
+Also, your return type could eventually be simplified to:
+
+Promise<void>
+
+
+because the method does not return a meaningful value. An async function that executes return undefined still fulfills with undefined.
+
+Neither cleanup is required for correctness.
+
+Review result: ✅ Correct.
+
+One remaining consideration is that exceptions from executeLifecycle() now propagate to the caller. We should eventually ensure that the viewer hides its overlays in a finally block, even if rendering fails.
+
+#### 2. Step 1.11C: Introduce ULDEDocumentRequest
+
+Now let's introduce the request type without changing the existing viewer behavior.
+
+We already have:
+```ts
+export type ULDEDocumentReference =
+  | {
+      kind: 'alias';
+      alias: string;
+      bookId?: string;
+    }
+  | {
+      kind: 'id';
+      resourceId: string;
+      bookId: string;
+    };
+```
+
+This describes a book-aware document reference.
+
+What we need now is a type that can represent both:
+
+- Existing legacy navigation
+- New book-aware navigation
+
+#### 3. Extend the Existing Resolver Types
+
+Open:
+```
+src/ulde/resources/resolvers/ulde-document-resolver.types.ts
+```
+
+Add:
+
+```ts
+/**
+ * A request to display a document.
+ *
+ * Legacy requests preserve the existing pageId-based
+ * navigation system.
+ *
+ * Reference requests support book-aware resolution.
+ */
+export type ULDEDocumentRequest =
+  | {
+      kind: 'legacy';
+      pageId: string;
+    }
+  | {
+      kind: 'reference';
+      reference: ULDEDocumentReference;
+      currentBookId?: string;
+    };
+```
+
+This is the only new type required for this stage.
+
+**Example A: Legacy request**
+
+```ts
+const request: ULDEDocumentRequest = {
+  kind: 'legacy',
+  pageId: 'chap02-sec01',
+};
+```
+
+**Example B: Local book-aware request**
+
+```ts
+const request: ULDEDocumentRequest = {
+  kind: 'reference',
+  reference: {
+    kind: 'alias',
+    alias: 'chap02-sec01',
+  },
+  currentBookId:
+    'a07a92a4-56ad-4d4d-8c78-c211b769387e',
+};
+```
+
+**Example C: Cross-book request**
+
+```ts
+const request: ULDEDocumentRequest = {
+  kind: 'reference',
+  reference: {
+    kind: 'alias',
+    bookId: '16e7136f-fc74-48ea-9d9e-41e52f400391',
+    alias: 'doc-ulde-0100',
+  },
+};
+```
+
+#### 4. Adapt the Lifecycle Boundary
+
+We previously agreed that document resolution should occur at the lifecycle boundary.
+
+However, I recommend making this transition in two stages.
+
+**Stage A: Introduce request support without changing behavior**
+
+Keep the existing executeLifecycle() implementation and accept either a string or a request.
+
+Conceptually:
+```ts
+async executeLifecycle(
+  request: string | ULDEDocumentRequest,
+  host: HTMLElement,
+): Promise<ULDERendererState | undefined> {
+
+  // ...
+}
+```
+
+Then normalize the request:
+
+```ts
+const documentRequest: ULDEDocumentRequest =
+  typeof request === 'string'
+    ? {
+        kind: 'legacy',
+        pageId: request,
+      }
+    : request;
+```
+
+This preserves compatibility with your current renderer.
+
+However, we should not immediately pass book-aware requests into buildPageContext(), because that method still accepts only pageId.
+
+We need a small adapter to bridge the new request model to the existing content loader.
+
+That will be our next implementation stage.
+
+#### 5. What I Recommend Implementing Now
+
+**For Step 1.11C, I recommend making only these changes:**
+
+Change 1: Add ULDEDocumentRequest to ulde-document-resolver.types.ts.
+
+Change 2: Update the lifecycle method signature:
+
+async executeLifecycle(
+  request: string | ULDEDocumentRequest,
+  host: HTMLElement,
+): Promise<ULDERendererState | undefined>
+
+
+Change 3: Normalize the request at the beginning of executeLifecycle().
+
+For now, handle legacy requests only:
+
+const documentRequest: ULDEDocumentRequest =
+  typeof request === 'string'
+    ? {
+        kind: 'legacy',
+        pageId: request,
+      }
+    : request;
+
+if (documentRequest.kind !== 'legacy') {
+  console.warn(
+    '[ULDELifecycleService] Book-aware requests are not yet supported.'
+  );
+
+  return undefined;
+}
+
+const pageId = documentRequest.pageId;
+
+
+Then leave the rest of your existing lifecycle implementation unchanged:
+
+const pageContext = await this.buildPageContext(pageId);
+
+
+This is intentionally conservative.
+
+We are introducing the new request contract without changing content loading, plugin execution, or navigation.
+
+#### 6. Verification
+
+After these changes, test:
+
+1. Initial loading of index.
+2. Inter-page navigation to chap02-sec01.
+3. Navigation back to the previous page.
+4. Theme-triggered page reload.
+5. No unexpected console errors.
+
+All should behave exactly as before.
+
+You can also temporarily test:
+
+await this.lifeCycleService.executeLifecycle(
+  {
+    kind: 'legacy',
+    pageId: 'index',
+  },
+  host
+);
+
+
+It should behave the same as:
+
+await this.lifeCycleService.executeLifecycle(
+  'index',
+  host
+);
+
+
+Book-aware requests should currently return undefined with the warning.
+
+#### 7. Next Step
+
+Once Step 1.11C is verified, we can proceed to:
+
+Step 1.11D: Resolve Document Requests and Populate Book Identity in ULDEPageContext.
+
+That is where we will connect the new resolver to the lifecycle.
+
+For now, the implementation remains deliberately small.
+
+My recommendation is to stop after adding the request type and lifecycle normalization, then verify the existing viewer before proceeding.
+
+This preserves the disciplined implementation process we've established throughout Part 6.
+
+### 12-4. Step 1.11D: Resolve Document Requests and Populate Book Identity in ULDEPageContext
+
+Excellent, Masaaki. Your test confirms that the new ULDEDocumentRequest can pass through the lifecycle boundary without disrupting legacy navigation.
+
+We can now proceed to Step 1.11D: Resolve Document Requests and Populate Book Identity in ULDEPageContext.
+
+This is an important step because we will connect the resource architecture to the existing lifecycle for the first time.
+
+I suggest making the change carefully, preserving the existing content-loading behavior.
+
+#### 1. Our Objective
+
+Currently:
+
+```code
+ULDEDocumentRequest
+       ↓
+ULDELifecycleService
+       ↓
+pageId
+       ↓
+ContentEngineService.loadPage(pageId)
+       ↓
+ULDEPageContext
+```
+
+We want:
+
+```code
+ULDEDocumentRequest
+       ↓
+ULDEDocumentResolver
+       ↓
+Resolved document identity
+       ↓
+ContentEngineService
+       ↓
+ULDEPageContext
+```
+
+The resulting page context should contain:
+
+```ts
+{
+  pageId,
+  bookId,
+  resourceId,
+  source,
+  meta
+}
+```
+
+The important principle is:
+
+**Resolve identity before loading the document, and preserve that identity throughout the lifecycle.**
+
+#### 2. One Compatibility Issue
+
+Your current ContentEngineService.loadPage() accepts:
+
+loadPage(pageId: string)
+
+
+It uses:
+
+```ts
+DOC_REGISTRY[pageId]?.filePath
+```
+
+This is fine for legacy navigation.
+
+However, a book-aware reference might identify a document whose alias is duplicated in another book.
+
+Therefore, simply passing its alias into loadPage() would not be sufficient.
+
+For this step, I recommend introducing a small loading method that accepts an already resolved file path.
+
+We can retain loadPage() for compatibility.
+
+#### 3. Extend ULDEPageContext
+
+In:
+
+```code
+src/ulde/types/context/ulde-context.types.ts
+```
+
+Modify:
+
+```ts
+export interface ULDEPageContext {
+  pageId: string;
+
+  bookId: string;
+  resourceId: string;
+
+  source: ULDEPageSource;
+  meta: Record<string, unknown>;
+}
+```
+
+I recommend making bookId and resourceId required.
+
+Every document registered in our new manifests has both identifiers.
+
+This prevents plugins from receiving a partially identified page.
+
+#### 4. Add a Resolved-Path Loading Method
+
+In:
+
+src/ulde/engine/ulde-content.engine.service.ts
+
+
+Add:
+
+async loadPageByPath(
+  filePath: string
+): Promise<string | undefined> {
+
+  if (!isBrowser()) return undefined;
+
+  try {
+    const response = await fetch(filePath);
+
+    if (!response.ok) {
+      throw new Error(
+        `HTTP ${response.status}: ${filePath}`
+      );
+    }
+
+    const raw = await response.text();
+
+    if (raw.startsWith('<!DOCTYPE html')) {
+      throw new Error(
+        `Received HTML instead of Markdown: ${filePath}`
+      );
+    }
+
+    return raw;
+
+  } catch (err) {
+    console.error(
+      '[ContentEngineService] loadPageByPath()',
+      err
+    );
+
+    return undefined;
+  }
+}
+
+
+This method does not perform resolution.
+
+It simply loads a document from an already resolved location.
+
+We can consolidate duplicate loading logic later.
+
+#### 5. Update ULDELifecycleService
+
+We will make three focused changes.
+
+**5.1 Import the resolver and request type**
+
+Add:
+```ts
+import { ULDEDocumentResolver } from
+  '../resources/resolvers/ulde-document-resolver';
+
+import type {
+  ULDEDocumentRequest,
+} from '../resources/resolvers/ulde-document-resolver.types';
+```
+
+Also ```import``` the compatibility registry:
+
+```ts
+import { DOC_REGISTRY } from
+  '../assets/registries/docs/docs.registry';
+```
+
+5.2 Add a resolver instance
+
+For now, use a plain TypeScript instance:
+
+```ts
+private readonly documentResolver =
+  new ULDEDocumentResolver();
+```
+
+We do not need Angular dependency injection for the resolver yet.
+
+5.3 Resolve requests before constructing page context
+
+I suggest introducing a small private helper:
+
+```ts
+private resolveDocumentRequest(
+  request: ULDEDocumentRequest
+) {
+  if (request.kind === 'reference') {
+    return this.documentResolver.resolve(
+      request.reference,
+      request.currentBookId
+    );
+  }
+
+  const legacyResource = DOC_REGISTRY[request.pageId];
+
+  if (!legacyResource) {
+    return {
+      success: false as const,
+      reason: 'ALIAS_NOT_FOUND' as const,
+    };
+  }
+
+  // Temporary compatibility lookup.
+  const alias =
+    request.pageId === 'index'
+      ? 'personal-notes.index'
+      : request.pageId;
+
+  // Existing aliases are currently globally unique.
+  // Find their owning book.
+  for (const bookId of Object.keys(BOOK_DOC_REGISTRY)) {
+    const resource = BOOK_DOC_REGISTRY[bookId][alias];
+
+    if (resource) {
+      return {
+        success: true as const,
+        resource,
+      };
+    }
+  }
+
+  return {
+    success: false as const,
+    reason: 'RESOURCE_NOT_FOUND' as const,
+  };
+}
+```
+
+Add the corresponding import:
+
+import { BOOK_DOC_REGISTRY } from
+  '../assets/registries/docs/book-docs.registry';
+
+
+This is a temporary adapter for legacy navigation.
+
+Later, when navigation becomes fully book-aware, we can remove it.
+
+#### 6. Modify buildPageContext()
+
+Instead of accepting pageId, it will accept the document request.
+
+```ts
+private async buildPageContext(
+  request: ULDEDocumentRequest
+): Promise<ULDEPageContext | undefined> {
+
+  const result = this.resolveDocumentRequest(request);
+
+  if (!result.success) {
+    console.error(
+      '[ULDELifecycleService] Document resolution failed:',
+      result.reason
+    );
+
+    return undefined;
+  }
+
+  const resource = result.resource;
+
+  const markdown =
+    await this.contentEngine.loadPageByPath(
+      resource.filePath
+    );
+
+  if (markdown === undefined) {
+    return undefined;
+  }
+
+  const pageId =
+    request.kind === 'legacy'
+      ? request.pageId
+      : resource.alias;
+
+  return {
+    pageId,
+    bookId: resource.bookId,
+    resourceId: resource.resourceId,
+
+    source: {
+      raw: markdown,
+      tokens: [],
+    },
+
+    meta: {},
+  };
+}
+```
+
+Notice that:
+
+- Legacy requests preserve the original pageId.
+- Book-aware requests use the resolved alias.
+- Both receive permanent book and resource identities.
+
+#### 7. Modify executeLifecycle()
+
+At the beginning of the method:
+
+```ts
+async executeLifecycle(
+  request: string | ULDEDocumentRequest,
+  host: HTMLElement,
+): Promise<ULDERendererState | undefined> {
+
+  const documentRequest: ULDEDocumentRequest =
+    typeof request === 'string'
+      ? {
+          kind: 'legacy',
+          pageId: request,
+        }
+      : request;
+
+  const pageContext =
+    await this.buildPageContext(documentRequest);
+
+  if (!pageContext) {
+    return undefined;
+  }
+
+  // Existing lifecycle implementation continues.
+}
+```
+
+Remove the previous temporary restriction:
+
+```ts
+if (documentRequest.kind !== 'legacy') {
+  console.warn(...);
+  return undefined;
+}
+```
+
+The remainder of your lifecycle can remain unchanged.
+
+In particular:
+
+```ts
+const executionContext: ULDEExecutionContext = {
+  lifecyclePhase: 'init',
+  page: pageContext,
+  artifacts: {
+    // Existing artifacts
+  }
+};
+```
+
+And:
+
+```ts
+executionContext.render = {
+  pageId: pageContext.pageId,
+  ast: initialAst,
+  html: '',
+  layout: undefined
+};
+```
+
+No plugin interfaces need to change.
+
+#### 8. Verification
+
+Let's verify both navigation modes.
+
+Test A: Legacy navigation
+
+Continue using:
+
+```ts
+{
+  kind: 'legacy',
+  pageId: 'index'
+}
+```
+
+Expected page context:
+
+```ts
+{
+  pageId: 'index',
+  bookId: '16e7136f-fc74-48ea-9d9e-41e52f400391',
+  resourceId: '53d50d4b-edd3-4bc0-ba1e-db12f2ac8dba'
+}
+```
+
+Test B: Book-aware alias
+
+Use:
+
+```ts
+{
+  kind: 'reference',
+  reference: {
+    kind: 'alias',
+    alias: 'chap02-sec01',
+  },
+  currentBookId:
+    'a07a92a4-56ad-4d4d-8c78-c211b769387e'
+}
+```
+
+Expected:
+
+```ts
+{
+  pageId: 'chap02-sec01',
+  bookId: 'a07a92a4-56ad-4d4d-8c78-c211b769387e',
+  resourceId: '351eeb39-e6e8-4d17-acd4-f0bd68729221'
+}
+```
+
+Test C: UUID reference
+
+```ts
+{
+  kind: 'reference',
+  reference: {
+    kind: 'id',
+    bookId:
+      'a07a92a4-56ad-4d4d-8c78-c211b769387e',
+    resourceId:
+      '351eeb39-e6e8-4d17-acd4-f0bd68729221'
+  }
+}
+```
+
+Expected: The same resolved document as Test B.
+
+#### 9. One Important Limitation
+
+There is one issue we should acknowledge.
+
+For book-aware requests, the lifecycle now knows the correct book and resource identities.
+
+However, your viewer's navigation and restoration services still use a plain pageId.
+
+Therefore, if two books eventually contain the same alias, the viewer's navigation state may become ambiguous.
+
+We should not solve that problem in Step 1.11D.
+
+Instead, we will address it when adapting the viewer to carry resolved document identity.
+
+For now, our existing aliases are unique, so this limitation does not affect the current collection.
+
+#### 10. My Recommendation
+
+Implement only these changes:
+
+- Add bookId and resourceId to ULDEPageContext.
+- Add loadPageByPath() to ContentEngineService.
+- Add request resolution to ULDELifecycleService.
+- Preserve the existing lifecycle phases and plugin behavior.
+- Verify legacy navigation first.
+- Then test book-aware requests.
+
+**One small caution: the proposed legacy adapter uses a flat-registry check and then scans the book-aware registry. This is acceptable for the current migration, but we should replace it with a generated compatibility index before supporting duplicate aliases across books.**
+
+Let's stop after verification.
+
+Once the tests pass, we can proceed to Step 1.11E: Book-Aware Viewer Navigation, where we'll carefully examine how document identity should be represented in your Angular signals and navigation state.
+
+
+### 12-5. Step 1.11E: Book-Aware Viewer Navigation
+
+Excellent, Masaaki! Your three tests confirm that Step 1.11D is working as intended.
+
+More importantly, we now have a working connection between persistent resource identity and the ULDE execution lifecycle.
+
+Let's review the results briefly, then begin Step 1.11E: Book-Aware Viewer Navigation.
+
+#### 1. Step 1.11D: Verification Results
+
+Test	|Expected	|Actual	|Status
+------|---------|-------|------
+A: Legacy request	|PersonalNotes index	|Correct UUIDs	|✅
+B: Book-aware alias	|chap02-sec01	|Correct UUIDs	|✅
+C: UUID reference	|chap02-sec01	|Correct UUIDs	|✅
+
+The important result is that all three request forms now produce a consistent ULDEPageContext.
+
+For example:
+
+```ts
+{
+  pageId: 'chap02-sec01',
+  bookId: 'a07a92a4-56ad-4d4d-8c78-c211b769387e',
+  resourceId: '351eeb39-e6e8-4d17-acd4-f0bd68729221'
+}
+```
+
+The lifecycle now knows the identity of the document being processed.
+
+**Step 1.11D: Verified ✅**
+
+**One reminder: after testing, remove the temporary request constants and restore the normal navigation path. We should avoid leaving hardcoded test requests in the renderer.**
+
+#### 2. Step 1.11E: Book-Aware Viewer Navigation
+
+Now we need to address a different problem.
+
+**The lifecycle understands book-aware document requests, but your viewer still navigates using plain strings.**
+
+For example:
+
+```ts
+$currentPageId = signal<string | null>(null);
+```
+
+and:
+
+```ts
+private $interpageId = signal<string | null>(null);
+```
+
+**These signals cannot distinguish two documents with the same alias belonging to different books.**
+
+**That is the limitation we need to address.**
+
+#### 3. An Important Design Principle
+
+I recommend distinguishing:
+
+**Navigation request**
+
+> What the user wants to open.
+
+**Resolved document identity**
+
+> Which document was actually opened.
+
+These should not be treated as identical concepts.
+
+For example:
+
+```ts
+const request: ULDEDocumentRequest = {
+  kind: 'reference',
+  reference: {
+    kind: 'alias',
+    alias: 'chap02-sec01'
+  },
+  currentBookId: 'a07a92a4-56ad-4d4d-8c78-c211b769387e'
+};
+```
+
+After resolution:
+
+```ts
+{
+  bookId: 'a07a92a4-56ad-4d4d-8c78-c211b769387e',
+  resourceId: '351eeb39-e6e8-4d17-acd4-f0bd68729221',
+  alias: 'chap02-sec01'
+}
+```
+
+The request may use an alias, but the resolved identity is persistent.
+
+This distinction will be important for navigation history and restoration.
+
+#### 4. My Proposed Viewer State
+
+Rather than immediately replacing all your existing signals, I suggest introducing one new signal:
+
+```ts
+private $currentDocumentIdentity =
+  signal<ULDEResolvedDocumentIdentity | null>(null);
+```
+
+Where:
+
+```ts
+export interface ULDEResolvedDocumentIdentity {
+  bookId: string;
+  resourceId: string;
+  alias: string;
+}
+```
+
+Then your existing signals can remain temporarily:
+
+$currentPageId = signal<string | null>(null);
+$lastVisitedPageId = signal<string | null>(null);
+
+
+This is a migration-friendly approach.
+
+**However, we should eventually derive page identity from the resolved document rather than maintain several independent representations of the same state.**
+
+#### 5. Where Should the Identity Be Set?
+
+Your ```ULDERendererService.loadAndRender()``` already receives:
+
+```ts
+const rendererState =
+  await this.lifeCycleService.executeLifecycle(...);
+```
+
+And:
+
+```ts
+const executionContext =
+  rendererState?.executionContext;
+```
+
+The page context now contains:
+
+```ts
+executionContext.page.bookId
+executionContext.page.resourceId
+executionContext.page.pageId
+```
+
+Therefore, the viewer does not need to resolve the document a second time.
+
+The identity should be obtained from the successful lifecycle result.
+
+This avoids duplicate resolution logic.
+
+Conceptually:
+
+```ts
+const page = rendererState.executionContext.page;
+
+const identity: ULDEResolvedDocumentIdentity = {
+  bookId: page.bookId,
+  resourceId: page.resourceId,
+  alias: page.pageId
+};
+```
+
+***One detail: page.pageId is still a legacy-compatible identifier, so it is not necessarily the canonical manifest alias. For example, index corresponds to personal-notes.index.***
+
+We should preserve that distinction when finalizing the identity type.
+
+#### 6. A Better Identity Interface
+
+Given the index compatibility issue, I recommend:
+
+```ts
+export interface ULDEResolvedDocumentIdentity {
+  bookId: string;
+  resourceId: string;
+  pageId: string;
+}
+```
+
+For now, pageId represents the navigation identifier used by the viewer.
+
+Later, we can add the canonical alias separately if needed.
+
+This avoids incorrectly treating a legacy pageId as a manifest alias.
+
+#### 7. How Should the Viewer Receive It?
+
+I see two possibilities.
+
+**Option A: Renderer updates a viewer signal**
+
+Add another writable signal parameter to:
+
+ULDERendererService.loadAndRender()
+
+
+The renderer updates it after lifecycle execution.
+
+This is consistent with your current pattern of passing signals such as $currRendererState.
+
+**Option B: Viewer derives identity from renderer state**
+
+Your viewer already has:
+
+```ts
+private $currentRendererState =
+  signal<ULDERendererState | null>(null);
+```
+
+Therefore, it could define:
+
+```ts
+readonly $currentDocumentIdentity =
+  computed<ULDEResolvedDocumentIdentity | null>(() => {
+    const page =
+      this.$currentRendererState()?.executionContext.page;
+
+    if (!page) return null;
+
+    return {
+      bookId: page.bookId,
+      resourceId: page.resourceId,
+      pageId: page.pageId
+    };
+  });
+```
+
+This introduces no additional mutable state.
+
+#### 8. My Recommendation: Option B
+
+I strongly prefer deriving identity from $currentRendererState.
+
+Why?
+
+1. It avoids duplicating document identity.
+2. It prevents inconsistent signals.
+3. It fits your Angular signal conventions.
+4. It uses the already verified lifecycle result.
+5. It requires no changes to ULDERendererService.
+
+This is particularly appropriate for your current zoneless Angular architecture.
+
+#### 9. Suggested First Implementation
+
+For Step 1.11E, I recommend starting with only the computed identity.
+
+Add the interface
+
+For example:
+
+```ts
+export interface ULDEResolvedDocumentIdentity {
+  bookId: string;
+  resourceId: string;
+  pageId: string;
+}
+```
+
+We can place this alongside the document resolver types.
+
+Add the computed signal
+
+In UldeViewer:
+
+```ts
+readonly $currentDocumentIdentity =
+  computed<ULDEResolvedDocumentIdentity | null>(() => {
+
+    const page =
+      this.$currentRendererState()?.executionContext.page;
+
+    if (!page) return null;
+
+    return {
+      bookId: page.bookId,
+      resourceId: page.resourceId,
+      pageId: page.pageId
+    };
+  });
+
+  ```
+
+Verify
+
+After loading index, inspect:
+
+console.log(this.$currentDocumentIdentity());
+
+
+Expected:
+
+{
+  bookId: '16e7136f-fc74-48ea-9d9e-41e52f400391',
+  resourceId: '53d50d4b-edd3-4bc0-ba1e-db12f2ac8dba',
+  pageId: 'index'
+}
+
+
+After navigating to chap02-sec01, the computed identity should update automatically.
+
+#### 10. What We Are Not Changing Yet
+
+We will not modify:
+
+- $interpageId
+- $currentPageId
+- $lastVisitedPageId
+- Page restoration
+- Navigation event payloads
+- Markdown link syntax
+
+Those changes require a separate discussion because they affect navigation behavior.
+
+For now, we are making the viewer aware of the resolved document identity, not yet making all navigation operations book-aware.
+
+**My Recommendation**
+
+Masaaki, let's implement this small computed-signal change first.
+
+Then verify that it reflects the correct bookId, resourceId, and pageId for different documents.
+
+Once that works, we can proceed to the more consequential part of Step 1.11E: deciding how navigation requests and page restoration should use persistent identities.
+
+This continues our agreed process of making one small change, verifying it, and then moving forward.
+
+
+#### 11. Verification Results
+
+Excellent, Masaaki! All three results are correct. Your $currentDocumentIdentity computed signal is working as intended.
+
+Let's verify them against the persistent identities in your book manifests.
+
+Step 1.11E: Verification Results
+
+Document	|Book	|Resource UUID	|Status
+----------|-----|---------------|------
+index	|PersonalNotes	|53d50d4b-...	|✅
+vector-tensor-analysis.index	|VectorTensorAnalysis	|1c6e965d-...	|✅
+chap02-sec01	|VectorTensorAnalysis	|351eeb39-...	|✅
+
+All three resource UUIDs match the manifests you shared previously.
+
+```ts
+1. PersonalNotes Index
+{
+  bookId: '16e7136f-fc74-48ea-9d9e-41e52f400391',
+  resourceId: '53d50d4b-edd3-4bc0-ba1e-db12f2ac8dba',
+  pageId: 'index'
+}
+```
+
+This confirms that the legacy index identifier is preserved while the permanent resource identity is available.
+
+```ts
+2. VectorTensorAnalysis Index
+{
+  bookId: 'a07a92a4-56ad-4d4d-8c78-c211b769387e',
+  resourceId: '1c6e965d-66c8-42e9-840c-ef29568cb807',
+  pageId: 'vector-tensor-analysis.index'
+}
+```
+
+Correct book ownership and document identity.
+
+```ts
+3. Chapter 2, Section 1
+{
+  bookId: 'a07a92a4-56ad-4d4d-8c78-c211b769387e',
+  resourceId: '351eeb39-e6e8-4d17-acd4-f0bd68729221',
+  pageId: 'chap02-sec01'
+}
+```
+
+Again, correct.
+
+What This Confirms
+
+Your implementation now provides:
+
+1. Persistent identity: UUIDs originate from the book manifests.
+2. Lifecycle propagation: Book and resource identities reach ULDEPageContext.
+3. Viewer awareness: The viewer derives document identity from the completed renderer state.
+4. Legacy compatibility: Existing pageId navigation continues working.
+5. No duplicated mutable identity state: The computed signal derives its value from $currentRendererState.
+
+**This is a significant milestone for ULDE Model 06.**
+
+**Step 1.11E, identity propagation: Verified ✅**
+
+**However, full book-aware navigation is not yet implemented. That requires changing how navigation requests and history are represented.**
+
+Our Next Architectural Question
+
+Now we should examine navigation identity versus navigation history.
+
+Your viewer currently maintains:
+
+```ts
+$currentPageId = signal<string | null>(null);
+$lastVisitedPageId = signal<string | null>(null);
+```
+
+And ```UldePageRestorationService``` manages page restoration using ```pageId```.
+
+This works while page identifiers are globally unique.
+
+But consider:
+
+```code
+Book A → introduction
+Book B → introduction
+```
+
+Both have the same alias.
+
+A navigation history containing only:
+
+'introduction'
+
+
+cannot distinguish them.
+
+**My Recommendation**
+
+Eventually, navigation history should store persistent document identity:
+
+```ts
+{
+  bookId: string;
+  resourceId: string;
+}
+```
+
+The human-readable alias would remain available for display and authoring.
+
+However, I recommend not changing your restoration service yet.
+
+First, let's inspect its current implementation and determine how it stores:
+
+- Current page
+- Previous page
+- Scroll position
+- Restoration state
+
+This will help us avoid disrupting the navigation behavior you've already established.
+
+Suggested Next Step: Step 1.11F
+
+**Book-Aware Navigation History and Page Restoration**
+
+Could you share the current implementation of:
+
+src/ulde/viewer/services/ulde-page-restoration.service.ts
+
+
+We should understand its existing state model before introducing persistent document identities.
+
+Once we examine it, we can decide whether to extend its existing structure or introduce a separate navigation-history model.
+
+Let's continue with the same disciplined approach: understand the current implementation, identify the limitation, agree on the smallest change, and verify it.
+
+
+### 12-6. Step 1.11F: Book-Aware Navigation History and Page Restoration
+
+Thank you, Masaaki. I've reviewed the revised sharedFiles_step1.11.md, including the newly added UldePageRestorationService.
+
+The implementation is now much clearer, particularly the relationship between the viewer, navigation, and session-state management.
+
+Let's continue with Step 1.11F: Book-Aware Navigation History and Page Restoration.
+
+I recommend that we first establish what your current implementation does, then decide how to introduce persistent document identity without disrupting the existing navigation behavior.
+
+#### 1. What Your Current Restoration Service Does
+
+Your UldePageRestorationService has four responsibilities:
+
+1. Save scroll positions.
+2. Restore scroll positions.
+3. Recover the current page after refresh.
+4. Support navigation to previously visited pages.
+
+The service delegates persistent state management to:
+
+UldeSessionstateManageService
+
+
+This is a good separation of responsibilities.
+
+The restoration service coordinates navigation-related operations, while the session-state service manages the stored data.
+
+**Current methods**
+
+Method	|Responsibility
+setPagePosition(pageId, scrollTop)	|Save scroll position
+restorePagelPosition(host, pageId)	|Restore scroll position
+currentPageId	|Retrieve current page
+lastVisitedPageId	|Retrieve previous page
+swapPage(newPageId)	|Update navigation state
+getPageHistory(pageId)	|Retrieve page history
+persistPageHistorySectionId()	|Save section information
+persistPageHistoryAnchorId()	|Save anchor information
+
+All these operations currently identify documents using pageId: string.
+
+**That is the limitation we need to address.**
+
+#### 2. The Architectural Problem
+
+Consider two books:
+
+```code
+PersonalNotes
+  introduction
+
+VectorTensorAnalysis
+  introduction
+```
+
+Both documents may have the alias:
+
+```code
+introduction
+```
+
+Your existing restoration service would store their scroll positions using the same key:
+
+```ts
+setPagePosition('introduction', 250);
+```
+
+Later:
+
+```ts
+setPagePosition('introduction', 800);
+```
+
+The second operation could overwrite the first document's saved position.
+
+The same ambiguity affects:
+
+- Current-page restoration
+- Previous-page navigation
+- Section restoration
+- Anchor restoration
+
+This is not a problem with your existing documents because their runtime aliases are currently unique.
+
+**It becomes a problem when we introduce book-scoped aliases.**
+
+#### 3. My Recommendation: Persistent Navigation Identity
+
+We have already introduced:
+
+```ts
+export interface ULDEResolvedDocumentIdentity {
+  bookId: string;
+  resourceId: string;
+  pageId: string;
+}
+```
+
+**I recommend using the persistent identity as the foundation for navigation history.**
+
+The essential identity is:
+
+```ts
+{
+  bookId: string;
+  resourceId: string;
+}
+```
+
+The pageId remains useful for display and compatibility.
+
+For example:
+
+```ts
+{
+  bookId: 'a07a92a4-56ad-4d4d-8c78-c211b769387e',
+  resourceId: '351eeb39-e6e8-4d17-acd4-f0bd68729221',
+  pageId: 'chap02-sec01'
+}
+```
+
+The combination of bookId and resourceId uniquely identifies the document within our library model.
+
+It remains stable even if the alias or physical location changes.
+
+#### 4. Where Should Navigation History Be Stored?
+
+I see two possibilities.
+
+**Option A: Extend the Existing Session-State Model**
+
+Your UldeSessionstateManageService would store document identities instead of plain page IDs.
+
+Conceptually:
+
+```ts
+interface ULDEPageHistoryEntry {
+  bookId: string;
+  resourceId: string;
+  pageId: string;
+
+  scrollTop: number;
+  archiveSectionId?: string;
+  archiveAnchorId?: string;
+}
+```
+
+**Advantages:**
+
+- Preserves your existing service responsibilities.
+- Avoids creating a parallel history system.
+- Supports persistent document identity.
+
+**Consideration: Existing session data would require migration or compatibility handling.**
+
+**Option B: Introduce a Separate Book-Aware Navigation Store**
+
+Create a new service responsible for book-aware navigation history.
+
+**Advantages:**
+
+- Can be introduced independently.
+- Does not immediately affect existing session state.
+
+Disadvantages:
+
+- Duplicates navigation state.
+- Creates uncertainty about which service owns current-page and previous-page information.
+- Requires synchronization between two stores.
+
+
+#### 5. My Preference: Option A
+
+**I recommend extending your existing session-state model.**
+
+Your architecture already distinguishes:
+
+Component	|Responsibility
+----------|--------------
+UldeViewer	|Navigation UI and signals
+UldePageRestorationService	|Restoration operations
+UldeSessionstateManageService	|Session-state persistence
+ULDEDocumentResolver	|Resource identity resolution
+
+There is no obvious need for another navigation-state service.
+
+However, I would not modify the session-state interface yet.
+
+First, we need to examine how it actually stores and retrieves data.
+
+#### 6. One Important Detail About Your Current Viewer
+
+Your viewer currently performs:
+
+```ts
+this.pageRestore.swapPage(pageId);
+```
+
+inside the effect reacting to $interpageId.
+
+It also maintains:
+
+```ts
+$currentPageId
+$lastVisitedPageId
+```
+
+These signals are updated before ``loadAndRender()`` finishes.
+
+**This means navigation state is currently changed before the destination document has necessarily loaded successfully.**
+
+**That behavior may have been acceptable under the previous design, but it deserves attention as we introduce book-aware navigation.**
+
+**I recommend eventually distinguishing:**
+
+1. Requested navigation.
+2. Successfully resolved document.
+3. Successfully displayed document.
+
+We should decide which event commits the new navigation history.
+
+**My preference is to update persistent navigation history only after the destination document has been successfully resolved and loaded.**
+
+That prevents failed navigation attempts from replacing the last valid document in the session state.
+
+#### 7. One Small Improvement Worth Remembering
+
+Your viewer currently shows overlays before rendering:
+
+this.overlayService.show(...);
+
+
+and hides them afterward:
+
+this.overlayService.hide(...);
+
+
+Because loadAndRender() is asynchronous, I still recommend eventually using:
+
+try {
+  await this.rendererService.loadAndRender(...);
+} finally {
+  this.overlayService.hide(this.tocOverlayRef.nativeElement);
+  this.overlayService.hide(this.hostOverlayRef.nativeElement);
+}
+
+
+This ensures that overlays are hidden even if an exception occurs.
+
+It is independent of the navigation identity design.
+
+We can make that correction separately.
+
+#### 8. What We Need Before Implementation
+
+The uploaded file includes the complete UldePageRestorationService, but its storage dependency is not included.
+
+The next file we need is:
+
+src/ulde/viewer/services/ulde-sessionstate-manage.service.ts
+
+
+In particular, I want to examine:
+
+- The session-state interfaces
+- initState()
+- getState()
+- swapPage()
+- setPagePosition()
+- getPagePosition()
+- persistPageHistory()
+- The actual storage mechanism
+
+This will tell us whether we can extend the existing model without breaking saved session data.
+
+Step 1.11F: Preliminary Conclusion
+
+I recommend:
+
+1. Keep UldePageRestorationService as the restoration coordinator.
+2. Keep UldeSessionstateManageService as the owner of persistent navigation state.
+3. Introduce book-aware document identity into the existing session model.
+4. Preserve legacy pageId navigation during migration.
+5. Commit navigation history only after successful resolution and loading.
+6. Avoid introducing another global navigation-state service.
+
+These are architectural recommendations, not implementation changes yet.
+
+Our Next Action
+
+Masaaki, please share the current implementation of:
+
+src/ulde/viewer/services/ulde-sessionstate-manage.service.ts
+
+
+Once we examine it, we can decide exactly how to represent persistent document identity in navigation history and how to migrate existing session data safely.
+
+I think this is the right place to pause before changing the restoration architecture.
+
+#### 9. Review of Current Session-State Architecture
+

@@ -112,6 +112,43 @@ export class ContentEngineService {
 
   }
 
+
+async loadPageByPath(
+  filePath: string
+): Promise<string | undefined> {
+
+  if (!isBrowser()) return undefined;
+
+  try {
+    const response = await fetch(filePath);
+
+    if (!response.ok) {
+      throw new Error(
+        `HTTP ${response.status}: ${filePath}`
+      );
+    }
+
+    const raw = await response.text();
+
+    if (raw.startsWith('<!DOCTYPE html')) {
+      throw new Error(
+        `Received HTML instead of Markdown: ${filePath}`
+      );
+    }
+
+    return raw;
+
+  } catch (err) {
+    console.error(
+      '[ContentEngineService] loadPageByPath()',
+      err
+    );
+
+    return undefined;
+  }
+}
+
+
   async loadMermaid(
     mermaidId: string
   ): Promise<string | undefined> {

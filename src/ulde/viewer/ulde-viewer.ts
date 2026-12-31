@@ -23,8 +23,8 @@ import {
 } from '@angular/core';
 
 import { ULDEDevtools } from '../devtools/ulde-devtools';
-import type{ ULDETocNode } from '../types/context/ulde-context.types';
-import type{ ULDEDevtoolsSnapshot, } from '../types/devtools/ulde-devtools.types';
+import type { ULDETocNode } from '../types/context/ulde-context.types';
+import type { ULDEDevtoolsSnapshot, } from '../types/devtools/ulde-devtools.types';
 
 import { isBrowser } from '@ulde/tools';
 import type { ULDERendererState } from '../types/renderer';
@@ -39,6 +39,7 @@ import { UldeViewerTocResizerDirective, } from './ulde-viewer-toc-resizer.direct
 
 import { UldePopupImageDirective } from './ulde-popup-image.directive';
 import { ULDE_DEFAULT_PAGE_ID } from '../constants/ulde-constant';
+import { ULDEResolvedDocumentIdentity } from '../resources/resolvers/ulde-document-resolver.types';
 
 @Component({
   selector: 'ulde-viewer',
@@ -90,6 +91,22 @@ export class UldeViewer implements
   $currentPageId = signal<string | null>(null);
 
   $lastVisitedPageId = signal<string | null>(null);
+
+  readonly $currentDocumentIdentity =
+    computed<ULDEResolvedDocumentIdentity | null>(() => {
+
+      const page =
+        this.$currentRendererState()?.executionContext?.page;
+
+      if (!page) return null;
+
+      return {
+        bookId: page.bookId,
+        resourceId: page.resourceId,
+        pageId: page.pageId
+      };
+    });
+
 
   //TOC
   $viewerTocResizer = signal<HTMLElement | null>(null);
@@ -462,7 +479,12 @@ export class UldeViewer implements
 
   };
 
-
+  /**
+   *
+   * @param pageId
+   * @param debugMsg
+   * Note:  One remaining consideration is that exceptions from executeLifecycle() now propagate to the caller. We should eventually ensure that the viewer hides its overlays in a finally block, even if rendering fails.
+   */
   private async loadAndRender
     (pageId: string,
       debugMsg?: string
@@ -472,27 +494,41 @@ export class UldeViewer implements
     this.overlayService.show(this.hostOverlayRef.nativeElement,);
     this.overlayService.show(this.tocOverlayRef.nativeElement);
 
-    await this.rendererService.loadAndRender(
-      pageId,
-      this.hostContainerRef.nativeElement,
-      this.hostRef.nativeElement,
-      this.$currentRendererState,
-      this.$interpageId,
-      this.$graphId,
-      this.$mermaidId,
-      this.$imageId,
-      this.$toc,
-      debugMsg
-    );
+    /**
+     * This ensures that overlays are hidden even if an exception occurs.
+     */
+    try {
+      await this.rendererService.loadAndRender(
+        pageId,
+        this.hostContainerRef.nativeElement,
+        this.hostRef.nativeElement,
+        this.$currentRendererState,
+        this.$interpageId,
+        this.$graphId,
+        this.$mermaidId,
+        this.$imageId,
+        this.$toc,
+        debugMsg
+      );
+    } finally {
+      this.overlayService.hide(this.tocOverlayRef.nativeElement);
+      this.overlayService.hide(this.hostOverlayRef.nativeElement);
 
-    this.overlayService.hide(this.tocOverlayRef.nativeElement);
-    this.overlayService.hide(this.hostOverlayRef.nativeElement);
+      // console.log(
+      //   `[UldeViewer]`,
+      //   `\n\tAfter loadAndRender()`,
+      //   `\n\t$currentDocumentIdentity())`, this.$currentDocumentIdentity()
+      // );
 
-    // console.log(
-    //   `[UldeViewer]`,
-    //   `\n\tloadAndRender()`,
-    //   `\n\tmarkdown host=`, this.hostRef.nativeElement,
-    // );
+
+      // console.log(
+      //   `[UldeViewer]`,
+      //   `\n\tloadAndRender()`,
+      //   `\n\tmarkdown host=`, this.hostRef.nativeElement,
+      // );
+
+    }
+
 
   }
 

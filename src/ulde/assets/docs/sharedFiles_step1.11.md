@@ -1,4 +1,6 @@
 # 1. // src/ulde/types/context/ulde-context.types.ts
+```ts
+// src/ulde/types/context/ulde-context.types.ts
 
 // import { ULDEDiagnostic, ULDEDiagnosticLevel } from '@ulde/types/diagnostics';
 import type{ ULDEDiagnostic, ULDEDiagnosticLevel } from '../diagnostics/ulde-diagnostics.types';
@@ -42,6 +44,9 @@ export interface ULDEPageSource {
  */
 export interface ULDEPageContext {
   pageId: string;
+
+  bookId: string;
+  resourceId: string;
 
   /**
   * Original document source.
@@ -518,7 +523,12 @@ export type ULDEAstNode =
   | ULDEMetaNode
   | ULDEDiagnosticNode;
 
+```
+
 # 2. // src/ulde/viewer/ulde-viewer.ts
+
+```ts
+// src/ulde/viewer/ulde-viewer.ts
 
 /**
  * Key Ownership
@@ -543,8 +553,8 @@ import {
 } from '@angular/core';
 
 import { ULDEDevtools } from '../devtools/ulde-devtools';
-import type{ ULDETocNode } from '../types/context/ulde-context.types';
-import type{ ULDEDevtoolsSnapshot, } from '../types/devtools/ulde-devtools.types';
+import type { ULDETocNode } from '../types/context/ulde-context.types';
+import type { ULDEDevtoolsSnapshot, } from '../types/devtools/ulde-devtools.types';
 
 import { isBrowser } from '@ulde/tools';
 import type { ULDERendererState } from '../types/renderer';
@@ -559,6 +569,7 @@ import { UldeViewerTocResizerDirective, } from './ulde-viewer-toc-resizer.direct
 
 import { UldePopupImageDirective } from './ulde-popup-image.directive';
 import { ULDE_DEFAULT_PAGE_ID } from '../constants/ulde-constant';
+import { ULDEResolvedDocumentIdentity } from '../resources/resolvers/ulde-document-resolver.types';
 
 @Component({
   selector: 'ulde-viewer',
@@ -610,6 +621,22 @@ export class UldeViewer implements
   $currentPageId = signal<string | null>(null);
 
   $lastVisitedPageId = signal<string | null>(null);
+
+  readonly $currentDocumentIdentity =
+    computed<ULDEResolvedDocumentIdentity | null>(() => {
+
+      const page =
+        this.$currentRendererState()?.executionContext?.page;
+
+      if (!page) return null;
+
+      return {
+        bookId: page.bookId,
+        resourceId: page.resourceId,
+        pageId: page.pageId
+      };
+    });
+
 
   //TOC
   $viewerTocResizer = signal<HTMLElement | null>(null);
@@ -982,7 +1009,12 @@ export class UldeViewer implements
 
   };
 
-
+  /**
+   *
+   * @param pageId
+   * @param debugMsg
+   * Note:  One remaining consideration is that exceptions from executeLifecycle() now propagate to the caller. We should eventually ensure that the viewer hides its overlays in a finally block, even if rendering fails.
+   */
   private async loadAndRender
     (pageId: string,
       debugMsg?: string
@@ -1007,6 +1039,13 @@ export class UldeViewer implements
 
     this.overlayService.hide(this.tocOverlayRef.nativeElement);
     this.overlayService.hide(this.hostOverlayRef.nativeElement);
+
+    // console.log(
+    //   `[UldeViewer]`,
+    //   `\n\tAfter loadAndRender()`,
+    //   `\n\t$currentDocumentIdentity())`, this.$currentDocumentIdentity()
+    // );
+
 
     // console.log(
     //   `[UldeViewer]`,
@@ -1077,176 +1116,12 @@ export class UldeViewer implements
   }
 }
 
+```
+
 # 3. // src/ulde/viewer/services/ulde-renderer.service.ts
 
-/**
- * Ownership should be
- *
-1. render HTML
-2. update DOM
-3. emit event
- */
-
-import {
-  Injectable,
-  WritableSignal
-} from '@angular/core';
-
-import {
-  UldeNavigationRuntimeService
-} from './ulde-navigation-runtime.service';
-import {
-  UldeScrollspyService
-} from './ulde-scrollspy.service';
-import {
-  UldePageRestorationService
-} from './ulde-page-restoration.service';
-
-
-import {
-  ULDELifecycleService
-} from '../../core/ulde-lifecycle.service';
-
-import type { ULDETocNode } from '../..//types/context';
-
-import type {
-  ULDERendererState
-} from '../../types/renderer';
-
-
-@Injectable({ providedIn: 'root' })
-export class ULDERendererService {
-
-  constructor(
-    private navigationRuntimeService: UldeNavigationRuntimeService,
-    private scrollSpy: UldeScrollspyService,
-    public pageRestore: UldePageRestorationService,
-    private lifeCycleService: ULDELifecycleService,
-  ) { }
-
-
-  /**
-   * Load markdwon file, generate html and,
-   * inject the html into the markdwon host
-   * @param pageId
-   * @param host
-   */
-  async loadAndRender(
-    pageId: string,
-    hostContainer: HTMLElement,
-    host: HTMLElement,
-    $currRendererState: WritableSignal<ULDERendererState | null>,
-    $interpageId: WritableSignal<string | null>,
-    $graphId: WritableSignal<string | null>,
-    $mermaidId: WritableSignal<string | null>,
-    $imageId: WritableSignal<string | null>,
-    $toc: WritableSignal<ULDETocNode[] | null>,
-    debugMsg?: string,
-  ): Promise<void | undefined> {
-
-    this.lifeCycleService.executeLifecycle(
-      pageId,
-      host,
-    ).then((rendererState) => {
-
-
-      // console.log(
-      //   `[loadAndRender]`,
-      //   `\n\tloadAndRender()`,
-      //   `\n\trendererState=`, rendererState,
-      //   `\n\tmarkdown host=`, host,
-
-      // );
-
-      const executionContext = rendererState?.executionContext;
-
-      if (
-        !rendererState ||
-        !executionContext
-      ) {
-        console.log(
-          `[ULDERrenderService] undefined`,
-          `\n\tdebugMsg sent from loadAndRender()=\n\t`, debugMsg
-        );
-        // to be coded for error handling
-        return undefined;
-      }
-
-      $currRendererState.set(rendererState);
-
-      // scrollspy setting through intersetionobserver
-      this.scrollSpy.disconnect();
-      this.scrollSpy.observe(
-        hostContainer,
-        executionContext
-      );
-
-      //setting link events
-      this.navigationRuntimeService.bind(
-        host,
-        $interpageId,
-        $graphId,
-        $mermaidId,
-        $imageId,
-      );
-
-      // scroll tracking
-      this.scrollSpy.scrollTracking(
-        pageId,
-        hostContainer,
-      );
-
-      // restore scrolltop of page
-      this.pageRestore.restorePagelPosition(
-        host,
-        pageId);
-
-      // set TOC
-      $toc.set(executionContext.artifacts.toc);
-
-
-
-      if (debugMsg) {
-        // const endtime = new Intl.DateTimeFormat('ja-Jp', {
-        //   dateStyle: "short",
-        //   timeStyle: "long",
-        //   timeZone: "Japan",
-        // }).format(
-        //   Date.now()
-        // );
-        const endtime = (new Date()).toISOString();
-        const msg = debugMsg + `\n\tend time=${endtime}`;
-        console.log(msg);
-      }
-
-    });
-
-  }
-
-  // VS Code auto-expand logic
-  updateTocCollapseState(
-    tree: ULDETocNode[],
-    activeSlug: string | null
-  ): void {
-
-    const visit = (node: ULDETocNode): boolean => {
-
-      const isSelfActive = node.entry.id === activeSlug;
-
-      const children = node.children as ULDETocNode[] ?? [];
-      const hasActiveDesc = children.some(child => visit(child)) ?? false;
-
-      node.collapsed = !(isSelfActive || hasActiveDesc);
-
-      return isSelfActive || hasActiveDesc;
-    };
-
-    tree.forEach(root => visit(root));
-  }
-
-}
-
-# 4. // src/ulde/viewer/services/ulde-renderer.service.ts
+```ts
+// src/ulde/viewer/services/ulde-renderer.service.ts
 
 /**
  * Ownership should be
@@ -1281,6 +1156,7 @@ import type { ULDETocNode } from '../..//types/context';
 import type {
   ULDERendererState
 } from '../../types/renderer';
+import { ULDEDocumentRequest } from '../../resources/resolvers/ulde-document-resolver.types';
 
 
 @Injectable({ providedIn: 'root' })
@@ -1311,84 +1187,85 @@ export class ULDERendererService {
     $imageId: WritableSignal<string | null>,
     $toc: WritableSignal<ULDETocNode[] | null>,
     debugMsg?: string,
-  ): Promise<void | undefined> {
+    // ): Promise<void | undefined> {
+  ): Promise<void> {
 
-    this.lifeCycleService.executeLifecycle(
+    /**
+     *  Note 1: One remaining consideration is that exceptions from executeLifecycle() now propagate to the caller. We should eventually ensure that the viewer hides its overlays in a finally block, even if rendering fails.
+     * Note 2: One small caution => the proposed legacy adapter uses a flat-registry check and then scans the book-aware registry. This is acceptable for the current migration, but we should replace it with a generated compatibility index before supporting duplicate aliases across books.
+     */
+
+    const rendererState = await this.lifeCycleService.executeLifecycle(
       pageId,
       host,
-    ).then((rendererState) => {
+    );
 
+    // console.log(
+    //   `[loadAndRender]`,
+    //   `\n\tloadAndRender()`,
+    //   `\n\trendererState=`, rendererState,
+    //   `\n\tmarkdown host=`, host,
 
-      // console.log(
-      //   `[loadAndRender]`,
-      //   `\n\tloadAndRender()`,
-      //   `\n\trendererState=`, rendererState,
-      //   `\n\tmarkdown host=`, host,
+    // );
 
+    const executionContext = rendererState?.executionContext;
+
+    if (
+      !rendererState ||
+      !executionContext
+    ) {
+      console.log(
+        `[ULDERrenderService] undefined`,
+        `\n\tdebugMsg sent from loadAndRender()=\n\t`, debugMsg
+      );
+      // to be coded for error handling
+      return undefined;
+    }
+
+    $currRendererState.set(rendererState);
+
+    // scrollspy setting through intersetionobserver
+    this.scrollSpy.disconnect();
+    this.scrollSpy.observe(
+      hostContainer,
+      executionContext
+    );
+
+    //setting link events
+    this.navigationRuntimeService.bind(
+      host,
+      $interpageId,
+      $graphId,
+      $mermaidId,
+      $imageId,
+    );
+
+    // scroll tracking
+    this.scrollSpy.scrollTracking(
+      pageId,
+      hostContainer,
+    );
+
+    // restore scrolltop of page
+    this.pageRestore.restorePagelPosition(
+      host,
+      pageId);
+
+    // set TOC
+    $toc.set(executionContext.artifacts.toc);
+
+    if (debugMsg) {
+      // const endtime = new Intl.DateTimeFormat('ja-Jp', {
+      //   dateStyle: "short",
+      //   timeStyle: "long",
+      //   timeZone: "Japan",
+      // }).format(
+      //   Date.now()
       // );
-
-      const executionContext = rendererState?.executionContext;
-
-      if (
-        !rendererState ||
-        !executionContext
-      ) {
-        console.log(
-          `[ULDERrenderService] undefined`,
-          `\n\tdebugMsg sent from loadAndRender()=\n\t`, debugMsg
-        );
-        // to be coded for error handling
-        return undefined;
-      }
-
-      $currRendererState.set(rendererState);
-
-      // scrollspy setting through intersetionobserver
-      this.scrollSpy.disconnect();
-      this.scrollSpy.observe(
-        hostContainer,
-        executionContext
-      );
-
-      //setting link events
-      this.navigationRuntimeService.bind(
-        host,
-        $interpageId,
-        $graphId,
-        $mermaidId,
-        $imageId,
-      );
-
-      // scroll tracking
-      this.scrollSpy.scrollTracking(
-        pageId,
-        hostContainer,
-      );
-
-      // restore scrolltop of page
-      this.pageRestore.restorePagelPosition(
-        host,
-        pageId);
-
-      // set TOC
-      $toc.set(executionContext.artifacts.toc);
-
-
-
-      if (debugMsg) {
-        // const endtime = new Intl.DateTimeFormat('ja-Jp', {
-        //   dateStyle: "short",
-        //   timeStyle: "long",
-        //   timeZone: "Japan",
-        // }).format(
-        //   Date.now()
-        // );
-        const endtime = (new Date()).toISOString();
-        const msg = debugMsg + `\n\tend time=${endtime}`;
-        console.log(msg);
-      }
-
-    });
+      const endtime = (new Date()).toISOString();
+      const msg = debugMsg + `\n\tend time=${endtime}`;
+      console.log(msg);
+    }
 
   }
 
@@ -1414,8 +1291,12 @@ export class ULDERendererService {
   }
 
 }
+
+```
 
 # 5. // src/ulde/viewer/services/ulde-navigation-runtime.service
+
+```ts
 /**
  * Ownership
  *
@@ -1602,13 +1483,16 @@ export class UldeNavigationRuntimeService {
   }
 
 }
-
+```
 
 # 6. // src/ulde/core/ulde-lifecycle.service.ts
 
+```ts
+// src/ulde/core/ulde-lifecycle.service.ts
+
 import { Injectable } from '@angular/core';
 
-import { ULDEPluginRegistryService} from './ulde-plugin-registry.service';
+import { ULDEPluginRegistryService } from './ulde-plugin-registry.service';
 import { ULDERuntimeService } from './ulde-runtime.service';
 
 
@@ -1617,14 +1501,26 @@ import { ULDEExecutionContext, ULDEPageContext } from '@ulde/types/context';
 import { ULDELifecyclePhase } from '@ulde/types/lifecycle';
 import { ULDEDevtoolsService } from '../devtools/ulde-devtools.service';
 
-import { ContentEngineService} from '../engine/ulde-content.engine.service';
-import {ULDERenderContextBuilderService } from '../engine/ulde-render-context-builder.engine.service';
+import { ContentEngineService } from '../engine/ulde-content.engine.service';
+import { ULDERenderContextBuilderService } from '../engine/ulde-render-context-builder.engine.service';
 
 import { ULDERendererState } from '../types/renderer/ulde-renderer.types';
+import type { ULDEDocumentRequest } from '../resources/resolvers/ulde-document-resolver.types';
 
+import { ULDEDocumentResolver } from
+  '../resources/resolvers/ulde-document-resolver';
+
+import { DOC_REGISTRY } from
+  '../assets/registries/docs/docs.registry';
+
+import { BOOK_DOC_REGISTRY } from
+  '../assets/registries/docs/book-docs.registry';
 
 @Injectable({ providedIn: 'root' })
 export class ULDELifecycleService {
+
+  private readonly documentResolver =
+    new ULDEDocumentResolver();
 
   constructor(
     private devtoolsService: ULDEDevtoolsService,
@@ -1634,30 +1530,86 @@ export class ULDELifecycleService {
     private contentEngine: ContentEngineService,
   ) { }
 
-
+  /**
+   *
+   * @param request
+   * @returns
+   */
   private async buildPageContext(
-    pageId: string
+    request: ULDEDocumentRequest
   ): Promise<ULDEPageContext | undefined> {
 
-    // load markdown file
-    const markdown =
-      await this.contentEngine.loadPage(pageId);
-      // await this.contentEngine.load(pageId);
+    const result = this.resolveDocumentRequest(request);
 
-    if (!markdown) {
-      console.log(`[ULDELifeCycleService] markdown undefined`);
+    if (!result.success) {
+      console.error(
+        '[ULDELifecycleService] Document resolution failed:',
+        result.reason
+      );
+
       return undefined;
     }
 
+    const resource = result.resource;
+
+    const markdown =
+      await this.contentEngine.loadPageByPath(
+        resource.filePath
+      );
+
+    if (markdown === undefined) {
+      return undefined;
+    }
+
+    const pageId =
+      request.kind === 'legacy'
+        ? request.pageId
+        : resource.alias;
+
     return {
-      pageId: pageId,
+      pageId,
+      bookId: resource.bookId,
+      resourceId: resource.resourceId,
+
       source: {
         raw: markdown,
         tokens: [],
       },
+
       meta: {},
     };
   }
+
+
+  /**
+   *
+   * @param pageId
+   * @returns
+   * @depricated
+   */
+  // private async buildPageContext(
+  //   pageId: string
+  // ): Promise<ULDEPageContext | undefined> {
+
+  //   // load markdown file
+  //   const markdown =
+  //     await this.contentEngine.loadPage(pageId);
+  //   // await this.contentEngine.load(pageId);
+
+  //   if (!markdown) {
+  //     console.log(`[ULDELifeCycleService] markdown undefined`);
+  //     return undefined;
+  //   }
+
+  //   return {
+  //     pageId: pageId,
+  //     source: {
+  //       raw: markdown,
+  //       tokens: [],
+  //     },
+  //     meta: {},
+  //   };
+  // }
 
 
   /**
@@ -1696,20 +1648,50 @@ export class ULDELifecycleService {
    * @returns
    */
   async executeLifecycle(
-    pageId: string,
+    // pageId: string,
+    request: string | ULDEDocumentRequest,
     host: HTMLElement,
   ): Promise<ULDERendererState | undefined> {
 
-    // Build ULDEPageContext Object
-    const pageContext = await this.buildPageContext(pageId);
+    // Normalize the request
+    const documentRequest: ULDEDocumentRequest =
+      typeof request === 'string'
+        ? {
+          kind: 'legacy',
+          pageId: request,
+        }
+        : request;
+
+    // if (documentRequest.kind !== 'legacy') {
+    //   console.warn(
+    //     '[ULDELifecycleService] Book-aware requests are not yet supported.'
+    //   );
+
+    //   return undefined;
+    // }
+
+    // const pageId = documentRequest.pageId;
+
+    // // Build ULDEPageContext Object
+    // const pageContext = await this.buildPageContext(pageId);
 
 
+    const pageContext =
+      await this.buildPageContext(documentRequest);
 
-    // console.log(`[UldeLifeCycleService] pagecontext`)
+    if (!pageContext) {
+      return undefined;
+    }
+
+    console.log(`[UldeLifeCycleService] executeLifecycle() pageContext`,
+      `\n\t pageId=`, pageContext.pageId,
+      `\n\t bookId=`, pageContext.bookId,
+      `\n\t resourceId=`, pageContext.resourceId,
+    );
+
+
     if (pageContext === undefined) {
       return undefined;
-      // throw Error;
-      return;
     }
 
     // ULDEExecuinContext initial object
@@ -1829,10 +1811,60 @@ export class ULDELifecycleService {
 
   }
 
+
+
+  private resolveDocumentRequest(
+    request: ULDEDocumentRequest
+  ) {
+    if (request.kind === 'reference') {
+      return this.documentResolver.resolve(
+        request.reference,
+        request.currentBookId
+      );
+    }
+
+    const legacyResource = DOC_REGISTRY[request.pageId];
+
+    if (!legacyResource) {
+      return {
+        success: false as const,
+        reason: 'ALIAS_NOT_FOUND' as const,
+      };
+    }
+
+    // Temporary compatibility lookup.
+    const alias =
+      request.pageId === 'index'
+        ? 'personal-notes.index'
+        : request.pageId;
+
+    // Existing aliases are currently globally unique.
+    // Find their owning book.
+    for (const bookId of Object.keys(BOOK_DOC_REGISTRY)) {
+      const resource = BOOK_DOC_REGISTRY[bookId][alias];
+
+      if (resource) {
+        return {
+          success: true as const,
+          resource,
+        };
+      }
+    }
+
+    return {
+      success: false as const,
+      reason: 'RESOURCE_NOT_FOUND' as const,
+    };
+  }
+
 }
+
+
+```
 
 # 7. // src/ulde/devtools/ulde-devtools.service.ts
 
+```ts
 import { computed, Injectable, signal, Signal } from '@angular/core';
 
 import type { ULDEExecutionContext } from '../types/context';
@@ -2221,8 +2253,11 @@ function safeCompare(a: string | null, b: string | null): number {
   return strA.localeCompare(strB, undefined, { sensitivity: "base" });
 }
 
+```
+
 # 8. // src/ulde/core/ulde-plugin-registry.service.ts
 
+```ts
 import { Injectable } from '@angular/core';
 
 // import { ULDEDevtoolsService } from '@ulde/devtools';
@@ -2360,9 +2395,11 @@ export class ULDEPluginRegistryService {
   //   return [...this.instances];
   // }
 }
+```
 
 # 9. // src/ulde/core/ulde-runtime.service.ts
 
+```ts
 import { Injectable } from '@angular/core';
 import {ULDEDevtoolsService } from '../devtools/ulde-devtools.service';
 import { ULDEFrame } from '@ulde/types/frame';
@@ -2441,9 +2478,11 @@ export class ULDERuntimeService {
   // }
 
 }
+```
 
 # 10. // src/ulde/engine/ulde-render-context-builder.engine.service.ts
 
+```ts
 import { Injectable } from '@angular/core';
 
 import type {
@@ -2526,8 +2565,12 @@ export class ULDERenderContextBuilderService {
   }
 
 }
+```
 
 # 11. // src/ulde/engine/ulde-content.engine.service.ts
+
+```ts
+// src/ulde/engine/ulde-content.engine.service.ts
 
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
@@ -2640,6 +2683,43 @@ export class ContentEngineService {
     }
 
   }
+
+
+async loadPageByPath(
+  filePath: string
+): Promise<string | undefined> {
+
+  if (!isBrowser()) return undefined;
+
+  try {
+    const response = await fetch(filePath);
+
+    if (!response.ok) {
+      throw new Error(
+        `HTTP ${response.status}: ${filePath}`
+      );
+    }
+
+    const raw = await response.text();
+
+    if (raw.startsWith('<!DOCTYPE html')) {
+      throw new Error(
+        `Received HTML instead of Markdown: ${filePath}`
+      );
+    }
+
+    return raw;
+
+  } catch (err) {
+    console.error(
+      '[ContentEngineService] loadPageByPath()',
+      err
+    );
+
+    return undefined;
+  }
+}
+
 
   async loadMermaid(
     mermaidId: string
@@ -2820,5 +2900,522 @@ export class ContentEngineService {
   }
 }
 
+```
 
-**If you need more scripts, please tell me so.**
+# 12. // src/ulde/viewer/services/ulde-page-restoration.service.ts
+
+```ts
+// src/ulde/viewer/services/ulde-page-restoration.service.ts
+/**
+ * Ownership
+ *
+1. Save scroll position
+2. Restore scroll position
+3. Refresh recovery
+4. Back/forward recovery
+ */
+
+import {
+  Injectable,
+  // signal
+} from '@angular/core';
+
+import {
+  UldeSessionstateManageService,
+} from './ulde-sessionstate-manage.service';
+import type{
+  ULDEPagePosition
+} from './ulde-sessionstate-manage.service';
+
+import { isBrowser } from '@ulde/tools';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class UldePageRestorationService {
+
+  constructor(
+    private sessionStateService: UldeSessionstateManageService,
+  ) { }
+
+
+  /**
+   * Save scroll position
+   * @param pageId
+   * @param scrollTop
+   */
+  setPagePosition(
+    pageId: string,
+    scrollTop: number
+  ): void {
+
+    this.sessionStateService.setPagePosition(
+      pageId,
+      scrollTop,
+      isBrowser(),
+    );
+
+  }
+
+  /**
+   * Restore saved position
+   * @param host
+   * @param pageId
+   * @returns
+   */
+  restorePagelPosition(
+    host: HTMLElement,
+    pageId: string
+  ): void {
+
+    if (!isBrowser()) {
+      return;
+    }
+
+    const scrollTop =
+      this.sessionStateService.
+        getPagePosition(
+          pageId,
+          isBrowser()
+        );
+
+    requestAnimationFrame(() => {
+
+      host.scrollTop =
+        scrollTop;
+
+    });
+  }
+
+  get currentPageId(): string | null {
+
+    const sessionState =
+      this.sessionStateService.getState();
+
+    if (!sessionState) {
+
+      this.sessionStateService.initState();
+
+      return this.sessionStateService.defaultPageId;
+
+    }
+
+    return sessionState.pageId;
+
+  }
+
+  get lastVisitedPageId(): string | null {
+
+    const sessionState =
+      this.sessionStateService.getState();
+
+    if (!sessionState) {
+
+      this.sessionStateService.initState();
+
+      // return this.sessionStateService.getDefaultPageId();
+      return this.sessionStateService.defaultPageId;
+
+    }
+
+    return sessionState.lastVisitedPageId;
+
+  }
+
+
+
+  /**
+   * recover Page State
+   * @param newPageId
+   */
+  swapPage(newPageId: string): void {
+
+    this.sessionStateService.swapPage(newPageId);
+
+  }
+
+
+  getPageHistory(
+    pageId: string
+  ): ULDEPagePosition | undefined {
+
+    return this.sessionStateService.getPageHistory(pageId);
+  }
+
+  persistPageHistorySectionId(
+    pageId: string,
+    sectionId: string
+  ): void {
+
+    this.sessionStateService.persistPageHistory(
+      // this.persistSessionState(
+      pageId,
+      {
+        archiveSectionId: sectionId
+      }
+    )
+
+  }
+
+  persistPageHistoryAnchorId(
+    pageId: string,
+    anchorId: string
+  ): void {
+
+    this.sessionStateService.persistPageHistory(
+      pageId,
+      {
+        archiveAnchorId: anchorId
+      }
+    )
+
+  }
+
+}
+
+```
+
+# 13. // src/ulde/viewer/services/ulde-sessionstate-manage.service.ts
+
+```ts
+// src/ulde/viewer/services/ulde-sessionstate-manage.service.ts
+
+import { Injectable } from '@angular/core';
+
+import { isBrowser } from '@ulde/tools';
+import type { ULDEThemeName } from '../../constants';
+import {
+  ULDE_DEFAULT_PAGE_ID,
+  ULDE_DEFAULT_THEME
+} from '../../constants';
+
+
+// Session State
+export interface ULDESessionState {
+
+  pageId: string;
+
+  lastVisitedPageId: string // i.e., prevPageId
+
+  docTheme: string;
+
+  /**
+   * key: pageId
+   * value: history
+   */
+  pageHistories: Record<
+    string,
+    ULDEPagePosition
+  >;
+
+}
+
+export interface ULDEPagePosition {
+  scrollTop: number;
+  archiveAnchorId?: string;
+  archiveSectionId?: string;
+}
+
+const ULDE_SESSION_STATE_KEY = 'UldeSessionState';
+
+export const ULDE_DEFAULT_PAGE_HISTORY: Record<string, ULDEPagePosition> = {
+  'index': {
+    scrollTop: 0
+  }
+};
+
+export const ULDE_SESSION_STATE_DEFAULT: ULDESessionState = {
+  // selector: 'ulde-viewer',
+  pageId: ULDE_DEFAULT_PAGE_ID,
+  lastVisitedPageId: ULDE_DEFAULT_PAGE_ID,
+  docTheme: ULDE_DEFAULT_THEME,
+  // pageHistories: {
+  //   'index': {
+  //     scrollTop: 0
+  //   }
+  pageHistories: ULDE_DEFAULT_PAGE_HISTORY
+};
+
+@Injectable({
+  providedIn: 'root',
+})
+export class UldeSessionstateManageService {
+
+  private readonly title = '[UldeSessionstateManageService]';
+
+  constructor() { }
+
+  // -------------------------
+  // Session state helpers
+  // -------------------------
+
+  private readSessionState(
+    isBrowser: boolean
+  ): ULDESessionState {
+
+    if (!isBrowser) {
+      return ULDE_SESSION_STATE_DEFAULT;
+    }
+
+    const raw =
+      localStorage.getItem(ULDE_SESSION_STATE_KEY);
+    if (!raw) {
+      return ULDE_SESSION_STATE_DEFAULT;
+    }
+
+    try {
+      const parsed =
+        JSON.parse(raw) as Partial<ULDESessionState>;
+
+      return {
+        pageId: parsed.pageId ?? ULDE_DEFAULT_PAGE_ID,
+        lastVisitedPageId: parsed.lastVisitedPageId ?? ULDE_DEFAULT_PAGE_ID,
+        docTheme: parsed.docTheme ?? ULDE_DEFAULT_THEME,
+        // pageHistories: parsed.pageHistories ?? {
+        //   'index': {
+        //     scrollTop: 0
+        //   }
+        //  }
+        pageHistories: parsed.pageHistories ?? ULDE_DEFAULT_PAGE_HISTORY
+      };
+
+    } catch {
+      return ULDE_SESSION_STATE_DEFAULT;
+    }
+  }
+
+  private writeSessionState(
+    partial: Partial<ULDESessionState>,
+    isBrowser: boolean,
+    debug?: string | null
+  ): void {
+
+    if (!isBrowser) return;
+
+    const current =
+      this.readSessionState(isBrowser);
+
+    const next: ULDESessionState = {
+      ...current,
+      ...partial,
+    };
+
+    localStorage.setItem(
+      ULDE_SESSION_STATE_KEY,
+      JSON.stringify(next)
+    );
+
+    /**Debug purpose */
+    const debugMsg =
+      debug !== undefined ?
+        `\n[Debug: called from ${debug}]` :
+        '';
+
+    // console.log(
+    //   `Debug: [${this.title}]`,
+    //   `\n\twriteSessionState call finished`,
+    //   `\n\tDebug message=`, debugMsg,
+    // );
+
+  }
+
+  initState(): void {
+
+    this.writeSessionState(
+      ULDE_SESSION_STATE_DEFAULT,
+      isBrowser(),
+      `${this.title} initState()`
+    );
+
+  }
+
+  get defaultPageId()
+    : string {
+
+    return ULDE_DEFAULT_PAGE_ID;
+
+  }
+
+  getState()
+    : ULDESessionState {
+
+    return this.readSessionState(isBrowser())
+
+  }
+
+  /**
+   * get scrollTop of the pageId
+   * @param pageId
+   * @param isBrowser
+   * @returns
+   */
+  getPagePosition(
+    pageId: string,
+    isBrowser: boolean
+  ): number {
+
+    const state = this.readSessionState(isBrowser);
+
+    // in case of undefined
+    state.pageHistories ??= {};
+    state.pageHistories[pageId] ??= {
+      scrollTop: 0
+    };
+
+    return state.pageHistories?.[pageId].scrollTop;
+  }
+
+  /**
+   * pagePositions[pageId].scrollTop = scrollTop
+   * @param pageId - current pageId as key
+   * @param scrollTop
+   * @param isBrowser
+   */
+  setPagePosition(
+    pageId: string,
+    scrollTop: number,
+    isBrowser: boolean
+  ): void {
+
+    const state = this.readSessionState(isBrowser);
+
+    // in case of undefined
+    state.pageHistories ??= {};
+    state.pageHistories[pageId] ??= {
+      scrollTop: 0
+    };
+
+    state.pageHistories[pageId].scrollTop = scrollTop;
+
+    // update
+    this.writeSessionState(
+      state,
+      isBrowser,
+      `[${this.title}] setPagePosition()`
+    );
+  }
+
+
+  clearSessionState(
+    isBrowser: boolean
+  ): void {
+
+    if (!isBrowser) return;
+
+    localStorage.removeItem(
+      ULDE_SESSION_STATE_KEY
+    );
+
+    console.log(`Log: ${this.title} clearSessionState()`);
+
+  }
+
+  /**
+   * swap pageId  for lastVisitedPageId, and
+   * Set newPageId to pageId
+   * @param newpageId
+   */
+  swapPage(newPageId: string): void {
+
+    const state = this.readSessionState(isBrowser());
+
+    // console.log(`Log: [${this.title}]`,
+    //   `\n\tswapPage()`,
+    //   '\n\tbefore=', state,
+    // );
+
+    const swapped = {
+      pageId: newPageId,
+      lastVisitedPageId: state.pageId ?? '',
+    };
+
+    const newState = { ...state, ...swapped };
+
+    // console.log(`Log: [${this.title}]`,
+    //   `\n\tswapPage()`,
+    //   '\n\tafter=', newState,
+    // );
+
+    this.writeSessionState(
+      newState,
+      isBrowser(),
+
+    )
+
+  }
+
+  /**
+   * Keep pagePoisition in sync
+   * @param pageId
+   * @param partial
+   */
+  persistPageHistory(
+    pageId: string,
+    partial: Partial<ULDEPagePosition>
+  ): void {
+
+    const sessionState =
+      this.readSessionState(
+        isBrowser()
+      );
+
+
+    sessionState.pageHistories ??= {};
+
+    const current =
+      sessionState.pageHistories[pageId] ?? {
+        scrollTop: 0
+      };
+
+    sessionState.pageHistories[pageId] = {
+      ...current,
+      ...partial
+    };
+
+    this.writeSessionState(
+      sessionState,
+      isBrowser(),
+      `[${this.title}] persistPageHistory()`
+    );
+
+  }
+
+  persistTheme(theme: ULDEThemeName): void {
+
+    this.writeSessionState(
+      { docTheme: theme },
+      isBrowser(),
+      `[${this.title}] persistTheme()`
+    );
+
+  }
+
+  getTheme(): ULDEThemeName {
+
+    const { docTheme } =
+      this.readSessionState(isBrowser());
+
+    return docTheme as ULDEThemeName;
+
+  }
+
+  /**
+   * return a history by pageId
+   * @param pageId
+   * @returns
+   */
+  getPageHistory(
+    pageId: string
+  ): ULDEPagePosition | undefined {
+
+    const { pageHistories } =
+      this.readSessionState(isBrowser());
+
+    return pageHistories?.[pageId];
+
+  }
+
+}
+
+
+```

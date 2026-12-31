@@ -33,6 +33,7 @@ import type { ULDETocNode } from '../..//types/context';
 import type {
   ULDERendererState
 } from '../../types/renderer';
+import { ULDEDocumentRequest } from '../../resources/resolvers/ulde-document-resolver.types';
 
 
 @Injectable({ providedIn: 'root' })
@@ -63,84 +64,85 @@ export class ULDERendererService {
     $imageId: WritableSignal<string | null>,
     $toc: WritableSignal<ULDETocNode[] | null>,
     debugMsg?: string,
-  ): Promise<void | undefined> {
+    // ): Promise<void | undefined> {
+  ): Promise<void> {
 
-    this.lifeCycleService.executeLifecycle(
+    /**
+     *  Note 1: One remaining consideration is that exceptions from executeLifecycle() now propagate to the caller. We should eventually ensure that the viewer hides its overlays in a finally block, even if rendering fails.
+     * Note 2: One small caution => the proposed legacy adapter uses a flat-registry check and then scans the book-aware registry. This is acceptable for the current migration, but we should replace it with a generated compatibility index before supporting duplicate aliases across books.
+     */
+
+    const rendererState = await this.lifeCycleService.executeLifecycle(
       pageId,
       host,
-    ).then((rendererState) => {
+    );
 
+    // console.log(
+    //   `[loadAndRender]`,
+    //   `\n\tloadAndRender()`,
+    //   `\n\trendererState=`, rendererState,
+    //   `\n\tmarkdown host=`, host,
 
-      // console.log(
-      //   `[loadAndRender]`,
-      //   `\n\tloadAndRender()`,
-      //   `\n\trendererState=`, rendererState,
-      //   `\n\tmarkdown host=`, host,
+    // );
 
+    const executionContext = rendererState?.executionContext;
+
+    if (
+      !rendererState ||
+      !executionContext
+    ) {
+      console.log(
+        `[ULDERrenderService] undefined`,
+        `\n\tdebugMsg sent from loadAndRender()=\n\t`, debugMsg
+      );
+      // to be coded for error handling
+      return undefined;
+    }
+
+    $currRendererState.set(rendererState);
+
+    // scrollspy setting through intersetionobserver
+    this.scrollSpy.disconnect();
+    this.scrollSpy.observe(
+      hostContainer,
+      executionContext
+    );
+
+    //setting link events
+    this.navigationRuntimeService.bind(
+      host,
+      $interpageId,
+      $graphId,
+      $mermaidId,
+      $imageId,
+    );
+
+    // scroll tracking
+    this.scrollSpy.scrollTracking(
+      pageId,
+      hostContainer,
+    );
+
+    // restore scrolltop of page
+    this.pageRestore.restorePagelPosition(
+      host,
+      pageId);
+
+    // set TOC
+    $toc.set(executionContext.artifacts.toc);
+
+    if (debugMsg) {
+      // const endtime = new Intl.DateTimeFormat('ja-Jp', {
+      //   dateStyle: "short",
+      //   timeStyle: "long",
+      //   timeZone: "Japan",
+      // }).format(
+      //   Date.now()
       // );
-
-      const executionContext = rendererState?.executionContext;
-
-      if (
-        !rendererState ||
-        !executionContext
-      ) {
-        console.log(
-          `[ULDERrenderService] undefined`,
-          `\n\tdebugMsg sent from loadAndRender()=\n\t`, debugMsg
-        );
-        // to be coded for error handling
-        return undefined;
-      }
-
-      $currRendererState.set(rendererState);
-
-      // scrollspy setting through intersetionobserver
-      this.scrollSpy.disconnect();
-      this.scrollSpy.observe(
-        hostContainer,
-        executionContext
-      );
-
-      //setting link events
-      this.navigationRuntimeService.bind(
-        host,
-        $interpageId,
-        $graphId,
-        $mermaidId,
-        $imageId,
-      );
-
-      // scroll tracking
-      this.scrollSpy.scrollTracking(
-        pageId,
-        hostContainer,
-      );
-
-      // restore scrolltop of page
-      this.pageRestore.restorePagelPosition(
-        host,
-        pageId);
-
-      // set TOC
-      $toc.set(executionContext.artifacts.toc);
-
-
-
-      if (debugMsg) {
-        // const endtime = new Intl.DateTimeFormat('ja-Jp', {
-        //   dateStyle: "short",
-        //   timeStyle: "long",
-        //   timeZone: "Japan",
-        // }).format(
-        //   Date.now()
-        // );
-        const endtime = (new Date()).toISOString();
-        const msg = debugMsg + `\n\tend time=${endtime}`;
-        console.log(msg);
-      }
-
-    });
+      const endtime = (new Date()).toISOString();
+      const msg = debugMsg + `\n\tend time=${endtime}`;
+      console.log(msg);
+    }
 
   }
 
