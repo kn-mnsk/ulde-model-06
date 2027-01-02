@@ -16,11 +16,12 @@ import {
 import {
   UldeSessionstateManageService,
 } from './ulde-sessionstate-manage.service';
-import type{
+import type {
   ULDEPagePosition
 } from './ulde-sessionstate-manage.service';
 
 import { isBrowser } from '@ulde/tools';
+import { ULDEResolvedDocumentIdentity } from '../../resources/resolvers/ulde-document-resolver.types';
 
 @Injectable({
   providedIn: 'root',
@@ -49,6 +50,25 @@ export class UldePageRestorationService {
     );
 
   }
+
+  // /** Temporary migration arrangement - Identity-based
+  //  *
+  //  * @param identity
+  //  * @param scrollTop
+  //  */
+  // setDocumentPosition(
+  //   identity: ULDEResolvedDocumentIdentity,
+  //   scrollTop: number
+  // ): void {
+
+  //   this.sessionStateService.setDocumentPosition(
+  //     identity,
+  //     scrollTop
+  //   );
+
+  // }
+
+
 
   /**
    * Restore saved position
