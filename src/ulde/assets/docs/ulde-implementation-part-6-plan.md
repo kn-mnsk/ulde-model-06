@@ -21688,3 +21688,399 @@ I think this is the right place to pause before changing the restoration archite
 
 #### 9. Review of Current Session-State Architecture
 
+Thank you, Masaaki. I've reviewed the updated sharedFiles_step1.11 1.md, including the complete UldeSessionstateManageService.
+
+We now have enough information to make a well-grounded architectural decision for Step 1.11F: Book-Aware Navigation History and Page Restoration.
+
+My main conclusion is:
+
+We should extend your existing session-state architecture rather than introduce a separate navigation-history service.
+
+However, I recommend a gradual migration because your current implementation has several behaviors worth preserving.
+
+**1. Understanding Your Current Session-State Architecture**
+
+Your current ULDESessionState is:
+```ts
+export interface ULDESessionState {
+  pageId: string;
+  lastVisitedPageId: string;
+  docTheme: string;
+
+  pageHistories: Record<
+    string,
+    ULDEPagePosition
+  >;
+}
+```
+
+And:
+```ts
+export interface ULDEPagePosition {
+  scrollTop: number;
+  archiveAnchorId?: string;
+  archiveSectionId?: string;
+}
+```
+
+The state is persisted using:
+```ts
+localStorage
+```
+
+under the key:
+```ts
+'UldeSessionState'
+```
+
+This means navigation and restoration information survives browser refreshes and browser restarts, provided the stored data remains available.
+
+Current responsibilities
+Data	|Purpose
+------|-------
+pageId	|Currently selected page
+lastVisitedPageId	|Previously selected page
+docTheme	|Selected document theme
+pageHistories	|Per-page scroll and section information
+
+This is a reasonable starting point.
+
+**2. The Main Limitation**
+
+Currently, page histories are indexed by:
+```ts
+pageHistories[pageId]
+```
+
+For example:
+```ts
+{
+  "pageHistories": {
+    "index": {
+      "scrollTop": 0
+    },
+    "chap02-sec01": {
+      "scrollTop": 350
+    }
+  }
+}
+```
+
+This assumes that pageId uniquely identifies a document.
+
+Our new architecture no longer makes that assumption.
+
+Two books may independently contain:
+
+introduction
+
+
+Therefore, the history key must eventually use persistent document identity rather than a human-readable alias.
+
+**3. Proposed Persistent Navigation Identity**
+
+We already have:
+```ts
+export interface ULDEResolvedDocumentIdentity {
+  bookId: string;
+  resourceId: string;
+  pageId: string;
+}
+```
+
+I suggest reusing this type rather than introducing another document identity interface.
+
+For example:
+```ts
+{
+  bookId: 'a07a92a4-56ad-4d4d-8c78-c211b769387e',
+  resourceId: '351eeb39-e6e8-4d17-acd4-f0bd68729221',
+  pageId: 'chap02-sec01'
+}
+```
+
+The bookId and resourceId form the persistent identity.
+
+The pageId is retained for display and compatibility.
+
+**4. Proposed New Session-State Model**
+
+I recommend evolving the interface toward:
+```ts
+export interface ULDESessionState {
+  currentDocument: ULDEResolvedDocumentIdentity;
+  lastVisitedDocument: ULDEResolvedDocumentIdentity;
+
+  docTheme: string;
+
+  pageHistories: Record<
+    string,
+    ULDEPagePosition
+  >;
+}
+```
+
+The key for pageHistories would be derived from persistent identity.
+
+For example:
+```ts
+function getDocumentHistoryKey(
+  identity: ULDEResolvedDocumentIdentity
+): string {
+  return `${identity.bookId}:${identity.resourceId}`;
+}
+```
+
+This is unambiguous and remains stable even if the document alias changes.
+
+Example
+```ts
+{
+  "currentDocument": {
+    "bookId": "a07a92a4-56ad-4d4d-8c78-c211b769387e",
+    "resourceId": "351eeb39-e6e8-4d17-acd4-f0bd68729221",
+    "pageId": "chap02-sec01"
+  },
+  "lastVisitedDocument": {
+    "bookId": "16e7136f-fc74-48ea-9d9e-41e52f400391",
+    "resourceId": "53d50d4b-edd3-4bc0-ba1e-db12f2ac8dba",
+    "pageId": "index"
+  },
+  "docTheme": "default",
+  "pageHistories": {
+    "a07a92a4-56ad-4d4d-8c78-c211b769387e:351eeb39-e6e8-4d17-acd4-f0bd68729221": {
+      "scrollTop": 350
+    }
+  }
+}
+```
+
+The theme value above is illustrative; your actual default is determined by ULDE_DEFAULT_THEME.
+
+**5. Why I Would Not Implement This All at Once**
+
+Your existing code contains several operations that depend on plain pageId.
+
+For example:
+```ts
+swapPage(newPageId: string)
+```
+
+And:
+```ts
+getPagePosition(pageId: string, isBrowser: boolean)
+```
+
+Your viewer also reads:
+```ts
+this.pageRestore.currentPageId
+```
+
+during ``ngAfterViewInit()``.
+
+If we immediately replace these interfaces with document identities, we would need to modify several services simultaneously.
+
+That would make debugging more difficult.
+
+Instead, I recommend a staged migration.
+
+**6. Proposed Migration Strategy**
+
+Stage A: Extend the session-state interface
+
+Add optional identity fields:
+
+export interface ULDESessionState {
+  pageId: string;
+  lastVisitedPageId: string;
+
+  currentDocument?: ULDEResolvedDocumentIdentity;
+  lastVisitedDocument?: ULDEResolvedDocumentIdentity;
+
+  docTheme: string;
+
+  pageHistories: Record<
+    string,
+    ULDEPagePosition
+  >;
+}
+
+
+The existing fields remain.
+
+This allows old session data to continue loading.
+
+Stage B: Introduce identity-based history keys
+
+Add:
+
+function getDocumentHistoryKey(
+  identity: ULDEResolvedDocumentIdentity
+): string {
+  return `${identity.bookId}:${identity.resourceId}`;
+}
+
+
+Do not remove the existing page-ID-based history methods yet.
+
+Stage C: Add identity-aware session methods
+
+For example:
+
+setDocumentPosition(
+  identity: ULDEResolvedDocumentIdentity,
+  scrollTop: number
+)
+
+
+and:
+
+getDocumentPosition(
+  identity: ULDEResolvedDocumentIdentity
+)
+
+
+These can coexist with your current methods during migration.
+
+Stage D: Update navigation commits
+
+Only after the destination document is successfully resolved and loaded should the session state update its current and previous document identities.
+
+Stage E: Migrate restoration and remove legacy fields
+
+Once the new navigation behavior is verified, we can migrate existing history data and eventually remove the old pageId fields.
+
+7. One Important Finding in Your Existing Code
+
+Your current swapPage() does this:
+
+const swapped = {
+  pageId: newPageId,
+  lastVisitedPageId: state.pageId ?? '',
+};
+
+
+This is a simple one-step previous-page model.
+
+It is not a full navigation history stack.
+
+That is perfectly reasonable for your current viewer.
+
+I recommend preserving this behavior initially.
+
+We do not need to introduce browser-style back/forward stacks as part of the resource identity migration.
+
+8. A Small Architectural Recommendation
+
+Your session state currently stores both navigation state and theme preferences.
+
+For Model 06, I would leave them together.
+
+There is no immediate reason to split docTheme into another storage service.
+
+Our current task concerns document identity, not preference management.
+
+9. What About Existing Session Data?
+
+This deserves careful handling.
+
+Suppose the browser already contains:
+
+{
+  "pageId": "chap02-sec01",
+  "lastVisitedPageId": "index",
+  "docTheme": "...",
+  "pageHistories": {
+    "index": {
+      "scrollTop": 120
+    }
+  }
+}
+
+
+We should not simply discard this data.
+
+During migration, the application can:
+
+Read the existing session state.
+Preserve its legacy fields.
+Resolve existing page IDs to persistent document identities.
+Introduce identity-based entries.
+Preserve theme and scroll information.
+
+This would allow a gradual transition.
+
+However, I would not implement automatic migration until we have tested identity-aware session methods independently.
+
+10. My Recommendation for the Next Implementation
+
+Let's begin with Step 1.11F-A: Extend the Session-State Type Without Changing Behavior.
+
+Only modify:
+
+src/ulde/viewer/services/ulde-sessionstate-manage.service.ts
+
+
+Add:
+
+import type {
+  ULDEResolvedDocumentIdentity
+} from '../../resources/resolvers/ulde-document-resolver.types';
+
+
+Then extend:
+
+export interface ULDESessionState {
+  pageId: string;
+  lastVisitedPageId: string;
+
+  currentDocument?: ULDEResolvedDocumentIdentity;
+  lastVisitedDocument?: ULDEResolvedDocumentIdentity;
+
+  docTheme: string;
+
+  pageHistories: Record<
+    string,
+    ULDEPagePosition
+  >;
+}
+
+
+Do not change the methods yet.
+
+Because these new properties are optional, your existing session data and runtime behavior should remain compatible.
+
+Verification
+
+After this small change:
+
+Build the Angular project.
+Open the ULDE viewer.
+Navigate between documents.
+Verify previous-page navigation.
+Verify scroll restoration.
+Verify theme persistence.
+
+Expected result: Everything behaves as before.
+
+Once this is verified, we can implement identity-based history keys and methods in Step 1.11F-B.
+
+Final Assessment
+
+Your existing session-state architecture is suitable for the new resource model.
+
+We do not need to replace it.
+
+The main changes will concern what identifies a document in persistent navigation state, not which service owns that state.
+
+I recommend preserving:
+
+UldeSessionstateManageService
+UldePageRestorationService
+The existing one-step previous-page behavior
+localStorage persistence
+Existing theme handling
+
+And gradually introducing stable document identity.
+
+Let's implement Step 1.11F-A first and verify it before moving further. This will keep our migration controlled and consistent with the disciplined approach we've followed throughout Part 6.
