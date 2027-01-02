@@ -21417,6 +21417,7 @@ The restoration service coordinates navigation-related operations, while the ses
 **Current methods**
 
 Method	|Responsibility
+--------|--------------
 setPagePosition(pageId, scrollTop)	|Save scroll position
 restorePagelPosition(host, pageId)	|Restore scroll position
 currentPageId	|Retrieve current page
@@ -21886,10 +21887,10 @@ Instead, I recommend a staged migration.
 
 **6. Proposed Migration Strategy**
 
-Stage A: Extend the session-state interface
+*Stage A: Extend the session-state interface:*
 
 Add optional identity fields:
-
+```ts
 export interface ULDESessionState {
   pageId: string;
   lastVisitedPageId: string;
@@ -21904,61 +21905,61 @@ export interface ULDESessionState {
     ULDEPagePosition
   >;
 }
-
+```
 
 The existing fields remain.
 
 This allows old session data to continue loading.
 
-Stage B: Introduce identity-based history keys
+*Stage B: Introduce identity-based history keys:*
 
 Add:
-
+```ts
 function getDocumentHistoryKey(
   identity: ULDEResolvedDocumentIdentity
 ): string {
   return `${identity.bookId}:${identity.resourceId}`;
 }
-
+```
 
 Do not remove the existing page-ID-based history methods yet.
 
-Stage C: Add identity-aware session methods
+*Stage C: Add identity-aware session methods:*
 
 For example:
-
+```ts
 setDocumentPosition(
   identity: ULDEResolvedDocumentIdentity,
   scrollTop: number
 )
-
+```
 
 and:
-
+```ts
 getDocumentPosition(
   identity: ULDEResolvedDocumentIdentity
 )
-
+```
 
 These can coexist with your current methods during migration.
 
-Stage D: Update navigation commits
+*Stage D: Update navigation commits:*
 
 Only after the destination document is successfully resolved and loaded should the session state update its current and previous document identities.
 
-Stage E: Migrate restoration and remove legacy fields
+*Stage E: Migrate restoration and remove legacy fields:*
 
 Once the new navigation behavior is verified, we can migrate existing history data and eventually remove the old pageId fields.
 
-7. One Important Finding in Your Existing Code
+**7. One Important Finding in Your Existing Code**
 
 Your current swapPage() does this:
-
+```ts
 const swapped = {
   pageId: newPageId,
   lastVisitedPageId: state.pageId ?? '',
 };
-
+```
 
 This is a simple one-step previous-page model.
 
@@ -21970,22 +21971,22 @@ I recommend preserving this behavior initially.
 
 We do not need to introduce browser-style back/forward stacks as part of the resource identity migration.
 
-8. A Small Architectural Recommendation
+**8. A Small Architectural Recommendation**
 
 Your session state currently stores both navigation state and theme preferences.
 
 For Model 06, I would leave them together.
 
-There is no immediate reason to split docTheme into another storage service.
+There is no immediate reason to **split docTheme into another storage service.**
 
 Our current task concerns document identity, not preference management.
 
-9. What About Existing Session Data?
+**9. What About Existing Session Data?**
 
 This deserves careful handling.
 
 Suppose the browser already contains:
-
+```ts
 {
   "pageId": "chap02-sec01",
   "lastVisitedPageId": "index",
@@ -21996,25 +21997,23 @@ Suppose the browser already contains:
     }
   }
 }
-
+```
 
 We should not simply discard this data.
 
 During migration, the application can:
 
-Read the existing session state.
-Preserve its legacy fields.
-Resolve existing page IDs to persistent document identities.
-Introduce identity-based entries.
-Preserve theme and scroll information.
+1. Read the existing session state.
+2. Preserve its legacy fields.
+3. Resolve existing page IDs to persistent document identities.
+4. Introduce identity-based entries.
+5. Preserve theme and scroll information.
 
 This would allow a gradual transition.
 
 However, I would not implement automatic migration until we have tested identity-aware session methods independently.
 
-10. My Recommendation for the Next Implementation
-
-Let's begin with Step 1.11F-A: Extend the Session-State Type Without Changing Behavior.
+### 12-7. Step 1.11F-A: Extend the Session-State Type Without Changing Behavior.
 
 Only modify:
 
@@ -22022,14 +22021,14 @@ src/ulde/viewer/services/ulde-sessionstate-manage.service.ts
 
 
 Add:
-
+```ts
 import type {
   ULDEResolvedDocumentIdentity
 } from '../../resources/resolvers/ulde-document-resolver.types';
-
+```
 
 Then extend:
-
+```ts
 export interface ULDESessionState {
   pageId: string;
   lastVisitedPageId: string;
@@ -22044,22 +22043,22 @@ export interface ULDESessionState {
     ULDEPagePosition
   >;
 }
-
+```
 
 Do not change the methods yet.
 
 Because these new properties are optional, your existing session data and runtime behavior should remain compatible.
 
-Verification
+**Verification:**
 
 After this small change:
 
-Build the Angular project.
-Open the ULDE viewer.
-Navigate between documents.
-Verify previous-page navigation.
-Verify scroll restoration.
-Verify theme persistence.
+1. Build the Angular project.
+2. Open the ULDE viewer.
+3. Navigate between documents.
+4. Verify previous-page navigation.
+5. Verify scroll restoration.
+6. Verify theme persistence.
 
 Expected result: Everything behaves as before.
 
@@ -22071,16 +22070,469 @@ Your existing session-state architecture is suitable for the new resource model.
 
 We do not need to replace it.
 
-The main changes will concern what identifies a document in persistent navigation state, not which service owns that state.
+The main changes will concern **what identifies a document in persistent navigation state**, not which service owns that state.
 
 I recommend preserving:
 
-UldeSessionstateManageService
-UldePageRestorationService
-The existing one-step previous-page behavior
-localStorage persistence
-Existing theme handling
+- UldeSessionstateManageService
+- UldePageRestorationService
+- The existing one-step previous-page behavior
+- localStorage persistence
+- Existing theme handling
 
 And gradually introducing stable document identity.
 
 Let's implement Step 1.11F-A first and verify it before moving further. This will keep our migration controlled and consistent with the disciplined approach we've followed throughout Part 6.
+
+**Verified:**
+Verify | Behavior as before
+-------|-------------------
+|1. Build the Angular project |✅ 
+|2. Open the ULDE viewer |✅
+|3. Navigate between documents |✅
+|4. Verify previous-page navigation |✅
+|5. Verify scroll restoration  |✅
+|6. Verify theme persistence  |✅
+
+
+### 12-7. Step 1.11F-B: : Identity-Based Page History
+
+Excellent, Masaaki! All six verification tests passed. ✅
+
+This confirms that extending ULDESessionState with optional document identity fields has not disrupted your existing viewer behavior.
+
+We can mark Step 1.11F-A as complete and proceed to the next stage.
+
+Step 1.11F-B: Identity-Based Page History
+
+Our objective is to introduce persistent document identity into page-history storage without replacing the existing pageId-based methods yet.
+
+We'll make one small addition and verify it independently.
+
+#### 1. The Problem We're Solving
+
+Currently, page history is indexed by:
+```ts
+pageHistories[pageId]
+```
+
+For example:
+```ts
+pageHistories['chap02-sec01']
+```
+
+This works today, but it could become ambiguous if two books contain documents with the same alias.
+
+We already have a stable identity:
+```ts
+{
+  bookId: 'a07a92a4-56ad-4d4d-8c78-c211b769387e',
+  resourceId: '351eeb39-e6e8-4d17-acd4-f0bd68729221',
+  pageId: 'chap02-sec01'
+}
+```
+
+Let's use that identity to generate an unambiguous history key.
+
+#### 2. Introduce a History-Key Function
+
+I suggest placing this function in a small utility file:
+
+```ts
+// src/ulde/resources/ulde-document-identity.utils.ts
+
+import type {
+  ULDEResolvedDocumentIdentity
+} from './resolvers/ulde-document-resolver.types';
+
+/**
+ * Generate a stable page-history key.
+ *
+ * Independent of document alias and physical location.
+ */
+export function getDocumentHistoryKey(
+  identity: ULDEResolvedDocumentIdentity
+): string {
+  return `${identity.bookId}:${identity.resourceId}`;
+}
+
+```
+
+Why use both UUIDs?
+
+Because our architectural model defines document identity within the context of its owning book.
+
+The key remains stable when:
+
+- The document filename changes.
+- Its alias changes.
+- The document moves to another directory.
+- Its chapter or section changes.
+
+
+#### 3. Extend UldeSessionstateManageService
+
+Now let's add two methods.
+
+We will leave your existing methods untouched.
+
+*3.1 Save document position:*
+```ts
+setDocumentPosition(
+  identity: ULDEResolvedDocumentIdentity,
+  scrollTop: number
+): void {
+
+  const key = getDocumentHistoryKey(identity);
+
+  const state = this.getState();
+
+  if (!state) return;
+
+  const existing = state.pageHistories[key];
+
+  state.pageHistories[key] = {
+    ...existing,
+    scrollTop
+  };
+
+  this.persistState(state);
+}
+```
+
+**Important:** getState() and persistState() above are conceptual names. Use your existing session-state access and persistence methods rather than introducing duplicate storage logic.
+
+The important operation is:
+```ts
+state.pageHistories[key] = {
+  ...existing,
+  scrollTop
+};
+```
+
+This preserves any existing anchor and section information.
+
+*3.2 Retrieve document position:*
+```ts
+getDocumentPosition(
+  identity: ULDEResolvedDocumentIdentity
+): ULDEPagePosition | undefined {
+
+  const key = getDocumentHistoryKey(identity);
+
+  const state = this.getState();
+
+  return state?.pageHistories[key];
+}
+```
+
+Again, adapt the state access to your actual service methods.
+
+#### 4. Why Keep the Existing Methods?
+
+Your current viewer and restoration service still use:
+```ts
+setPagePosition(pageId, scrollTop);
+```
+
+and:
+```ts
+getPagePosition(pageId);
+```
+
+We should not replace them immediately.
+
+For now, both history formats can coexist:
+
+pageHistories = {
+  'chap02-sec01': {
+    scrollTop: 150
+  },
+
+  'a07a92a4-56ad-4d4d-8c78-c211b769387e:351eeb39-e6e8-4d17-acd4-f0bd68729221': {
+    scrollTop: 350
+  }
+};
+
+
+The first entry supports legacy restoration.
+
+The second supports book-aware restoration.
+
+**This is a temporary migration arrangement, not our final storage model.**
+
+#### 5. Verification Plan
+
+I recommend testing the new methods independently.
+
+**Test A:** Generate a stable key
+
+```ts
+const identity: ULDEResolvedDocumentIdentity = {
+  bookId: 'a07a92a4-56ad-4d4d-8c78-c211b769387e',
+  resourceId: '351eeb39-e6e8-4d17-acd4-f0bd68729221',
+  pageId: 'chap02-sec01'
+};
+
+console.log(getDocumentHistoryKey(identity));
+```
+
+Expected:
+```ts
+a07a92a4-56ad-4d4d-8c78-c211b769387e:351eeb39-e6e8-4d17-acd4-f0bd68729221
+```
+
+**Test B:** Save and retrieve
+
+```ts
+sessionState.setDocumentPosition(identity, 350);
+
+const position =
+  sessionState.getDocumentPosition(identity);
+
+console.log(position?.scrollTop);
+```
+
+Expected:
+
+350
+
+**Test C:** Alias independence
+
+Change only the pageId in a test identity:
+```ts
+const renamedIdentity = {
+  ...identity,
+  pageId: 'vector-introduction'
+};
+```
+
+Then:
+```ts
+const position =
+  sessionState.getDocumentPosition(renamedIdentity);
+```
+
+Expected:
+
+350
+
+
+This demonstrates that history lookup no longer depends on the alias.
+
+**Test D:** Legacy compatibility
+
+Verify that your existing:
+
+- Page navigation
+- Scroll restoration
+- Previous-page navigation
+- Theme persistence
+
+continue working.
+
+#### 6. One Important Precaution
+
+Because both legacy and UUID-based entries will temporarily share pageHistories, we must avoid accidentally deleting existing history data.
+
+For this stage:
+
+- Do not clear localStorage.
+- Do not replace the entire pageHistories object.
+- Do not migrate old entries automatically.
+- Do not modify UldePageRestorationService yet.
+
+We are only introducing additional identity-aware access methods.
+
+#### 7. What Comes Next?
+
+Once these tests pass, we can proceed to:
+
+Step 1.11F-C: Integrating Identity-Based Restoration
+
+That is where we will examine how the viewer's computed $currentDocumentIdentity can be used by the restoration service.
+
+We will also need to decide when navigation history should be committed, particularly when a document fails to load.
+
+But let's not change that behavior yet.
+
+Our Immediate Goal
+
+Implement and verify the identity-based history key and the two session-state methods.
+
+One detail I'd like to preserve from our disciplined approach: before inserting the methods, ensure their calls to state retrieval and persistence match the actual names and semantics in your UldeSessionstateManageService. The examples above express the intended behavior, not a claim about method names in your current file.
+
+Once verified, we'll have both legacy and persistent-identity history support operating side by side, ready for the next migration step.
+
+#### 8. Verified
+
+Masaaki, I've reviewed your revised UldeSessionstateManageService. The corrections are appropriate, and we can proceed to Step 1.11F-C.
+
+There are two small observations worth recording first.
+
+**1. Review of Your Changes**
+
+Item	|Assessment
+------|----------
+currentDocument added to default state	|✅
+lastVisitedDocument added to default state	|✅
+Both properties preserved by readSessionState()	|✅
+setDocumentPosition() simplified	|✅
+Automatic Test B execution disabled	|✅
+Automatic Test C execution disabled	|✅
+Legacy session methods preserved	|✅
+
+One small refinement
+
+You currently have:
+```ts
+currentDocument: parsed.currentDocument,
+lastVisitedDocument: parsed.lastVisitedDocument,
+```
+
+Since you've introduced ULDE_DEFAULT_DOCUMENT, I recommend:
+```ts
+currentDocument:
+  parsed.currentDocument ?? ULDE_DEFAULT_DOCUMENT,
+
+lastVisitedDocument:
+  parsed.lastVisitedDocument ?? ULDE_DEFAULT_DOCUMENT,
+```
+
+This ensures that older session data, which does not contain these properties, receives the default document identity.
+
+It also makes the behavior consistent with your existing defaults for pageId and docTheme.
+
+**One caution: **ULDE_DEFAULT_DOCUMENT must correspond to ULDE_DEFAULT_PAGE_ID. Otherwise, the legacy and identity-based defaults could describe different documents.
+
+Also, ``initState()`` writes the default state. We should check when it is called before relying on it for migration, because it could reset previously saved navigation information.
+
+**2. Test Code Cleanup**
+
+Your test calls are now commented out, which prevents them from modifying session state during normal operation.
+
+Good.
+
+Eventually, I recommend moving:
+```ts
+testA()
+testB()
+testC()
+```
+
+into a dedicated test file.
+
+For now, leaving them in place is harmless because they are no longer invoked.
+
+You can also change:
+```ts
+import {
+  ULDEResolvedDocumentIdentity
+} from '../../resources/resolvers/ulde-document-resolver.types';
+```
+
+to:
+```ts
+import type {
+  ULDEResolvedDocumentIdentity
+} from '../../resources/resolvers/ulde-document-resolver.types';
+```
+
+Since it is used only as a TypeScript type.
+
+**3. Step 1.11F-C: Identity-Based Page Restoration**
+
+Now let's examine the next architectural boundary.
+
+We already have:
+
+Viewer:
+```ts
+$currentDocumentIdentity()
+```
+
+Session-state service:
+```ts
+setDocumentPosition(identity, scrollTop)
+getDocumentPosition(identity)
+```
+
+The missing connection is your page-restoration and scroll-tracking logic.
+
+Currently, the renderer calls:
+```ts
+this.scrollSpy.scrollTracking(
+  pageId,
+  hostContainer
+);
+```
+
+and:
+```ts
+this.pageRestore.restorePagelPosition(
+  host,
+  pageId
+);
+```
+
+Both still use legacy pageId.
+
+We should not replace those arguments immediately because the existing navigation system relies on them.
+
+**4. My Recommended Migration Approach**
+
+I suggest proceeding in three stages.
+
+*Stage 1: Understand scroll tracking*
+
+Determine how UldeScrollspyService currently saves scroll positions.
+
+*Stage 2: Add identity-aware restoration*
+
+Extend UldePageRestorationService to accept document identity while preserving its existing methods.
+
+*Stage 3: Connect the renderer*
+
+Only after the new methods are verified should we change the renderer to use persistent identity.
+
+This avoids having two competing scroll-position writers.
+
+**5. What I Need to Examine Next**
+
+Please share the current implementation of:
+
+UldeScrollspyService.scrollTracking()
+
+
+And, if possible, the relevant code showing how it calls:
+
+UldePageRestorationService.setPagePosition()
+
+
+I would particularly like to understand:
+
+1. Which DOM element supplies scrollTop.
+2. When scroll positions are saved.
+3. Whether listeners are removed when navigating to another document.
+4. How scroll tracking interacts with restorePagelPosition().
+
+These details matter because your viewer may render multiple documents over time using the same host element.
+
+We should avoid introducing duplicate listeners or restoring the wrong document's scroll position.
+
+**6. Where We Stand**
+
+Step 1.11F-B: Complete ✅
+
+We have verified identity-based history storage and alias independence.
+
+Step 1.11F-C: Beginning
+
+Our next goal is to connect that storage to actual scroll tracking and restoration.
+
+I recommend examining the existing scrollspy implementation before changing anything.
+
+That will allow us to make the smallest appropriate modification while preserving your working navigation and scroll-restoration behavior.
+
+
+### 

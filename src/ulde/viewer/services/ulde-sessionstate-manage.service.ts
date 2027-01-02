@@ -6,16 +6,25 @@ import { isBrowser } from '@ulde/tools';
 import type { ULDEThemeName } from '../../constants';
 import {
   ULDE_DEFAULT_PAGE_ID,
+  ULDE_DEFAULT_DOCUMENT,
   ULDE_DEFAULT_THEME
 } from '../../constants';
+import type{
+  ULDEResolvedDocumentIdentity
+} from '../../resources/resolvers/ulde-document-resolver.types';
+import {
+  getDocumentHistoryKey
+} from '../../resources/ulde-document-identity.utils';
 
 
 // Session State
 export interface ULDESessionState {
 
   pageId: string;
-
   lastVisitedPageId: string // i.e., prevPageId
+
+  currentDocument?: ULDEResolvedDocumentIdentity,
+  lastVisitedDocument?: ULDEResolvedDocumentIdentity,
 
   docTheme: string;
 
@@ -48,6 +57,10 @@ export const ULDE_SESSION_STATE_DEFAULT: ULDESessionState = {
   // selector: 'ulde-viewer',
   pageId: ULDE_DEFAULT_PAGE_ID,
   lastVisitedPageId: ULDE_DEFAULT_PAGE_ID,
+
+  currentDocument: ULDE_DEFAULT_DOCUMENT,
+  lastVisitedDocument: ULDE_DEFAULT_DOCUMENT,
+
   docTheme: ULDE_DEFAULT_THEME,
   // pageHistories: {
   //   'index': {
@@ -90,6 +103,10 @@ export class UldeSessionstateManageService {
       return {
         pageId: parsed.pageId ?? ULDE_DEFAULT_PAGE_ID,
         lastVisitedPageId: parsed.lastVisitedPageId ?? ULDE_DEFAULT_PAGE_ID,
+
+        currentDocument: parsed.currentDocument ?? ULDE_DEFAULT_DOCUMENT,
+        lastVisitedDocument: parsed.lastVisitedDocument ?? ULDE_DEFAULT_DOCUMENT,
+
         docTheme: parsed.docTheme ?? ULDE_DEFAULT_THEME,
         // pageHistories: parsed.pageHistories ?? {
         //   'index': {
@@ -182,8 +199,23 @@ export class UldeSessionstateManageService {
       scrollTop: 0
     };
 
+    /**Test C */
+    // this.testC();
+
     return state.pageHistories?.[pageId].scrollTop;
   }
+
+  getDocumentPosition(
+    identity: ULDEResolvedDocumentIdentity
+  ): ULDEPagePosition | undefined {
+
+    const key = getDocumentHistoryKey(identity);
+
+    const state = this.getState();
+
+    return state?.pageHistories[key];
+  }
+
 
   /**
    * pagePositions[pageId].scrollTop = scrollTop
@@ -213,7 +245,103 @@ export class UldeSessionstateManageService {
       isBrowser,
       `[${this.title}] setPagePosition()`
     );
+
+    /**Test B */
+    // this.testB();
+
   }
+
+  setDocumentPosition(
+    identity: ULDEResolvedDocumentIdentity,
+    scrollTop: number
+  ): void {
+
+    const key = getDocumentHistoryKey(identity);
+
+    const state = this.getState();
+
+    // if (!state) return;
+
+    // const existing = state.pageHistories[key];
+
+    state.pageHistories[key] = {
+      ...state.pageHistories[key],
+      scrollTop
+    };
+
+    this.writeSessionState(state, isBrowser());//   this.persistState(state);
+
+  }
+
+  /** Step1.11F-B Tests */
+
+  private testA(): ULDEResolvedDocumentIdentity {
+
+    const identity: ULDEResolvedDocumentIdentity = {
+      bookId: 'a07a92a4-56ad-4d4d-8c78-c211b769387e',
+      resourceId: '351eeb39-e6e8-4d17-acd4-f0bd68729221',
+      pageId: 'chap02-sec01'
+    };
+
+    console.log(
+      `\n\tStep1.11F-B Test A: Generate a stable key =>\n\t`,
+      JSON.stringify(getDocumentHistoryKey(identity))
+    );
+
+    return identity;
+
+  }
+
+  private testB(): void {
+
+    console.log(`\nTEST B Begins:\n`);
+
+    const identity = this.testA();
+
+    // console.log(
+    //   `Test B`,
+    //   `\n\tOriginal identity=`, identity,
+    // )
+
+    this.setDocumentPosition(identity, 350);
+
+    const position =
+      this.getDocumentPosition(identity);
+
+    console.log(
+      `\n\tStep1.11F-B Test B: Save and retrieve =>`,
+      position?.scrollTop
+    );
+
+    console.log(`\nTEST B Ends:\n`);
+  }
+
+  testC(): void {
+    console.log(`\nTEST C Begins:\n`);
+
+    const identity = this.testA();
+
+    const renamedIdentity = {
+      ...identity,
+      pageId: 'vector-introduction'
+    };
+
+    console.log(
+      `Test C`,
+      `\n\tRenamed identity=\n\t`, JSON.stringify(renamedIdentity,
+      ));
+
+    const position =
+      this.getDocumentPosition(renamedIdentity);
+    console.log(
+      `\n\tStep1.11F-B Test C: Alias independence =>`,
+      position?.scrollTop
+    );
+
+    console.log(`\nTEST C Ends:\n`);
+
+  }
+
 
 
   clearSessionState(

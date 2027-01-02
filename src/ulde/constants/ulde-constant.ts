@@ -1,6 +1,11 @@
 // src/ulde/constants/ulde-constant.ts
 
 export const ULDE_DEFAULT_PAGE_ID = 'index';
+export const ULDE_DEFAULT_DOCUMENT: ULDEResolvedDocumentIdentity = {
+  bookId: '16e7136f-fc74-48ea-9d9e-41e52f400391',
+  resourceId: '53d50d4b-edd3-4bc0-ba1e-db12f2ac8dba',
+  pageId: 'index'
+}
 
 export type ULDEThemeName = 'light' | 'dark';
 export const ULDE_DARK_THEME: ULDEThemeName = 'dark';
@@ -13,6 +18,7 @@ export const ULDE_DEFAULT_THEME: ULDEThemeName = ULDE_DARK_THEME;
 // Mermaid dark theme
 
 import type { MermaidConfig } from 'mermaid';
+import { ULDEResolvedDocumentIdentity } from '../resources/resolvers/ulde-document-resolver.types';
 export const ULDEMermaidDarkThemeConfig: MermaidConfig = {
   startOnLoad: false,
   securityLevel: 'strict',
